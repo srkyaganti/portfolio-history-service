@@ -1,0 +1,33 @@
+{
+  "name": "portfolio-history-service",
+  "version": "1.0.0",
+  "description": "This service helps generate portfolio history report of Coinshift organisations",
+  "main": "index.js",
+  "scripts": {
+    "dev": "nodemon src/index.ts",
+    "build": "tsc --build",
+    "clean": "tsc --build --clean && rimraf dist",
+    "start": "tsc --build && node --max-old-space-size=2096 dist/src/index.js",
+    "lint": "eslint . --ext .ts",
+    "prettier-format": "prettier --config .prettierrc 'src/**/*.ts' --write",
+    "test": "prisma migrate reset && tsc --build && mocha  --require ts-node/register --watch-extensions ts 'tests/**/*.ts'",
+    "ci": "echo \"Error: no CI steps specified\" && exit 1"
+  },
+  "author": "Rakesh Peela",
+  "license": "ISC",
+  "devDependencies": {
+    "@tsconfig/node18": "^1.0.1",
+    "@types/node": "^18.14.4",
+    "typescript": "^4.9.5"
+  },
+  "dependencies": {
+    "bignumber.js": "^9.1.1",
+    "dotenv": "^16.0.3",
+    "eth-multicall": "^1.4.0",
+    "ethereum-block-by-date": "^1.4.6",
+    "fastify": "^4.13.0",
+    "pino": "^8.11.0",
+    "uuid": "^9.0.0",
+    "web3": "^1.8.2"
+  }
+}
