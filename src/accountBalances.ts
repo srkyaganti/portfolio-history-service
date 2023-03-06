@@ -3,9 +3,9 @@ import erc20Abi from "./abis/evm/erc20.json";
 import { config } from "./config";
 import { IAccount, IToken } from "./index.types";
 import { getNativeTokenInfo } from "./utils";
-import * as bigNumber from "./utils/bigNumber";
 
 import { AbiItem } from "web3-utils";
+import { BigNumberUtils } from "./utils/bigNumber";
 import { getRpcWeb3Instance } from "./utils/web3";
 
 interface IOptions {
@@ -87,11 +87,10 @@ const getAccountBalances = async ({
       }
       const transformedBalance =
         decimals > 0
-          ? bigNumber
-              .div(balance, 10 ** decimals)
+          ? BigNumberUtils.divide(balance, 10 ** decimals)
               .decimalPlaces(18)
               .toNumber()
-          : bigNumber.wrap(balance).decimalPlaces(18).toNumber();
+          : BigNumberUtils.from(balance).decimalPlaces(18).toNumber();
 
       if (!result[key]) {
         result[key] = {};
@@ -113,8 +112,10 @@ const getAccountBalances = async ({
     for (let i = 0; i < accounts.length; i++) {
       const { address: accountAddress, networkId } = accounts[i];
       const balance = nativeTokenBalances[i];
-      const transformedBalance = bigNumber
-        .div(balance, 10 ** nativeTokenInfo.decimal)
+      const transformedBalance = BigNumberUtils.divide(
+        balance,
+        10 ** nativeTokenInfo.decimal
+      )
         .decimalPlaces(nativeTokenInfo.decimal)
         .toNumber();
       const key = `${networkId}_${accountAddress}`;
