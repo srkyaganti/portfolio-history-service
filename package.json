@@ -13,6 +13,9 @@
     "test": "tsc --build && mocha --require ts-node/register --watch-extensions ts 'tests/**/*.ts'",
     "ci": "echo \"Error: no CI steps specified\" && exit 1"
   },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "author": "Rakesh Peela",
   "license": "ISC",
   "devDependencies": {

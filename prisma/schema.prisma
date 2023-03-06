@@ -17,43 +17,53 @@ model Jobs {
   createdAt      DateTime? @default(now()) @map("created_at") @db.Timestamp(0)
   updatedAt      DateTime? @default(now()) @map("updated_at") @db.DateTime(0)
 
+  balanceSnapshots BalanceSnapshots[]
+
   @@map("jobs")
 }
 
 // prisma model to save the snapshot of the balances of the accounts by 
 // accountAddress, networkId, blockNumber, token, blockTimestamp
-model BalanceSnapshot {
+model BalanceSnapshots {
   id             String   @id @unique(map: "idUNIQUE") @db.VarChar(45)
+
+  networkId      Int      @map("network_id") @db.UnsignedSmallInt
+
   accountId      String   @map("account_id") @db.VarChar(45)
+  accountAddress String   @map("account_address") @db.VarChar(45)
+
+  tokenAddress   String   @map("token_address") @db.VarChar(45)
+  tokenDetails   Json?    @map("token_details") @db.Json
+
   balance        String   @db.VarChar(45)
   blockNumber    Int      @map("block_number") @db.UnsignedMediumInt
   blockTimestamp DateTime @map("block_timestamp") @db.Timestamp(0)
-  fiatBalance    String   @map("fiat_balance") @db.VarChar(45)
-  jobId          String?  @map("job_id") @db.VarChar(45)
-  networkId      Int      @map("network_id") @db.UnsignedSmallInt
-  // priceSourceCode     String    @map("price_source_code") @db.VarChar(45)
-  // priceSourceProvider String   @map("price_source_provider") @db.VarChar(45)
-  // fiatPrice           String   @map("fiat_price") @db.VarChar(45)
-  tokenAddress   String   @map("token_address") @db.VarChar(45)
-  tokenId        String   @map("token_id") @db.VarChar(45)
-  tokenName      String   @map("token_name") @db.VarChar(255)
-  tokenSymbol    String   @map("token_symbol") @db.VarChar(255)
 
   priceSnapshot Json?     @map("price_snapshot") @db.Json // the same response from Price API
+  fiatBalance   String   @map("fiat_balance") @db.VarChar(45)
+
+  jobId         String   @map("job_id") @db.VarChar(45)
+  job           Jobs @relation(fields: [jobId], references: [id])
+
   createdAt     DateTime? @default(now()) @db.Timestamp(0)
   updatedAt     DateTime? @default(now()) @db.DateTime(0)
 
-  @@map("balance_snapshot")
+  @@map("balance_snapshots")
 }
 
 // prisma model to save the meta information of blocks by network_id, block_number, block_timestamp
 model Blocks {
   id             String    @id @unique(map: "id_UNIQUE") @db.VarChar(45)
-  blockNumber    Int       @db.UnsignedMediumInt
-  blockTimestamp DateTime  @db.Timestamp(0)
+
   networkId      Int       @map("network_id") @db.UnsignedSmallInt
-  createdAt      DateTime? @default(now()) @db.Timestamp(0)
-  updatedAt      DateTime? @default(now()) @db.DateTime(0)
+
+  timestamp      DateTime //TODO: remove detaults and make this mandatory
+
+  blockNumber    Int       @db.UnsignedMediumInt // //TODO: find size of medium int in mysql and see if overflow can happen
+  blockTimestamp DateTime //TODO: remove detaults and make this mandatory
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   @@map("blocks")
 }
