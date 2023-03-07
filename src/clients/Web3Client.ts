@@ -2,9 +2,10 @@ import Web3 from 'web3'
 import { inject, singleton } from 'tsyringe'
 import Config from '../config'
 import type EthereumNetworks from '../enums/EthereumNetworks'
+import EthDater from 'ethereum-block-by-date'
 
 @singleton()
-class Web3Utils {
+class Web3Client {
   private readonly web3
 
   public constructor (@inject('Config') private readonly config: Config) {
@@ -34,6 +35,13 @@ class Web3Utils {
       return false
     }
   }
+
+  public getBlockAtTimestamp = async (network: EthereumNetworks, timestamp: number): Promise<EthDater.BlockResult> => {
+    const rpcInstance = this.getRpcInstance(network)
+
+    const ethDater = new EthDater(rpcInstance)
+    return ethDater.getDate(timestamp, false)
+  }
 }
 
-export default Web3Utils
+export default Web3Client

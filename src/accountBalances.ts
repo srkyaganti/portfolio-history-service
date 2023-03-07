@@ -6,7 +6,7 @@ import { getNativeTokenInfo } from './utils'
 
 import { type AbiItem } from 'web3-utils'
 import { BigNumberUtils } from './utils/bigNumber'
-import { getRpcWeb3Instance } from './utils/Web3Utils'
+import { getRpcWeb3Instance } from './clients/Web3Client'
 
 interface IOptions {
   blockHeight: number
