@@ -19,6 +19,8 @@ module.exports = {
   rules: {
     'no-console': 1, // error
     'no-unused-vars': 2, // error
-    'no-loops/no-loops': 2 // error
+    'no-loops/no-loops': 2, // error
+    '@typescript-eslint/no-extraneous-class': 0, // allow
+    '@typescript-eslint/restrict-template-expressions': 0 // allow
   }
 }

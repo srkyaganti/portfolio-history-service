@@ -14,8 +14,14 @@ server.decorateReply('timestamp', Date.now().toLocaleString())
 /**
  * Run the server!
  */
-const start = async () => {
+(async (): Promise<void> => {
   try {
+    // load ENV variables for development environment
+    if (process.env.NODE_ENV !== 'production') {
+      const dotenv = await import('dotenv')
+      dotenv.config()
+    }
+
     await server.register(jobRoutes, { prefix: '/api/v1/jobs' })
 
     await server.listen({ port: 3000 })
@@ -23,8 +29,7 @@ const start = async () => {
     server.log.error(err)
     process.exit(1)
   }
-}
-start()
+})()
 
 declare module 'fastify' {
   interface FastifyReply {
