@@ -1,9 +1,9 @@
-import constantFlowAgreement from "./constantFlowAgreement.json";
-import erc20 from "./erc20.json";
-import gelatoOps from "./ops.json";
-import strollerManager from "./stroller.json";
-import superfluidHost from "./superfluidHost.json";
-import superToken from "./superToken.json";
+import constantFlowAgreement from './constantFlowAgreement.json'
+import erc20 from './erc20.json'
+import gelatoOps from './ops.json'
+import strollerManager from './stroller.json'
+import superfluidHost from './superfluidHost.json'
+import superToken from './superToken.json'
 
 export {
   erc20,
@@ -11,8 +11,8 @@ export {
   superfluidHost,
   constantFlowAgreement,
   strollerManager,
-  gelatoOps,
-};
+  gelatoOps
+}
 // {
 //     v2: {
 //       router01: uniswapV2Router01,
