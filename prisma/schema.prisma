@@ -9,14 +9,13 @@ datasource db {
 
 // Prisma model to list 
 model Jobs {
-  id             String    @id @unique(map: "id_UNIQUE") @db.VarChar(45)
-  config         Json      @db.Json
-  organisationId String    @map("organisation_id") @db.VarChar(45)
-  status         String    @db.VarChar(45) // ENUM managed in Code
-  workflowId     String?   @map("workflow_id") @db.VarChar(45)
-  createdAt      DateTime? @default(now()) @map("created_at") @db.Timestamp(0)
-  updatedAt      DateTime? @default(now()) @map("updated_at") @db.DateTime(0)
-
+  id               String             @id @unique(map: "id_UNIQUE") @db.VarChar(45)
+  config           Json               @db.Json
+  organisationId   String             @map("organisation_id") @db.VarChar(45)
+  status           String             @db.VarChar(45) // ENUM managed in Code
+  workflowId       String?            @map("workflow_id") @db.VarChar(45)
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @default(now()) @updatedAt @map("updated_at")
   balanceSnapshots BalanceSnapshots[]
 
   @@map("jobs")
@@ -26,44 +25,34 @@ model Jobs {
 // accountAddress, networkId, blockNumber, token, blockTimestamp
 model BalanceSnapshots {
   id             String   @id @unique(map: "idUNIQUE") @db.VarChar(45)
-
-  networkId      Int      @map("network_id") @db.UnsignedSmallInt
-
+  networkId      Int      @map("network_id") @db.UnsignedMediumInt
   accountId      String   @map("account_id") @db.VarChar(45)
   accountAddress String   @map("account_address") @db.VarChar(45)
-
   tokenAddress   String   @map("token_address") @db.VarChar(45)
-  tokenDetails   Json?    @map("token_details") @db.Json
-
+  tokenDetails   Json?    @map("token_details") @db.Json // the same response from Tokens List API
   balance        String   @db.VarChar(45)
   blockNumber    Int      @map("block_number") @db.UnsignedMediumInt
-  blockTimestamp DateTime @map("block_timestamp") @db.Timestamp(0)
-
-  priceSnapshot Json?     @map("price_snapshot") @db.Json // the same response from Price API
-  fiatBalance   String   @map("fiat_balance") @db.VarChar(45)
-
-  jobId         String   @map("job_id") @db.VarChar(45)
-  job           Jobs @relation(fields: [jobId], references: [id])
-
-  createdAt     DateTime? @default(now()) @db.Timestamp(0)
-  updatedAt     DateTime? @default(now()) @db.DateTime(0)
+  blockTimestamp DateTime @map("block_timestamp")
+  priceSnapshot  Json?    @map("price_snapshot") @db.Json // the same response from Price API
+  fiatBalance    String   @map("fiat_balance") @db.VarChar(45)
+  jobId          String   @map("job_id") @db.VarChar(45)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  Jobs           Jobs?    @relation(fields: [jobsId], references: [id])
+  jobsId         String?  @map("jobs_id") @db.VarChar(45)
 
   @@map("balance_snapshots")
 }
 
 // prisma model to save the meta information of blocks by network_id, block_number, block_timestamp
 model Blocks {
-  id             String    @id @unique(map: "id_UNIQUE") @db.VarChar(45)
-
-  networkId      Int       @map("network_id") @db.UnsignedSmallInt
-
-  timestamp      DateTime //TODO: remove detaults and make this mandatory
-
-  blockNumber    Int       @db.UnsignedMediumInt // //TODO: find size of medium int in mysql and see if overflow can happen
-  blockTimestamp DateTime //TODO: remove detaults and make this mandatory
-
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id             String   @id @unique(map: "id_UNIQUE") @db.VarChar(45)
+  networkId      Int      @map("network_id") @db.UnsignedMediumInt
+  timestamp      DateTime
+  blockNumber    BigInt   @map("block_number") @db.UnsignedBigInt
+  blockTimestamp DateTime @map("block_timestamp")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
 
   @@map("blocks")
 }
