@@ -1,3 +1,5 @@
+import 'reflect-metadata'
+
 import Fastify from 'fastify'
 import jobRoutes from './server/routes/job'
 

@@ -4,15 +4,13 @@ import PortfolioHistoryServiceNonRetryableError from '../../errors/PortfolioHist
 import ErrorCodes from '../../errors/ErrorCodes'
 import TemporalConnectionTypes from '../../enums/TemporalConnectionTypes'
 import Config from '../../config'
+import { inject, singleton } from 'tsyringe'
 
+@singleton()
 class TemporalConnectionManager {
-  private static instance: TemporalConnectionManager
+  private readonly connectionOptions: any
 
-  private readonly connectionOptions: NativeConnectionOptions | ConnectionOptions
-
-  private constructor () {
-    const config = Config.getInstance()
-
+  public constructor (@inject('Config') private readonly config: Config) {
     const clientCrt: Buffer = Buffer.from(config.temporalConfig.clientCrt, 'utf8')
     const clientKey: Buffer = Buffer.from(config.temporalConfig.clientKey, 'utf8')
     const serverCaCrt: Buffer = Buffer.from(config.temporalConfig.serverCrt, 'utf8')
@@ -27,13 +25,6 @@ class TemporalConnectionManager {
         serverRootCACertificate: serverCaCrt
       }
     }
-  }
-
-  static getInstance (): TemporalConnectionManager {
-    if (TemporalConnectionManager.instance === undefined) {
-      TemporalConnectionManager.instance = new TemporalConnectionManager()
-    }
-    return TemporalConnectionManager.instance
   }
 
   public async getConnection (input: TemporalConnectionTypes): Promise<NativeConnection | Connection> {

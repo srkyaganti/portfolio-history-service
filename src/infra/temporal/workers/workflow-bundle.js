@@ -4723,7 +4723,7 @@ const syncTransactionsInBlockRangeByNetworkIdWorkflow = async (networkId)=>{
 
 /***/ "./src/modules/workflows/workflows.ts":
 /*!********************************************!*\
-  !*** ./src/modules/workflows/workflows.ts ***!
+  !*** ./src/modules/workflows/Workflows.ts ***!
   \********************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
@@ -6319,7 +6319,7 @@ __webpack_require__.r(__webpack_exports__);
 _temporalio_workflow_lib_worker_interface_js__WEBPACK_IMPORTED_MODULE_0__.overrideGlobals();
 _temporalio_workflow_lib_worker_interface_js__WEBPACK_IMPORTED_MODULE_0__.setImportFuncs({
   importWorkflows: () => {
-    return Promise.resolve(/*! import() eager */).then(__webpack_require__.bind(__webpack_require__, /*! ./src/modules/workflows/workflows.ts */ "./src/modules/workflows/workflows.ts"));
+    return Promise.resolve(/*! import() eager */).then(__webpack_require__.bind(__webpack_require__, /*! ./src/modules/workflows/Workflows.ts */ "./src/modules/workflows/workflows.ts"));
   },
   importInterceptors: () => {
     return Promise.all([

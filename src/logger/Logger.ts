@@ -1,30 +1,15 @@
 import pino from 'pino'
 import Config from '../config'
 import CloudEnvironments from '../constants/CloudEnvironments'
+import { inject, singleton } from 'tsyringe'
 
-// const fs = require('fs')
-// const pinoms = require('pino-multi-stream')
-// const streams = [
-//   { stream: process.stdout },
-//   { stream: fs.createWriteStream('/logs/file.log', { flags: 'a' }) }
-// ]
-//
-// const logger = pino({ level: 'info' }, pinoms.multistream(streams))
-
+@singleton()
 class Logger {
   private readonly logger: pino.Logger
-  private static instance: Logger
 
-  static getInstance (): Logger {
-    if (Logger.instance === undefined) {
-      Logger.instance = new Logger()
-    }
-    return Logger.instance
-  }
-
-  private constructor () {
+  public constructor (@inject('Config') private readonly config: Config) {
     // create logger based on env variable
-    if (CloudEnvironments.LOCAL === Config.getInstance().env) {
+    if (CloudEnvironments.LOCAL === config.env) {
       this.logger = pino({
         transport: {
           target: 'pino-pretty',
