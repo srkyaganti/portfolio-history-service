@@ -28,23 +28,19 @@ export interface IHttpRequest<T> {
   method: HttpMethod
   headers?: Record<string, string | number>
 
-  body?: T
-
-  query?: Record<string, string | number>
+  data?: T
 
   config?: IHttpConfig
-
 }
 
 export interface IHttpResponse<T> {
   statusCode: number
   statusText: string
-  headers: Record<string, string | number>
   data: T
 }
 
 export interface IHttpClient {
-  request: <T>(request: IHttpRequest<T>) => Promise<IHttpResponse<T>>
+  call: <T>(request: IHttpRequest<T>) => Promise<IHttpResponse<T>>
 }
 
 @singleton()
@@ -58,8 +54,8 @@ export class HttpClient implements IHttpClient {
     Accept: 'application/json'
   }
 
-  public async request<U, V>(request: IHttpRequest<U>): Promise<IHttpResponse<V>> {
-    const { url, method, headers, body, query, config } = request
+  public async call<U, V>(request: IHttpRequest<U>): Promise<IHttpResponse<V>> {
+    const { url, method, headers, data, config } = request
 
     // TODO: inject default config, headers
     axiosRetry(axios, {
@@ -77,17 +73,16 @@ export class HttpClient implements IHttpClient {
       method,
       url,
       headers: { ...this.defaultHeaders, ...headers }, // TODO: inject X-Request-ID
-      data: body,
-      params: query,
+      data,
+      params: data,
       timeout: config?.timeout ?? this.defaultTimeout
     }
 
-    const response = await axios.request<T>(axiosConfig)
+    const response = await axios.request<V>(axiosConfig)
 
     return {
       statusCode: response.status,
       statusText: response.statusText,
-      headers: response.headers,
       data: response.data
     }
   }
