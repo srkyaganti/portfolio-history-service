@@ -11,7 +11,8 @@
     "lint": "eslint . --ext .ts",
     "lint:format": "eslint . --ext .ts --fix",
     "test": "tsc --build && mocha --require ts-node/register --watch-extensions ts 'tests/**/*.ts'",
-    "ci": "echo \"Error: no CI steps specified\" && exit 1"
+    "ci": "echo \"Error: no CI steps specified\" && exit 1",
+    "prepare": "husky install"
   },
   "engines": {
     "node": ">=18.0.0"
@@ -30,6 +31,7 @@
     "eslint-plugin-n": "^15.0.0",
     "eslint-plugin-no-loops": "^0.3.0",
     "eslint-plugin-promise": "^6.0.0",
+    "husky": "^8.0.3",
     "nodemon": "^2.0.21",
     "prisma": "^4.11.0",
     "typescript": "^4.9.5"

@@ -5,4 +5,4 @@ enum CloudEnvironments {
   LOCAL = 'LOCAL',
 }
 
-export default CloudEnvironments;
+export default CloudEnvironments
