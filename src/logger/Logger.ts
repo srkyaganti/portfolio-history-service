@@ -1,6 +1,6 @@
 import pino from 'pino'
 import Config from '../config'
-import CloudEnvironments from '../constants/CloudEnvironments'
+import CloudEnvironments from '../enums/CloudEnvironments'
 import { inject, singleton } from 'tsyringe'
 
 @singleton()

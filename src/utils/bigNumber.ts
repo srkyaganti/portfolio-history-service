@@ -3,7 +3,8 @@ import { BigNumber } from 'bignumber.js'
 type StringOrNumber = number | string | BigNumber
 
 class BigNumberUtils {
-  private constructor () {}
+  private constructor () {
+  }
 
   static multiply (num1: StringOrNumber, num2: StringOrNumber): BigNumber {
     return BigNumberUtils.from(num1).multipliedBy(BigNumberUtils.from(num2))
@@ -29,18 +30,18 @@ class BigNumberUtils {
     return BigNumberUtils.from(num1).isEqualTo(BigNumberUtils.from(num2))
   }
 
-  static from (num1: StringOrNumber): BigNumber {
-    const result = new BigNumber(num1)
+  static from (num: StringOrNumber): BigNumber {
+    const result = new BigNumber(num)
     if (result.isNaN()) {
       // TODO: add custom and detailed error here
-      throw new Error(`Invalid number: ${num1}`)
+      throw new Error(`Invalid number: ${num}`)
     }
 
     return result
   }
 
-  static toFixed (num1: StringOrNumber): string {
-    return BigNumberUtils.from(num1).toFixed()
+  static toFixed (num: StringOrNumber): string {
+    return BigNumberUtils.from(num).toFixed()
   }
 
   static pow (num1: StringOrNumber, num2: StringOrNumber): BigNumber {
