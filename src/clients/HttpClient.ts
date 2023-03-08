@@ -60,7 +60,9 @@ export class HttpClient implements IHttpClient {
     // TODO: inject default config, headers
     axiosRetry(axios, {
       retries: (config?.retryConfig?.retries ?? this.defaultRetries),
-      retryDelay: (retryCount: number) => {
+      retryDelay: (retryCount: number, error) => {
+        // TODO: build better retry delay strategy based on error @rakhi2104
+        // for example, if error is 429, we should wait for the time specified in the Retry-After header
         return (
           (config?.retryConfig?.backoffCoefficient ?? this.defaultBackoffCoefficient) *
           Math.pow(2, retryCount) *
