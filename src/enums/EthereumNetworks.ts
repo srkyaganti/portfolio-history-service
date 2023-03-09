@@ -1,4 +1,4 @@
-enum EthereumNetworks {
+enum EthereumNetworksEnum {
   MAINNET = 'mainnet',
   GOERLI = 'goerli',
   OPTIMISM = 'optimism',
@@ -10,4 +10,4 @@ enum EthereumNetworks {
 
 }
 
-export default EthereumNetworks
+export default EthereumNetworksEnum

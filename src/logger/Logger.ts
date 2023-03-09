@@ -1,7 +1,7 @@
 import pino from 'pino'
-import Config from '../config'
-import CloudEnvironments from '../enums/CloudEnvironments'
 import { inject, singleton } from 'tsyringe'
+import Config from '../config'
+import CloudEnvironmentsEnum from '../enums/CloudEnvironmentsEnum'
 
 @singleton()
 class Logger {
@@ -9,7 +9,7 @@ class Logger {
 
   public constructor (@inject('Config') private readonly config: Config) {
     // create logger based on env variable
-    if (CloudEnvironments.LOCAL === config.env) {
+    if (CloudEnvironmentsEnum.LOCAL === config.env) {
       this.logger = pino({
         transport: {
           target: 'pino-pretty',

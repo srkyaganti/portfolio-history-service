@@ -1,8 +1,8 @@
-enum CloudEnvironments {
+enum CloudEnvironmentsEnum {
   PRODUCTION = 'PRODUCTION',
   STAGING = 'STAGING',
   DEVELOPMENT = 'DEVELOPMENT',
   LOCAL = 'LOCAL',
 }
 
-export default CloudEnvironments
+export default CloudEnvironmentsEnum

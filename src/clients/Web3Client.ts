@@ -1,8 +1,8 @@
-import Web3 from 'web3'
-import { inject, singleton } from 'tsyringe'
-import Config from '../config'
-import type EthereumNetworks from '../enums/EthereumNetworks'
 import EthDater from 'ethereum-block-by-date'
+import { inject, singleton } from 'tsyringe'
+import Web3 from 'web3'
+import Config from '../config'
+import type EthereumNetworksEnum from '../enums/EthereumNetworks'
 
 @singleton()
 class Web3Client {
@@ -12,15 +12,15 @@ class Web3Client {
     this.web3 = new Web3()
   }
 
-  public getRpcInstance = (network: EthereumNetworks) => {
+  public getRpcInstance = (network: EthereumNetworksEnum): Web3 => {
     return new Web3(new Web3.providers.HttpProvider(this.config.evmNetworkConfig[network].rpcUrl))
   }
 
-  public getWsInstance = (network: EthereumNetworks) => {
+  public getWsInstance = (network: EthereumNetworksEnum): Web3 => {
     return new Web3(new Web3.providers.WebsocketProvider(this.config.evmNetworkConfig[network].wsUrl))
   }
 
-  public toCheckSum = (address: string) => {
+  public toCheckSum = (address: string): string | false => {
     try {
       return this.web3.utils.toChecksumAddress(address)
     } catch (error) {
@@ -28,7 +28,7 @@ class Web3Client {
     }
   }
 
-  public checkCheckSum = (address: string) => {
+  public checkCheckSum = (address: string): boolean => {
     try {
       return this.web3.utils.checkAddressChecksum(address)
     } catch (error) {
@@ -36,7 +36,7 @@ class Web3Client {
     }
   }
 
-  public getBlockAtTimestamp = async (network: EthereumNetworks, timestamp: number): Promise<EthDater.BlockResult> => {
+  public getBlockAtTimestamp = async (network: EthereumNetworksEnum, timestamp: number): Promise<EthDater.BlockResult> => {
     const rpcInstance = this.getRpcInstance(network)
 
     const ethDater = new EthDater(rpcInstance)

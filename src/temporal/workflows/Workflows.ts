@@ -2,8 +2,7 @@ import { singleton } from 'tsyringe'
 
 @singleton()
 class Workflows {
-  public constructor () {
-  }
+  // public constructor () {}
 
   public getWorkflows (): object {
     return {

@@ -7,10 +7,14 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Prisma model to list 
+// Prisma model for all Jobs
 model Jobs {
-  id               String             @id @unique(map: "id_UNIQUE") @db.VarChar(45)
+  id               String             @id @unique(map: "id_UNIQUE") @default(uuid()) @db.VarChar(45)
   config           Json               @db.Json
+  // startDate        DateTime           @map("start_date")
+  // endDate          DateTime           @map("end_date")
+  // granularity      String             @db.VarChar(45) // ENUM managed in Code
+  // accounts         Json               @db.Json // accountAddress, networkId
   organisationId   String             @map("organisation_id") @db.VarChar(45)
   status           String             @db.VarChar(45) // ENUM managed in Code
   workflowId       String?            @map("workflow_id") @db.VarChar(45)
@@ -24,13 +28,13 @@ model Jobs {
 // prisma model to save the snapshot of the balances of the accounts by 
 // accountAddress, networkId, blockNumber, token, blockTimestamp
 model BalanceSnapshots {
-  id             String   @id @unique(map: "idUNIQUE") @db.VarChar(45)
+  id             String   @id @unique(map: "id_UNIQUE") @default(uuid()) @db.VarChar(45)
   networkId      Int      @map("network_id") @db.UnsignedMediumInt
   accountId      String   @map("account_id") @db.VarChar(45)
   accountAddress String   @map("account_address") @db.VarChar(45)
   tokenAddress   String   @map("token_address") @db.VarChar(45)
   tokenDetails   Json?    @map("token_details") @db.Json // the same response from Tokens List API
-  balance        String   @db.VarChar(45)
+  tokenBalance   String   @map("token_balance") @db.VarChar(45)
   blockNumber    Int      @map("block_number") @db.UnsignedMediumInt
   blockTimestamp DateTime @map("block_timestamp")
   priceSnapshot  Json?    @map("price_snapshot") @db.Json // the same response from Price API
@@ -38,9 +42,10 @@ model BalanceSnapshots {
   jobId          String   @map("job_id") @db.VarChar(45)
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @updatedAt @map("updated_at")
-  Jobs           Jobs?    @relation(fields: [jobsId], references: [id])
   jobsId         String?  @map("jobs_id") @db.VarChar(45)
+  Jobs           Jobs?    @relation(fields: [jobsId], references: [id])
 
+  @@unique([accountAddress, networkId, blockNumber, tokenAddress], map: "accountAddress_networkId_blockNumber_tokenAddress_UNIQUE")
   @@map("balance_snapshots")
 }
 

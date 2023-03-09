@@ -1,8 +1,8 @@
-import PortfolioHistoryServiceNonRetryableError from '../errors/PortfolioHistoryServiceNonRetryableError'
-import ErrorCodes from '../errors/ErrorCodes'
-import type CloudEnvironments from '../enums/CloudEnvironments'
 import { singleton } from 'tsyringe'
-import EthereumNetworks from '../enums/EthereumNetworks'
+import type CloudEnvironmentsEnum from '../enums/CloudEnvironmentsEnum'
+import EthereumNetworksEnum from '../enums/EthereumNetworksEnum'
+import ErrorCodes from '../errors/ErrorCodes'
+import PortfolioHistoryServiceNonRetryableError from '../errors/PortfolioHistoryServiceNonRetryableError'
 import type IEthereumNetworkConfig from '../interfaces/IEvmNetworkConfig'
 
 interface ITemporalConfig {
@@ -26,16 +26,16 @@ class Config {
 
   readonly port: number
 
-  readonly env: CloudEnvironments
+  readonly env: CloudEnvironmentsEnum
 
   readonly temporalConfig: ITemporalConfig
 
-  readonly evmNetworkConfig: Record<EthereumNetworks, IEthereumNetworkConfig>
+  readonly evmNetworkConfig: Record<EthereumNetworksEnum, IEthereumNetworkConfig>
 
   public constructor () {
     this.port = parseInt(this.validateAndReturn('PORT', process.env.PORT), 10)
 
-    this.env = this.validateAndReturn('ENV', process.env.NODE_ENV) as CloudEnvironments
+    this.env = this.validateAndReturn('ENV', process.env.NODE_ENV) as CloudEnvironmentsEnum
 
     this.temporalConfig = {
       clusterAddress: this.validateAndReturn('TEMPORAL_CLUSTER_ADDRESS', process.env.TEMPORAL_CLUSTER_ADDRESS),
@@ -45,7 +45,7 @@ class Config {
     }
 
     this.evmNetworkConfig = {
-      [EthereumNetworks.MAINNET]: {
+      [EthereumNetworksEnum.MAINNET]: {
         name: 'mainnet',
         networkId: 1,
         rpcUrl: this.validateAndReturn('MAINNET_RPC_URL', process.env.MAINNET_RPC_URL),
@@ -58,7 +58,7 @@ class Config {
           logoUrl: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png?1595348880'
         }
       },
-      [EthereumNetworks.GOERLI]: {
+      [EthereumNetworksEnum.GOERLI]: {
         name: 'goerli',
         networkId: 5,
         rpcUrl: this.validateAndReturn('GOERLI_RPC_URL', process.env.GOERLI_RPC_URL),
@@ -71,7 +71,7 @@ class Config {
           logoUrl: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png?1595348880'
         }
       },
-      [EthereumNetworks.OPTIMISM]: {
+      [EthereumNetworksEnum.OPTIMISM]: {
         name: 'optimism',
         networkId: 10,
         rpcUrl: this.validateAndReturn('OPTIMISM_RPC_URL', process.env.OPTIMISM_RPC_URL),
@@ -84,7 +84,7 @@ class Config {
           logoUrl: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png?1595348880'
         }
       },
-      [EthereumNetworks.BNB_CHAIN]: {
+      [EthereumNetworksEnum.BNB_CHAIN]: {
         name: 'bnb_chain',
         networkId: 56,
         rpcUrl: this.validateAndReturn('BNB_CHAIN_RPC_URL', process.env.BNB_CHAIN_RPC_URL),
@@ -97,7 +97,7 @@ class Config {
           logoUrl: 'https://assets.coingecko.com/coins/images/825/small/bnb-icon2_2x.png?1644979850'
         }
       },
-      [EthereumNetworks.POLYGON]: {
+      [EthereumNetworksEnum.POLYGON]: {
         name: 'polygon',
         networkId: 137,
         rpcUrl: this.validateAndReturn('POLYGON_RPC_URL', process.env.POLYGON_RPC_URL),
@@ -110,7 +110,7 @@ class Config {
           logoUrl: 'https://assets.coingecko.com/coins/images/4713/small/matic-token-icon.png?1624446912'
         }
       },
-      [EthereumNetworks.GNOSIS_CHAIN]: {
+      [EthereumNetworksEnum.GNOSIS_CHAIN]: {
         name: 'gnosis_chain',
         networkId: 100,
         rpcUrl: this.validateAndReturn('GNOSIS_CHAIN_RPC_URL', process.env.GNOSIS_CHAIN_RPC_URL),
@@ -123,7 +123,7 @@ class Config {
           logoUrl: 'https://assets.coingecko.com/coins/images/11062/small/Identity-Primary-DarkBG.png?1638372986'
         }
       },
-      [EthereumNetworks.ARBITRUM]: {
+      [EthereumNetworksEnum.ARBITRUM]: {
         name: 'arbitrum',
         networkId: 42161,
         rpcUrl: this.validateAndReturn('ARBITRUM_RPC_URL', process.env.ARBITRUM_RPC_URL),
@@ -136,7 +136,7 @@ class Config {
           logoUrl: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png?1595348880'
         }
       },
-      [EthereumNetworks.AVALANCHE]: {
+      [EthereumNetworksEnum.AVALANCHE]: {
         name: 'avalanche',
         networkId: 43114,
         rpcUrl: this.validateAndReturn('AVALANCHE_RPC_URL', process.env.AVALANCHE_RPC_URL),
