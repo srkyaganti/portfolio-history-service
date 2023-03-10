@@ -6,7 +6,7 @@ import PrismaFactory from './infra/database/Prisma'
 import { JobRepository } from './repositories/JobRepository'
 import JobController from './server/controllers/JobController'
 import { RouteController } from './server/controllers/RouteController'
-import JobService from './services/JobService/JobService'
+import JobService from './services/Job/JobService'
 
 const server = Fastify({
   logger: true

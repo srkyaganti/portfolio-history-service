@@ -3,7 +3,7 @@ import type ErrorCodes from './ErrorCodes'
 abstract class BasePortfolioHistoryServiceError extends Error {
   readonly errorCode: ErrorCodes
 
-  protected constructor (message: string, errorCode: ErrorCodes) {
+  constructor (message: string, errorCode: ErrorCodes) {
     super(message)
     this.errorCode = errorCode
   }

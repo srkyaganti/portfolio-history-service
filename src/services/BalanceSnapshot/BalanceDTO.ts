@@ -1,0 +1,7 @@
+class BalanceSnapshotDTO {
+
+}
+
+export {
+  BalanceSnapshotDTO
+}

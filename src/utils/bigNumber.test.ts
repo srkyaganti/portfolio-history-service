@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import { expect } from 'chai'
 import 'mocha'
-import { BigNumberUtils } from '../src/utils/bigNumber'
+import { BigNumberUtils } from './bigNumber'
 
 describe('BigNumberUtils', () => {
   describe('should throw error when you try to send wrong input', () => {

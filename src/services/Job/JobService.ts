@@ -1,0 +1,92 @@
+import { Prisma, type Jobs } from '@prisma/client'
+import { uuid4 } from '@temporalio/workflow'
+import { inject, injectable, singleton } from 'tsyringe'
+import { JobStatusEnum } from '../../enums/Jobs'
+import { IJobRepository } from '../../repositories/JobRepository'
+import type JobDTO from './JobDTO'
+
+@injectable()
+@singleton()
+class JobService {
+  private readonly jobRepository
+
+  public constructor (
+    @inject('IJobRepository') private readonly _jobRepository: IJobRepository
+  ) {
+    this.jobRepository = _jobRepository
+  }
+
+  private async validateHashIsUnique (hash: string): Promise<boolean> {
+    const job = await this.jobRepository.findByHash(hash)
+    if (job !== null) {
+      throw new Error('Report with the same configuration already exists')
+    }
+    return true
+  }
+
+  public async createJob (job: JobDTO): Promise<Jobs | null> {
+    try {
+      // ✅                                   # ❌
+      // create temporal workflow             # enter request to db
+      // get workflow Id                      # create workflow
+      // create job in db with workflow id    # update job with workflow id
+
+      const validateHashIsUnique = await this.validateHashIsUnique(job.configHash)
+
+      /**
+       * TODO: validate if account exists in organisation
+       */
+
+      if (validateHashIsUnique) {
+        // TODO: replace with temporal workflow creation
+        const getWorkflowJobId = async (): Promise<string> => {
+          return await new Promise((resolve) =>
+            setTimeout(() => {
+              resolve(uuid4())
+            }, 1500)
+          )
+        }
+        const workflowId = await getWorkflowJobId()
+
+        const jobModel = job.toModel({ workflowId })
+        const createJobResponse = await this.jobRepository.create(jobModel)
+        return createJobResponse
+      }
+      return null
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        if (e.code === 'P2002') {
+          throw new Error('Report with the same configuration already exists')
+        }
+        throw new Error('Error creating job. Please try again later.')
+      }
+      return await Promise.reject(e)
+    }
+  }
+
+  public async getJobById (id: string): Promise<Jobs | null> {
+    return await this.jobRepository.findById(id)
+  }
+
+  public async getAllJobs (): Promise<Jobs[]> {
+    return await this.jobRepository.findAll()
+  }
+
+  public async getAllJobsByOrgId (orgId: string): Promise<Jobs[]> {
+    return await this.jobRepository.findAll({
+      where: {
+        organisationId: orgId
+      }
+    })
+  }
+
+  public async getAllPendingJobs (): Promise<Jobs[]> {
+    return await this.jobRepository.findAll({
+      where: {
+        status: JobStatusEnum.PENDING
+      }
+    })
+  }
+}
+
+export default JobService
