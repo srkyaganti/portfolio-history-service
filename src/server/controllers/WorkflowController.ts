@@ -31,6 +31,7 @@ class WorkflowController {
     handler: async (request: FastifyRequest, reply: FastifyReply) => {
       const wfs = container.resolve<GetBalanceWorkflow>('IGetBalanceWorkflow')
 
+      // TODO: Move this to Temporal Activity
       await wfs.executeJob('c4c819e7-be2f-4d89-b7f4-97126f3dc30b')
 
       // if (result !== null) {

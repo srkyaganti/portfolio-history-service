@@ -1,11 +1,15 @@
 import EthDater from 'ethereum-block-by-date'
-import { inject, singleton } from 'tsyringe'
+import { inject, injectable } from 'tsyringe'
 import Web3 from 'web3'
+import { type Contract } from 'web3-eth-contract'
+import { type AbiItem } from 'web3-utils'
 import Config from '../config'
-import type EthereumNetworksEnum from '../enums/EthereumNetworks'
+import { type EthereumNetworksEnum } from '../enums/EthereumNetworks'
+import { type IWeb3Client } from '../interfaces/IWeb3Client'
 
-@singleton()
-class Web3Client {
+// @singleton()
+@injectable()
+class Web3Client implements IWeb3Client {
   private readonly web3
 
   public constructor (@inject('Config') private readonly config: Config) {
@@ -20,18 +24,20 @@ class Web3Client {
     return new Web3(new Web3.providers.WebsocketProvider(this.config.evmNetworkConfig[network].wsUrl))
   }
 
-  public toCheckSum = (address: string): string | false => {
+  public toChecksum = (address: string): string | false => {
     try {
       return this.web3.utils.toChecksumAddress(address)
     } catch (error) {
+      // TODO: throw error and maintian consistency in return type
       return false
     }
   }
 
-  public checkCheckSum = (address: string): boolean => {
+  public isValidChecksum = (address: string): boolean => {
     try {
       return this.web3.utils.checkAddressChecksum(address)
     } catch (error) {
+      // TODO: throw error and maintian consistency in return type
       return false
     }
   }
@@ -42,6 +48,8 @@ class Web3Client {
     const ethDater = new EthDater(rpcInstance)
     return ethDater.getDate(timestamp, false)
   }
+
+  public contract = (abi: AbiItem[], address: string): Contract => new this.web3.eth.Contract(abi, address)
 }
 
 export default Web3Client

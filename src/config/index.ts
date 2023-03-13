@@ -1,6 +1,6 @@
 import { singleton } from 'tsyringe'
 import type CloudEnvironmentsEnum from '../enums/CloudEnvironments'
-import EthereumNetworksEnum from '../enums/EthereumNetworks'
+import { EthereumNetworksEnum } from '../enums/EthereumNetworks'
 import ErrorCodes from '../errors/ErrorCodes'
 import PortfolioHistoryServiceNonRetryableError from '../errors/PortfolioHistoryServiceNonRetryableError'
 import type IEthereumNetworkConfig from '../interfaces/IEvmNetworkConfig'
@@ -31,6 +31,7 @@ class Config {
   readonly temporalConfig: ITemporalConfig
 
   readonly evmNetworkConfig: Record<EthereumNetworksEnum, IEthereumNetworkConfig>
+  readonly multicallContractMap: Record<EthereumNetworksEnum, string>
 
   public constructor () {
     this.port = parseInt(this.validateAndReturn('PORT', process.env.PORT), 10)
@@ -42,6 +43,17 @@ class Config {
       clientCrt: this.validateAndReturn('TEMPORAL_CLIENT_CRT', process.env.TEMPORAL_CLIENT_CRT),
       clientKey: this.validateAndReturn('TEMPORAL_CLIENT_KEY', process.env.TEMPORAL_CLIENT_KEY),
       serverCrt: this.validateAndReturn('TEMPORAL_SERVER_CRT', process.env.TEMPORAL_SERVER_CRT)
+    }
+
+    this.multicallContractMap = {
+      [EthereumNetworksEnum.MAINNET]: '0x5Eb3fa2DFECdDe21C950813C665E9364fa609bD2',
+      [EthereumNetworksEnum.POLYGON]: '0x504293610af571675991fb38e77c23103b9a4984',
+      [EthereumNetworksEnum.BNB_CHAIN]: '0x2cC1971Ed2aB00BF83c9d800051Cfc2E409f865a',
+      [EthereumNetworksEnum.AVALANCHE]: '0x2b14Cd0A35B08dED055F22f0173ffe23AaEB8967',
+      [EthereumNetworksEnum.ARBITRUM]: '0x43B6CA5Bdf77eE13E6D4dDFbAE003b4e2A5d8F1F',
+      [EthereumNetworksEnum.GNOSIS_CHAIN]: '0xD9258d391a8520754d6974A558a0d7Dd293D6f66',
+      [EthereumNetworksEnum.OPTIMISM]: '0x616c8A1a3D8a10611286C60b30E60d0B03F835B8',
+      [EthereumNetworksEnum.GOERLI]: '0xD9258d391a8520754d6974A558a0d7Dd293D6f66'
     }
 
     this.evmNetworkConfig = {
@@ -149,6 +161,29 @@ class Config {
           logoUrl: 'https://assets.coingecko.com/coins/images/12559/small/Avalanche_Circle_RedWhite_Trans.png?1670992574'
         }
       }
+    }
+  }
+
+  getNetworkEnumFromId = (networkId: string): EthereumNetworksEnum => {
+    switch (networkId) {
+      case '1':
+        return EthereumNetworksEnum.MAINNET
+      case '5':
+        return EthereumNetworksEnum.GOERLI
+      case '10':
+        return EthereumNetworksEnum.OPTIMISM
+      case '56':
+        return EthereumNetworksEnum.BNB_CHAIN
+      case '100':
+        return EthereumNetworksEnum.GNOSIS_CHAIN
+      case '137':
+        return EthereumNetworksEnum.POLYGON
+      case '42161':
+        return EthereumNetworksEnum.ARBITRUM
+      case '43114':
+        return EthereumNetworksEnum.AVALANCHE
+      default:
+        throw new Error(`Network with id ${networkId} not found`)
     }
   }
 }
