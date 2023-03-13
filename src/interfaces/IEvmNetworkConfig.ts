@@ -2,7 +2,7 @@ import type IEvmNetworkCurrency from './IEvmNetworkCurrency'
 
 interface IEthereumNetworkConfig {
   name: string
-  networkId: number
+  networkId: string
   rpcUrl: string
   wsUrl: string
   explorerUrl: string

@@ -1,5 +1,5 @@
-class TokenDTO {
-  networkId: number
+class NetworkTokenDTO {
+  networkId: string
   address: string
   name: string
   symbol: string
@@ -14,4 +14,4 @@ class TokenDTO {
   }
 }
 
-export default TokenDTO
+export default NetworkTokenDTO

@@ -15,6 +15,7 @@ model Jobs {
   organisationId   String             @map("organisation_id") @db.VarChar(45)
   status           String?            @default("CREATED") @db.VarChar(45) // ENUM managed in Code
   workflowId       String?            @map("workflow_id") @db.VarChar(45)
+  s3FileID         String?            @map("s3_file_id") @db.VarChar(1000)
   createdAt        DateTime           @default(now()) @map("created_at")
   updatedAt        DateTime           @default(now()) @updatedAt @map("updated_at")
   balanceSnapshots BalanceSnapshots[]

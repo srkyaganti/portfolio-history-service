@@ -2,12 +2,13 @@ import { Prisma, type Jobs } from '@prisma/client'
 import { uuid4 } from '@temporalio/workflow'
 import { inject, injectable, singleton } from 'tsyringe'
 import { JobStatusEnum } from '../../enums/Jobs'
+import { type IJobService } from '../../interfaces/IJobService'
 import { IJobRepository } from '../../repositories/JobRepository'
 import type JobDTO from './JobDTO'
 
 @injectable()
 @singleton()
-class JobService {
+class JobService implements IJobService {
   private readonly jobRepository
 
   public constructor (
@@ -34,7 +35,9 @@ class JobService {
       const validateHashIsUnique = await this.validateHashIsUnique(job.configHash)
 
       /**
-       * TODO: validate if account exists in organisation
+       * TODO: validate
+       * - account exists in coinshift_core organisation
+       * - organisation coinshift_core reporting limits are not exceeded
        */
 
       if (validateHashIsUnique) {
@@ -86,6 +89,10 @@ class JobService {
         status: JobStatusEnum.PENDING
       }
     })
+  }
+
+  public async updateJobStatus (status: JobStatusEnum, id: string): Promise<Jobs> {
+    return await this.jobRepository.updateStatus(status, id)
   }
 }
 

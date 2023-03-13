@@ -14,7 +14,7 @@ describe('JobService', () => {
         organisationId: '1234',
         accounts: [
           {
-            networkId: 1,
+            networkId: '1',
             address: '0x0a4061B2511A51c240cd03a3e2f78B99dEc48553'
           }
         ],

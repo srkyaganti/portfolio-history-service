@@ -2,21 +2,44 @@ import 'reflect-metadata'
 
 import Fastify from 'fastify'
 import { container } from 'tsyringe'
+import { HttpClient } from './clients/HttpClient'
+import Web3Client from './clients/Web3Client'
+import Config from './config'
 import PrismaFactory from './infra/database/Prisma'
 import { JobRepository } from './repositories/JobRepository'
+import { NetworkTokenPricingRepository } from './repositories/NetworkTokenPricingRepository'
+import { NetworkTokenRepository } from './repositories/NetworkTokensRepository'
 import JobController from './server/controllers/JobController'
 import { RouteController } from './server/controllers/RouteController'
+import WorkflowController from './server/controllers/WorkflowController'
 import JobService from './services/Job/JobService'
+import { NetworkTokenService } from './services/NetworkToken/NetworkTokenService'
+import { GetBalanceWorkflow } from './temporal/workflows/GetBalanceWorkflow'
 
 const server = Fastify({
   logger: true
 })
 
+/**
+ *  Container with injected dependencies
+ *
+ */
+container.register('Config', { useClass: Config })
+
 container.register('CSPrismaClient', { useClass: PrismaFactory })
 container.register('IJobRepository', { useClass: JobRepository })
 container.register('IJobService', { useClass: JobService })
 container.register('IJobController', { useClass: JobController })
+container.register('IWorkflowController', { useClass: WorkflowController })
+
+container.register('IGetBalanceWorkflow', { useClass: GetBalanceWorkflow })
+
 container.register('IRouteController', { useClass: RouteController })
+container.register('INetworkTokenService', { useClass: NetworkTokenService })
+container.register('INetworkTokenRepository', { useClass: NetworkTokenRepository })
+container.register('INetworkTokenPricingRepository', { useClass: NetworkTokenPricingRepository })
+container.register('IHttpClient', { useValue: HttpClient })
+container.register('IWeb3JS', { useValue: Web3Client })
 
 /**
  * Run the server!

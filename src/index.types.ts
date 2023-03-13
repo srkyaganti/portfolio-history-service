@@ -1,9 +1,9 @@
 export interface IAccount {
   address: string
-  networkId: number
+  networkId: string
 }
 export interface IToken {
-  networkId: number
+  networkId: string
   symbol: string
   address: string
   decimal: number

@@ -7,7 +7,7 @@ import JobService from '../../services/Job/JobService'
 
 export interface ICreateJobPostRequest {
   organisationId: string
-  accounts: Array<{ networkId: number, address: string }>
+  accounts: Array<{ networkId: string, address: string }>
   startDate: number
   endDate: number
   granularity: JobGranularityEnum

@@ -1,6 +1,6 @@
 import { singleton } from 'tsyringe'
-import type CloudEnvironmentsEnum from '../enums/CloudEnvironmentsEnum'
-import EthereumNetworksEnum from '../enums/EthereumNetworksEnum'
+import type CloudEnvironmentsEnum from '../enums/CloudEnvironments'
+import EthereumNetworksEnum from '../enums/EthereumNetworks'
 import ErrorCodes from '../errors/ErrorCodes'
 import PortfolioHistoryServiceNonRetryableError from '../errors/PortfolioHistoryServiceNonRetryableError'
 import type IEthereumNetworkConfig from '../interfaces/IEvmNetworkConfig'
@@ -47,7 +47,7 @@ class Config {
     this.evmNetworkConfig = {
       [EthereumNetworksEnum.MAINNET]: {
         name: 'mainnet',
-        networkId: 1,
+        networkId: '1',
         rpcUrl: this.validateAndReturn('MAINNET_RPC_URL', process.env.MAINNET_RPC_URL),
         wsUrl: this.validateAndReturn('MAINNET_WS_URL', process.env.MAINNET_WS_URL),
         explorerUrl: this.validateAndReturn('MAINNET_EXPLORER_URL', process.env.MAINNET_EXPLORER_URL),
@@ -60,7 +60,7 @@ class Config {
       },
       [EthereumNetworksEnum.GOERLI]: {
         name: 'goerli',
-        networkId: 5,
+        networkId: '5',
         rpcUrl: this.validateAndReturn('GOERLI_RPC_URL', process.env.GOERLI_RPC_URL),
         wsUrl: this.validateAndReturn('GOERLI_WS_URL', process.env.GOERLI_WS_URL),
         explorerUrl: this.validateAndReturn('GOERLI_EXPLORER_URL', process.env.GOERLI_EXPLORER_URL),
@@ -73,7 +73,7 @@ class Config {
       },
       [EthereumNetworksEnum.OPTIMISM]: {
         name: 'optimism',
-        networkId: 10,
+        networkId: '10',
         rpcUrl: this.validateAndReturn('OPTIMISM_RPC_URL', process.env.OPTIMISM_RPC_URL),
         wsUrl: this.validateAndReturn('OPTIMISM_WS_URL', process.env.OPTIMISM_WS_URL),
         explorerUrl: this.validateAndReturn('OPTIMISM_EXPLORER_URL', process.env.OPTIMISM_EXPLORER_URL),
@@ -86,7 +86,7 @@ class Config {
       },
       [EthereumNetworksEnum.BNB_CHAIN]: {
         name: 'bnb_chain',
-        networkId: 56,
+        networkId: '56',
         rpcUrl: this.validateAndReturn('BNB_CHAIN_RPC_URL', process.env.BNB_CHAIN_RPC_URL),
         wsUrl: this.validateAndReturn('BNB_CHAIN_WS_URL', process.env.BNB_CHAIN_WS_URL),
         explorerUrl: this.validateAndReturn('BNB_CHAIN_EXPLORER_URL', process.env.BNB_CHAIN_EXPLORER_URL),
@@ -99,7 +99,7 @@ class Config {
       },
       [EthereumNetworksEnum.POLYGON]: {
         name: 'polygon',
-        networkId: 137,
+        networkId: '137',
         rpcUrl: this.validateAndReturn('POLYGON_RPC_URL', process.env.POLYGON_RPC_URL),
         wsUrl: this.validateAndReturn('POLYGON_WS_URL', process.env.POLYGON_WS_URL),
         explorerUrl: this.validateAndReturn('POLYGON_EXPLORER_URL', process.env.POLYGON_EXPLORER_URL),
@@ -112,7 +112,7 @@ class Config {
       },
       [EthereumNetworksEnum.GNOSIS_CHAIN]: {
         name: 'gnosis_chain',
-        networkId: 100,
+        networkId: '100',
         rpcUrl: this.validateAndReturn('GNOSIS_CHAIN_RPC_URL', process.env.GNOSIS_CHAIN_RPC_URL),
         wsUrl: this.validateAndReturn('GNOSIS_CHAIN_WS_URL', process.env.GNOSIS_CHAIN_WS_URL),
         explorerUrl: this.validateAndReturn('GNOSIS_CHAIN_EXPLORER_URL', process.env.GNOSIS_CHAIN_EXPLORER_URL),
@@ -125,7 +125,7 @@ class Config {
       },
       [EthereumNetworksEnum.ARBITRUM]: {
         name: 'arbitrum',
-        networkId: 42161,
+        networkId: '42161',
         rpcUrl: this.validateAndReturn('ARBITRUM_RPC_URL', process.env.ARBITRUM_RPC_URL),
         wsUrl: this.validateAndReturn('ARBITRUM_WS_URL', process.env.ARBITRUM_WS_URL),
         explorerUrl: this.validateAndReturn('ARBITRUM_EXPLORER_URL', process.env.ARBITRUM_EXPLORER_URL),
@@ -138,7 +138,7 @@ class Config {
       },
       [EthereumNetworksEnum.AVALANCHE]: {
         name: 'avalanche',
-        networkId: 43114,
+        networkId: '43114',
         rpcUrl: this.validateAndReturn('AVALANCHE_RPC_URL', process.env.AVALANCHE_RPC_URL),
         wsUrl: this.validateAndReturn('AVALANCHE_WS_URL', process.env.AVALANCHE_WS_URL),
         explorerUrl: this.validateAndReturn('AVALANCHE_EXPLORER_URL', process.env.AVALANCHE_EXPLORER_URL),

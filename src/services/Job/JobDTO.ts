@@ -3,7 +3,7 @@ import { JobStatusEnum } from '../../enums/Jobs'
 import { type ICreateJobPostRequest } from '../../server/controllers/JobController'
 
 interface Account {
-  networkId: number
+  networkId: string
   address: string
 }
 
@@ -36,20 +36,20 @@ class JobDTO {
   configHash: string
   readonly workflowId: string
 
-  constructor (job: ICreateJobPostRequest) {
+  constructor (job: any) {
     this.validate(job)
     this.toDomain(job)
   }
 
-  public toDomain (job: ICreateJobPostRequest): JobDTO {
+  public toDomain (job?: any): JobDTO {
     this.organisationId = job.organisationId
-    this.config = {
+    this.config = job.config ?? {
       startDate: job.startDate,
       endDate: job.endDate,
       accounts: job.accounts
     }
     this.status = job.status
-    this.configHash = this.generateHashForConfig()
+    this.configHash = job.configHash ?? this.generateHashForConfig()
 
     return this
   }

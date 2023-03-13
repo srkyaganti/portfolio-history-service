@@ -1,0 +1,3 @@
+// class BlocksDTO {
+//   constructor () {}
+// }
