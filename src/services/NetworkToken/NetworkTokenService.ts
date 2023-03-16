@@ -9,7 +9,7 @@ class NetworkTokenService {
     this.tokenRepository = _NetworkTokenRepository
   }
 
-  async fetchTokensListFromCoinshiftCore (orgId?: string): Promise<NetworkTokenDTO[]> {
+  async fetchTokensList (orgId?: string): Promise<NetworkTokenDTO[]> {
     return await this.tokenRepository.fetchTokens()
   }
 }

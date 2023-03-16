@@ -26,18 +26,16 @@ class WorkflowController {
 
   private readonly routes = [{
     method: 'POST',
-    url: '/',
+    url: '/:jobId',
     schema: {},
-    handler: async (request: FastifyRequest, reply: FastifyReply) => {
+    handler: async (request: FastifyRequest<{ Params: { jobId: string } }>, reply: FastifyReply) => {
+      const { jobId } = request.params
       const wfs = container.resolve<GetBalanceWorkflow>('IGetBalanceWorkflow')
 
       // TODO: Move this to Temporal Activity
-      await wfs.executeJob('c4c819e7-be2f-4d89-b7f4-97126f3dc30b')
+      const response = await wfs.executeJob(jobId)
 
-      // if (result !== null) {
-      //   return await reply.code(200).send(result)
-      // }
-      return await reply.code(200).send({ message: 'No jobs found' })
+      return await reply.code(200).send(response)
     }
   }] as IRoute[]
 

@@ -1,7 +1,7 @@
 import pino from 'pino'
 import { inject, singleton } from 'tsyringe'
 import Config from '../config'
-import CloudEnvironmentsEnum from '../enums/CloudEnvironmentsEnum'
+import CloudEnvironmentsEnum from '../enums/CloudEnvironments'
 
 @singleton()
 class Logger {

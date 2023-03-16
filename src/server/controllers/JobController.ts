@@ -1,8 +1,10 @@
 import { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify'
+
+import { plainToClass } from 'class-transformer'
 import { inject, injectable, singleton } from 'tsyringe'
-import { type JobGranularityEnum, type JobStatusEnum } from '../../enums/Jobs'
+import { type JobGranularityEnum } from '../../enums/Jobs'
 import { type IRoute } from '../../interfaces/IRoute'
-import JobDTO from '../../services/Job/JobDTO'
+import JobRequestDTO from '../../services/Job/JobRequestDTO'
 import JobService from '../../services/Job/JobService'
 
 export interface ICreateJobPostRequest {
@@ -11,8 +13,8 @@ export interface ICreateJobPostRequest {
   startDate: number
   endDate: number
   granularity: JobGranularityEnum
-  // id: string
-  status?: JobStatusEnum
+  // // id: string
+  // status?: JobStatusEnum
 }
 
 interface IGetJobByIdRequest {
@@ -42,9 +44,11 @@ class JobController {
     method: 'POST',
     url: '/',
     schema: {},
-    handler: async (request: FastifyRequest<{ Body: ICreateJobPostRequest }>, reply: FastifyReply) => {
-      const jobAsDomain = new JobDTO(request.body)
-      const newJob = await this.jobService.createJob(jobAsDomain)
+    handler: async (request: FastifyRequest<{ Body: JobRequestDTO }>, reply: FastifyReply) => {
+      const jobObject = plainToClass(JobRequestDTO, request.body)
+      const newJob = await this.jobService.createJob(jobObject)
+
+      // TODO: construct JobResponseDTO
       return await reply.code(201).send(newJob)
     }
   },

@@ -3,9 +3,9 @@ class AccountService {
 
   }
 
-  public static async getAccounts (organisationId: string): Promise<Account[]> {
+  // public static async getAccounts (organisationId: string): Promise<Account[]> {
 
-  }
+  // }
 }
 
 export default AccountService

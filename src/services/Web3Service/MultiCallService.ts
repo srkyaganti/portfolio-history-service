@@ -1,19 +1,20 @@
 import { MultiCall } from 'eth-multicall'
-import { container, inject, injectable } from 'tsyringe'
+import { groupBy } from 'lodash'
+import { inject, injectable, singleton } from 'tsyringe'
 import { type AbiItem } from 'web3-utils'
 import erc20ABI from '../../abis/evm/erc20.json'
 import Config from '../../config'
 import { type IMultiCallService } from '../../interfaces/IMultiCallService'
-import { type INetworkToken } from '../../interfaces/INetworkTokenRepository'
 import { type IWeb3Client } from '../../interfaces/IWeb3Client'
+import type NetworkTokenDTO from '../NetworkToken/NetworkTokenDTO'
 
 @injectable()
+@singleton()
 class MultiCallService implements IMultiCallService {
-  private readonly config
-
-  private readonly web3Js = container.resolve<IWeb3Client>('IWeb3JS')
-  constructor (@inject('Config') private readonly _config: Config) {
-    this.config = _config
+  constructor (
+    @inject('Config') private readonly config: Config,
+    @inject('IWeb3JS') private readonly web3Js: IWeb3Client
+  ) {
   }
 
   private readonly getMultiCallContractAddress = (networkId: string): string => {
@@ -21,11 +22,17 @@ class MultiCallService implements IMultiCallService {
     return this.config.multicallContractMap[networkEnumFromId]
   }
 
-  public getBalanceAtBlock = async (networkId: string, accounts: string[], tokens: INetworkToken[], blockNumber: number): Promise<Record<string, string[]>> => {
+  public getBalanceAtBlock = async (networkId: string, accounts: string[], tokens: NetworkTokenDTO[], blockNumber: number): Promise<any> => {
     const mutliCallContractAddress = this.getMultiCallContractAddress(networkId)
-    const multiCall = new MultiCall(this.web3Js.getRpcInstance(this.config.getNetworkEnumFromId(networkId)), mutliCallContractAddress)
+    const rpcInstance = this.web3Js.getRpcInstance(this.config.getNetworkEnumFromId(networkId))
+    const multiCall = new MultiCall(rpcInstance, mutliCallContractAddress)
 
-    const requests = [] as unknown as Array<{ balance: string, decimals: string, key: string, symbol: string }>
+    const requests = [] as Array<{
+      balance: string
+      decimals: string
+      key: string
+      symbol: string
+    }>
 
     tokens.forEach((token) => {
       const tokenAddress = this.web3Js.toChecksum(token.address) as string
@@ -44,11 +51,11 @@ class MultiCallService implements IMultiCallService {
 
     const res = await multiCall.all([requests], { blockHeight: blockNumber })
 
-    console.log(JSON.stringify({ res: res.flat(2) }))
+    // group by account address and network id
+    const groupedByAccount = groupBy(res.flat(2), (item) => item.key)
+    console.log(JSON.stringify({ groupedByAccount }, null, 2))
 
-    return await Promise.resolve({
-      1: []
-    })
+    return groupedByAccount
   }
 }
 

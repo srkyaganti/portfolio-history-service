@@ -7,7 +7,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Prisma model for all Jobs
+// prisma model for all Jobs
 model Jobs {
   id               String             @id @default(uuid()) @db.VarChar(45)
   config           Json               @db.Json
@@ -26,22 +26,23 @@ model Jobs {
 // prisma model to save the snapshot of the balances of the accounts by 
 // accountAddress, networkId, blockNumber, token, blockTimestamp
 model BalanceSnapshots {
-  id             String   @id @unique(map: "id_UNIQUE") @default(uuid()) @db.VarChar(45)
-  networkId      Int      @map("network_id") @db.UnsignedMediumInt
-  accountId      String?  @map("account_id") @db.VarChar(45) // TODO: optimise to remove this when adding open-account support
-  accountAddress String   @map("account_address") @db.VarChar(45)
-  tokenAddress   String   @map("token_address") @db.VarChar(45)
-  tokenDetails   Json?    @map("token_details") @db.Json // the same response from Tokens List API
-  tokenBalance   String   @map("token_balance") @db.VarChar(45)
-  blockNumber    Int      @map("block_number") @db.UnsignedMediumInt
-  blockTimestamp DateTime @map("block_timestamp")
-  priceSnapshot  Json?    @map("price_snapshot") @db.Json // the same response from Price API
-  fiatBalance    String   @map("fiat_balance") @db.VarChar(45)
-  jobId          String   @map("job_id") @db.VarChar(45)
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
-  jobsId         String?  @map("jobs_id") @db.VarChar(45)
-  Jobs           Jobs?    @relation(fields: [jobsId], references: [id])
+  id                String   @id @unique(map: "id_UNIQUE") @default(uuid()) @db.VarChar(45)
+  networkId         String   @map("network_id") @db.VarChar(10)
+  accountId         String?  @map("account_id") @db.VarChar(45) // TODO: optimise to remove this when adding open-account support
+  accountAddress    String   @map("account_address") @db.VarChar(45)
+  tokenAddress      String   @map("token_address") @db.VarChar(45)
+  tokenDetails      Json?    @map("token_details") @db.Json // the same response from Tokens List API
+  tokenBalance      String   @map("token_balance") @db.VarChar(45)
+  blockNumber       Int      @map("block_number") @db.UnsignedMediumInt
+  blockTimestamp    DateTime @map("block_timestamp")
+  endOfDayTimestamp DateTime @map("end_of_day_timestamp")
+  priceSnapshot     Json?    @map("price_snapshot") @db.Json // the same response from Price API
+  fiatBalance       String   @map("fiat_balance") @db.VarChar(45)
+  jobId             String   @map("job_id") @db.VarChar(45)
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+  jobsId            String?  @map("jobs_id") @db.VarChar(45)
+  Jobs              Jobs?    @relation(fields: [jobsId], references: [id])
 
   @@unique([accountAddress, networkId, blockNumber, tokenAddress], map: "accountAddress_networkId_blockNumber_tokenAddress_UNIQUE")
   @@map("balance_snapshots")
@@ -49,13 +50,14 @@ model BalanceSnapshots {
 
 // prisma model to save the meta information of blocks by network_id, block_number, block_timestamp
 model Blocks {
-  id             String   @id @unique(map: "id_UNIQUE") @db.VarChar(45)
-  networkId      Int      @map("network_id") @db.UnsignedMediumInt
-  timestamp      DateTime
-  blockNumber    BigInt   @map("block_number") @db.UnsignedBigInt
-  blockTimestamp DateTime @map("block_timestamp")
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  id                String   @id @db.VarChar(45)
+  networkId         String   @map("network_id") @db.VarChar(10)
+  endOfDayTimestamp BigInt   @map("end_of_day_timestamp") @db.UnsignedBigInt
+  blockNumber       BigInt   @map("block_number") @db.UnsignedBigInt
+  blockTimestamp    BigInt   @map("block_timestamp") @db.UnsignedBigInt
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
 
+  @@unique([networkId, blockNumber], map: "networkId_blockNumber_UNIQUE")
   @@map("blocks")
 }

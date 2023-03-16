@@ -2,37 +2,37 @@ import { Prisma, type Jobs } from '@prisma/client'
 import { uuid4 } from '@temporalio/workflow'
 import { inject, injectable, singleton } from 'tsyringe'
 import { JobStatusEnum } from '../../enums/Jobs'
+import ErrorCodes from '../../errors/ErrorCodes'
+import InternalError from '../../errors/InternalError'
 import { type IJobService } from '../../interfaces/IJobService'
 import { IJobRepository } from '../../repositories/JobRepository'
-import type JobDTO from './JobDTO'
+import type JobRequestDTO from './JobRequestDTO'
 
 @injectable()
 @singleton()
 class JobService implements IJobService {
-  private readonly jobRepository
-
   public constructor (
-    @inject('IJobRepository') private readonly _jobRepository: IJobRepository
-  ) {
-    this.jobRepository = _jobRepository
-  }
+    @inject('IJobRepository') private readonly jobRepository: IJobRepository
+  ) { }
 
   private async validateHashIsUnique (hash: string): Promise<boolean> {
     const job = await this.jobRepository.findByHash(hash)
     if (job !== null) {
-      throw new Error('Report with the same configuration already exists')
+      throw new InternalError('Report with the same configuration already exists', ErrorCodes.DUPLICATE_REQUEST)
     }
     return true
   }
 
-  public async createJob (job: JobDTO): Promise<Jobs | null> {
+  public async createJob (job: JobRequestDTO): Promise<Jobs | null> {
     try {
       // ✅                                   # ❌
       // create temporal workflow             # enter request to db
       // get workflow Id                      # create workflow
       // create job in db with workflow id    # update job with workflow id
 
-      const validateHashIsUnique = await this.validateHashIsUnique(job.configHash)
+      const hash = job.generateHashForConfig()
+      console.log(JSON.stringify({ job, hash }, null, 2))
+      const validateHashIsUnique = await this.validateHashIsUnique(hash)
 
       /**
        * TODO: validate
@@ -51,7 +51,8 @@ class JobService implements IJobService {
         }
         const workflowId = await getWorkflowJobId()
 
-        const jobModel = job.toModel({ workflowId })
+        const jobModel = job.toModel({ workflowId, status: JobStatusEnum.CREATED })
+
         const createJobResponse = await this.jobRepository.create(jobModel)
         return createJobResponse
       }
@@ -59,9 +60,9 @@ class JobService implements IJobService {
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError) {
         if (e.code === 'P2002') {
-          throw new Error('Report with the same configuration already exists')
+          throw new InternalError('Report with the same configuration already exists', ErrorCodes.DUPLICATE_REQUEST)
         }
-        throw new Error('Error creating job. Please try again later.')
+        throw new InternalError('Error creating job. Please try again later.', ErrorCodes.INTERNAL_ERROR)
       }
       return await Promise.reject(e)
     }

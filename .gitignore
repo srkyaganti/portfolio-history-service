@@ -66,3 +66,5 @@ dist/
 *.rdb
 
 /prisma/migrations
+
+.nyc_**/*

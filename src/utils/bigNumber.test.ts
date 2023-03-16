@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import { expect } from 'chai'
 import 'mocha'
+import 'reflect-metadata'
 import { BigNumberUtils } from './bigNumber'
 
 describe('BigNumberUtils', () => {

@@ -1,60 +1,103 @@
 import { container, inject, injectable } from 'tsyringe'
-import Web3 from 'web3'
-import { } from 'web3-eth'
 import ErrorCodes from '../../errors/ErrorCodes'
 import InternalError from '../../errors/InternalError'
-import { IJobService } from '../../interfaces/IJobService'
+import { IBlockDaterService } from '../../interfaces/IBlockDaterService'
+import { type IConfig } from '../../interfaces/IConfig'
+import { type IJobService } from '../../interfaces/IJobService'
 import { type IMultiCallService } from '../../interfaces/IMultiCallService'
 import { INetworkTokenService } from '../../interfaces/INetworkTokenService'
-import JobDTO from '../../services/Job/JobDTO'
+import type BlockDTO from '../../services/BlockchainBlocks/BlockDTO'
+import DateUtils from '../../utils/dateUtils'
 
 @injectable()
 class GetBalanceWorkflow {
-  private readonly jobService: IJobService
-  private readonly tokenService: INetworkTokenService
-
   constructor (
-  @inject('IWeb3JS') web3Js: Web3,
-    @inject('IJobService') private readonly _jobService: IJobService,
-    @inject('INetworkTokenService') private readonly _tokenService: INetworkTokenService
-  ) {
-    this.jobService = _jobService
-    this.tokenService = _tokenService
-  }
+    @inject('INetworkTokenService')
+    private readonly tokenService: INetworkTokenService,
+    @inject('IBlockDaterService')
+    private readonly blockDaterService: IBlockDaterService
+  ) {}
 
-  public async executeJob (jobId: string): Promise<void> {
+  public async executeJob (jobId: string): Promise<Record<string, string[]>> {
     const jobService = container.resolve<IJobService>('IJobService')
+
     const jobDetails = await jobService.getJobById(jobId)
 
-    const tokensList = await this.tokenService.fetchTokensListFromCoinshiftCore()
-    console.log(JSON.stringify({ tokensList: tokensList.slice(0, 5) }))
-    if (jobDetails === null) { throw new InternalError('Job not found', ErrorCodes.JOB_NOT_FOUND) }
+    if (jobDetails === null) {
+      throw new InternalError('Job not found', ErrorCodes.JOB_NOT_FOUND)
+    }
 
-    const { config } = new JobDTO(jobDetails)
-    const { accounts } = config
-    // const accountsGroupedByNetworkId = accounts.reduce<Record<string, Array<{ key: string, address: string, networkId: string }>>>((groups, account) => {
-    //   if (groups[account.networkId] === undefined) {
-    //     groups[account.networkId] = []
-    //   }
-    //   groups[account.networkId].push({
-    //     key: `${account.networkId}#${account.address}`,
-    //     address: account.address,
-    //     networkId: account.networkId
-    //   })
-    //   return groups
-    // }, {})
+    const tokensList = await this.tokenService.fetchTokensList()
 
-    const multiCallService = container.resolve<IMultiCallService>('IMultiCallService')
-    const balances = await multiCallService.getBalanceAtBlock(
-      '1',
-      accounts.map((account) => account.address),
-      tokensList.filter(t => ['0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', '0x6B175474E89094C44Da98b954EedeAC495271d0F'].includes(t.address)),
-      16819185
+    const { config } = jobDetails
+    const { accounts, startDate, endDate } = JSON.parse(
+      config as string
+    ) as IConfig
+
+    const dateUtils = new DateUtils()
+    const uniqueNetworkList = new Set(
+      accounts.map(({ networkId }) => networkId)
     )
-    console.log(JSON.stringify({ balances }))
+    const dateList = dateUtils.getEndOfMonthDateList(startDate, endDate)
+    console.log({ uniqueNetworkList, dateList })
 
-    // console.log(JSON.stringify({ accountsGroupedByNetworkId }))
+    const blocksList = [] as Array<Promise<BlockDTO[]>>
+
+    Array.from(uniqueNetworkList).forEach((networkId) => {
+      blocksList.push(this.blockDaterService.getBlockNumbersInRange(
+        networkId,
+        startDate,
+        endDate
+      ))
+    })
+
+    const resolvedBlockNumbers = (await Promise.all(blocksList)).flat(1)
+    console.log(JSON.stringify(resolvedBlockNumbers, null, 2))
+
+    // dateList.forEach((date) => {
+    //   Array.from(uniqueNetworkList).forEach((networkId) => {
+    //     requests.push(this.blockDaterService.getBlockNumberFromDate(networkId, date))
+    //   })
+    // })
+
+    const multiCallService =
+      container.resolve<IMultiCallService>('IMultiCallService')
+
+    // TODO: Batch and use Temporal Activities
+
+    // TODO: check if exists in cache, if not, fetch and save to cache
+    const balanceRequests = [] as Array<Promise<void>>
+    resolvedBlockNumbers.forEach(({ blockNumber, networkId, timestamp }) => {
+      balanceRequests.push(multiCallService.getBalanceAtBlock(
+        networkId,
+        accounts.map((account) => account.address),
+        tokensList.filter(
+          ({ symbol, networkId: tokenNetworkId, address }) =>
+            (networkId === tokenNetworkId && symbol === 'USDC') || (address === '0x0000000000000000000000000000000000000000')
+        ),
+        blockNumber
+      ))
+    })
+
+    const balanceResponse = await Promise.all(balanceRequests)
+
+    console.log(JSON.stringify(balanceResponse, null, 2))
+
+    return {}
   }
 }
 
 export { GetBalanceWorkflow }
+
+// console.log(JSON.stringify({ accountsGroupedByNetworkId }))
+// const accountsGroupedByNetworkId = accounts.reduce<Record<string, Array<{ key: string, address: string, networkId: string }>>>((groups, account) => {
+//   if (groups[account.networkId] === undefined) {
+//     groups[account.networkId] = []
+//   }
+//   groups[account.networkId].push({
+//     key: `${account.networkId}#${account.address}`,
+//     address: account.address,
+//     networkId: account.networkId
+//   })
+//   return groups
+// }, {})

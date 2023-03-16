@@ -6,15 +6,18 @@ import { HttpClient } from './clients/HttpClient'
 import Web3Client from './clients/Web3Client'
 import Config from './config'
 import PrismaFactory from './infra/database/Prisma'
+import { BlockchainBlocksRepository } from './repositories/BlockchainBlocksRepository'
 import { JobRepository } from './repositories/JobRepository'
 import { NetworkTokenPricingRepository } from './repositories/NetworkTokenPricingRepository'
 import { NetworkTokenRepository } from './repositories/NetworkTokensRepository'
 import JobController from './server/controllers/JobController'
 import { RouteController } from './server/controllers/RouteController'
 import WorkflowController from './server/controllers/WorkflowController'
+import { BalanceSnapshotService } from './services/BalanceSnapshot/BalanceSnapshotService'
+import BlockDaterService from './services/BlockchainBlocks/BlockDaterService'
 import JobService from './services/Job/JobService'
-import { MultiCallService } from './services/MultiCall/MultiCallService'
 import { NetworkTokenService } from './services/NetworkToken/NetworkTokenService'
+import { MultiCallService } from './services/Web3Service/MultiCallService'
 import { GetBalanceWorkflow } from './temporal/workflows/GetBalanceWorkflow'
 
 const server = Fastify({
@@ -32,14 +35,18 @@ container.register('IHttpClient', { useClass: HttpClient })
 container.register('IWeb3JS', { useClass: Web3Client })
 
 /** Services */
-container.register('INetworkTokenService', { useClass: NetworkTokenService })
+container.register('IBalanceSnapshotService', { useClass: BalanceSnapshotService })
+container.register('IBlockDaterService', { useClass: BlockDaterService })
 container.register('IJobService', { useClass: JobService })
 container.register('IMultiCallService', { useClass: MultiCallService })
+container.register('INetworkTokenService', { useClass: NetworkTokenService })
 
 /** Workflows */
 container.register('IGetBalanceWorkflow', { useClass: GetBalanceWorkflow })
 
 /** Repositories */
+container.register('IBalanceSnapshotRepository', { useClass: BlockchainBlocksRepository })
+container.register('IBlockchainBlocksRepository', { useClass: BlockchainBlocksRepository })
 container.register('IJobRepository', { useClass: JobRepository })
 container.register('INetworkTokenPricingRepository', { useClass: NetworkTokenPricingRepository })
 container.register('INetworkTokenRepository', { useClass: NetworkTokenRepository })
