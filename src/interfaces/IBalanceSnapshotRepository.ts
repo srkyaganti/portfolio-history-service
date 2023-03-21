@@ -1,8 +1,9 @@
 import { type BalanceSnapshots, type Prisma } from '@prisma/client'
 
 interface IBalanceSnapshotRepository {
-  create: (balanceSnapshot: Prisma.BalanceSnapshotsCreateInput) => Promise<BalanceSnapshots | null>
+  createMany: (balanceSnapshot: Prisma.BalanceSnapshotsCreateManyInput) => Promise<Prisma.BatchPayload>
   getBalanceSnapshot: (networkId: string, address: string, tokenAddress: string, blockNumber: number) => Promise<BalanceSnapshots | null>
+  getMatchingBalanceSnapshotsByHashKey: (hashKey: string | string[]) => Promise<Array<Pick<BalanceSnapshots, 'hashKey'>> | null>
 }
 
 export type {

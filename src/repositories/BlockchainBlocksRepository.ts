@@ -14,8 +14,8 @@ class BlockchainBlocksRepository implements IBlockchainBlocksRepository {
   async findInCache (networkId: string, timestamp: number): Promise<Blocks | null> {
     return await this.ormInstance.blocks.findFirst({
       where: {
-        networkId,
-        endOfDayTimestamp: timestamp
+        networkId
+        // endOfDayTimestamp: timestamp
       }
     })
   }

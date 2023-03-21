@@ -5,7 +5,7 @@ class BlockDTO {
     blockNumber: number
 
   @Expose()
-    timestamp: number
+    blockTimestamp: number
 
   @Expose()
     networkId: string

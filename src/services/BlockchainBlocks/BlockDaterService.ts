@@ -26,7 +26,7 @@ class BlockDaterService implements IBlockDaterService {
 
     return block.map((block) => plainToClass(BlockDTO, {
       blockNumber: block.block,
-      timestamp: (block.timestamp) * 1000, // convert to unix timestamp in milliseconds
+      blockTimestamp: (block.timestamp) * 1000, // convert to unix timestamp in milliseconds
       networkId
     }))
   }
@@ -42,13 +42,13 @@ class BlockDaterService implements IBlockDaterService {
       const block = EthDaterInstance.getDate(timestamp, true, false)
       return plainToClass(BlockDTO, {
         blockNumber: block.block,
-        timestamp: block.timestamp,
+        blockTimestamp: block.timestamp,
         networkId
       })
     }
     return plainToClass(BlockDTO, {
       blockNumber: cachedBlock.blockNumber,
-      timestamp: cachedBlock.blockTimestamp,
+      blockTimestamp: cachedBlock.blockTimestamp,
       networkId: cachedBlock.networkId
     })
   }

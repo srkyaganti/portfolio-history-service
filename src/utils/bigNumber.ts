@@ -1,36 +1,9 @@
 import { BigNumber } from 'bignumber.js'
+import { type StringOrNumber } from '../index.types'
+import { type IBigNumberUtils } from '../interfaces/IBigNumberUtils'
 
-type StringOrNumber = number | string | BigNumber
-
-class BigNumberUtils {
-  private constructor () {
-  }
-
-  static multiply (num1: StringOrNumber, num2: StringOrNumber): BigNumber {
-    return BigNumberUtils.from(num1).multipliedBy(BigNumberUtils.from(num2))
-  }
-
-  static divide (num1: StringOrNumber, num2: StringOrNumber): BigNumber {
-    return BigNumberUtils.from(num1).dividedBy(BigNumberUtils.from(num2))
-  }
-
-  static add (num1: StringOrNumber, num2: StringOrNumber): BigNumber {
-    return BigNumberUtils.from(num1).plus(BigNumberUtils.from(num2))
-  }
-
-  static sub (num1: StringOrNumber, num2: StringOrNumber): BigNumber {
-    return BigNumberUtils.from(num1).minus(BigNumberUtils.from(num2))
-  }
-
-  static isGreaterThan (num1: StringOrNumber, num2: StringOrNumber): boolean {
-    return BigNumberUtils.from(num1).isGreaterThan(BigNumberUtils.from(num2))
-  }
-
-  static isEqual (num1: StringOrNumber, num2: StringOrNumber): boolean {
-    return BigNumberUtils.from(num1).isEqualTo(BigNumberUtils.from(num2))
-  }
-
-  static from (num: StringOrNumber): BigNumber {
+class BigNumberUtils implements IBigNumberUtils {
+  from (num: StringOrNumber): BigNumber {
     const result = new BigNumber(num)
     if (result.isNaN()) {
       // TODO: add custom and detailed error here
@@ -40,12 +13,36 @@ class BigNumberUtils {
     return result
   }
 
-  static toFixed (num: StringOrNumber): string {
-    return BigNumberUtils.from(num).toFixed()
+  multiply (num1: StringOrNumber, num2: StringOrNumber): BigNumber {
+    return this.from(num1).multipliedBy(this.from(num2))
   }
 
-  static pow (num1: StringOrNumber, num2: StringOrNumber): BigNumber {
-    return BigNumberUtils.from(num1).pow(BigNumberUtils.from(num2))
+  divide (num1: StringOrNumber, num2: StringOrNumber): BigNumber {
+    return this.from(num1).dividedBy(this.from(num2))
+  }
+
+  add (num1: StringOrNumber, num2: StringOrNumber): BigNumber {
+    return this.from(num1).plus(this.from(num2))
+  }
+
+  sub (num1: StringOrNumber, num2: StringOrNumber): BigNumber {
+    return this.from(num1).minus(this.from(num2))
+  }
+
+  isGreaterThan (num1: StringOrNumber, num2: StringOrNumber): boolean {
+    return this.from(num1).isGreaterThan(this.from(num2))
+  }
+
+  isEqual (num1: StringOrNumber, num2: StringOrNumber): boolean {
+    return this.from(num1).isEqualTo(this.from(num2))
+  }
+
+  toFixed (num: StringOrNumber): string {
+    return this.from(num).toFixed()
+  }
+
+  pow (num1: StringOrNumber, num2: StringOrNumber): BigNumber {
+    return this.from(num1).pow(this.from(num2))
   }
 }
 export { BigNumberUtils }

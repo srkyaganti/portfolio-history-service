@@ -13,7 +13,7 @@ import type JobRequestDTO from './JobRequestDTO'
 class JobService implements IJobService {
   public constructor (
     @inject('IJobRepository') private readonly jobRepository: IJobRepository
-  ) { }
+  ) {}
 
   private async validateHashIsUnique (hash: string): Promise<boolean> {
     const job = await this.jobRepository.findByHash(hash)
@@ -31,7 +31,6 @@ class JobService implements IJobService {
       // create job in db with workflow id    # update job with workflow id
 
       const hash = job.generateHashForConfig()
-      console.log(JSON.stringify({ job, hash }, null, 2))
       const validateHashIsUnique = await this.validateHashIsUnique(hash)
 
       /**

@@ -1,5 +1,5 @@
 interface IBalanceMulticallRequest {
-  balance: string
+  tokenBalance: string
   decimals: string
   key: string
   symbol: string

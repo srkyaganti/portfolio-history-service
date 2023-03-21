@@ -1,7 +1,8 @@
 import type NetworkTokenDTO from '../services/NetworkToken/NetworkTokenDTO'
+import { type IBalanceMulticallRequest } from './IBalanceMulticallRequest'
 
 interface IMultiCallService {
-  getBalanceAtBlock: (networkId: string, accounts: string[], tokens: NetworkTokenDTO[], blockNumber: number,) => Promise<void>
+  getBalanceAtBlockForAccountsAndTokens: (networkId: string, accounts: string[], tokens: NetworkTokenDTO[], blockNumber: number,) => Promise<IBalanceMulticallRequest[]>
 }
 
 export {

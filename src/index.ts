@@ -6,6 +6,7 @@ import { HttpClient } from './clients/HttpClient'
 import Web3Client from './clients/Web3Client'
 import Config from './config'
 import PrismaFactory from './infra/database/Prisma'
+import { BalanceSnapshotRepository } from './repositories/BalanceSnapshotRepository'
 import { BlockchainBlocksRepository } from './repositories/BlockchainBlocksRepository'
 import { JobRepository } from './repositories/JobRepository'
 import { NetworkTokenPricingRepository } from './repositories/NetworkTokenPricingRepository'
@@ -19,6 +20,7 @@ import JobService from './services/Job/JobService'
 import { NetworkTokenService } from './services/NetworkToken/NetworkTokenService'
 import { MultiCallService } from './services/Web3Service/MultiCallService'
 import { GetBalanceWorkflow } from './temporal/workflows/GetBalanceWorkflow'
+import { BigNumberUtils } from './utils/bigNumber'
 
 const server = Fastify({
   logger: true
@@ -45,7 +47,7 @@ container.register('INetworkTokenService', { useClass: NetworkTokenService })
 container.register('IGetBalanceWorkflow', { useClass: GetBalanceWorkflow })
 
 /** Repositories */
-container.register('IBalanceSnapshotRepository', { useClass: BlockchainBlocksRepository })
+container.register('IBalanceSnapshotRepository', { useClass: BalanceSnapshotRepository })
 container.register('IBlockchainBlocksRepository', { useClass: BlockchainBlocksRepository })
 container.register('IJobRepository', { useClass: JobRepository })
 container.register('INetworkTokenPricingRepository', { useClass: NetworkTokenPricingRepository })
@@ -55,6 +57,9 @@ container.register('INetworkTokenRepository', { useClass: NetworkTokenRepository
 container.register('IJobController', { useClass: JobController })
 container.register('IRouteController', { useClass: RouteController })
 container.register('IWorkflowController', { useClass: WorkflowController })
+
+/** Utils */
+container.register('IBigNumberUtils', { useClass: BigNumberUtils })
 
 /**
  * Run the server!

@@ -26,23 +26,23 @@ model Jobs {
 // prisma model to save the snapshot of the balances of the accounts by 
 // accountAddress, networkId, blockNumber, token, blockTimestamp
 model BalanceSnapshots {
-  id                String   @id @unique(map: "id_UNIQUE") @default(uuid()) @db.VarChar(45)
-  networkId         String   @map("network_id") @db.VarChar(10)
-  accountId         String?  @map("account_id") @db.VarChar(45) // TODO: optimise to remove this when adding open-account support
-  accountAddress    String   @map("account_address") @db.VarChar(45)
-  tokenAddress      String   @map("token_address") @db.VarChar(45)
-  tokenDetails      Json?    @map("token_details") @db.Json // the same response from Tokens List API
-  tokenBalance      String   @map("token_balance") @db.VarChar(45)
-  blockNumber       Int      @map("block_number") @db.UnsignedMediumInt
-  blockTimestamp    DateTime @map("block_timestamp")
-  endOfDayTimestamp DateTime @map("end_of_day_timestamp")
-  priceSnapshot     Json?    @map("price_snapshot") @db.Json // the same response from Price API
-  fiatBalance       String   @map("fiat_balance") @db.VarChar(45)
-  jobId             String   @map("job_id") @db.VarChar(45)
-  createdAt         DateTime @default(now()) @map("created_at")
-  updatedAt         DateTime @updatedAt @map("updated_at")
-  jobsId            String?  @map("jobs_id") @db.VarChar(45)
-  Jobs              Jobs?    @relation(fields: [jobsId], references: [id])
+  id             String   @id @unique(map: "id_UNIQUE") @default(uuid()) @db.VarChar(45)
+  accountId      String?  @map("account_id") @db.VarChar(45) // TODO: optimise to remove this when adding open-account support
+  accountAddress String   @map("account_address") @db.VarChar(45)
+  blockNumber    BigInt   @map("block_number") @db.UnsignedBigInt
+  blockTimestamp BigInt   @map("block_timestamp") @db.UnsignedBigInt
+  // endOfDayTimestamp BigInt   @map("end_of_day_timestamp") @db.UnsignedBigInt
+  fiatBalance    String   @map("fiat_balance") @db.VarChar(45)
+  hashKey        String   @map("hash_key") @db.VarChar(250)
+  networkId      String   @map("network_id") @db.VarChar(10)
+  priceSnapshot  Json?    @map("price_snapshot") @db.Json // the same response from Price API
+  tokenAddress   String   @map("token_address") @db.VarChar(45)
+  tokenBalance   String   @map("token_balance") @db.VarChar(45)
+  tokenDetails   Json?    @map("token_details") @db.Json // the same response from Tokens List API
+  jobsId         String?  @map("jobs_id") @db.VarChar(45)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  Jobs           Jobs?    @relation(fields: [jobsId], references: [id])
 
   @@unique([accountAddress, networkId, blockNumber, tokenAddress], map: "accountAddress_networkId_blockNumber_tokenAddress_UNIQUE")
   @@map("balance_snapshots")

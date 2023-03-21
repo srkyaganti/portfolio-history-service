@@ -1,11 +1,17 @@
+import { type Prisma } from '@prisma/client'
+import { plainToClass } from 'class-transformer'
 import { container, inject, injectable } from 'tsyringe'
 import ErrorCodes from '../../errors/ErrorCodes'
 import InternalError from '../../errors/InternalError'
+import { type IBalanceMulticallRequest } from '../../interfaces/IBalanceMulticallRequest'
+import { IBalanceSnapshotService } from '../../interfaces/IBalanceSnapshotService'
+import { IBigNumberUtils } from '../../interfaces/IBigNumberUtils'
 import { IBlockDaterService } from '../../interfaces/IBlockDaterService'
 import { type IConfig } from '../../interfaces/IConfig'
 import { type IJobService } from '../../interfaces/IJobService'
 import { type IMultiCallService } from '../../interfaces/IMultiCallService'
 import { INetworkTokenService } from '../../interfaces/INetworkTokenService'
+import { BalanceSnapshotDTO } from '../../services/BalanceSnapshot/BalanceDTO'
 import type BlockDTO from '../../services/BlockchainBlocks/BlockDTO'
 import DateUtils from '../../utils/dateUtils'
 
@@ -15,7 +21,13 @@ class GetBalanceWorkflow {
     @inject('INetworkTokenService')
     private readonly tokenService: INetworkTokenService,
     @inject('IBlockDaterService')
-    private readonly blockDaterService: IBlockDaterService
+    private readonly blockDaterService: IBlockDaterService,
+    @inject('IMultiCallService')
+    private readonly multiCallService: IMultiCallService,
+    @inject('IBalanceSnapshotService')
+    private readonly balanceSnapshotService: IBalanceSnapshotService,
+    @inject('IBigNumberUtils')
+    private readonly bigNumberUtils: IBigNumberUtils
   ) {}
 
   public async executeJob (jobId: string): Promise<Record<string, string[]>> {
@@ -35,69 +47,94 @@ class GetBalanceWorkflow {
     ) as IConfig
 
     const dateUtils = new DateUtils()
+
     const uniqueNetworkList = new Set(
       accounts.map(({ networkId }) => networkId)
     )
+
     const dateList = dateUtils.getEndOfMonthDateList(startDate, endDate)
     console.log({ uniqueNetworkList, dateList })
 
-    const blocksList = [] as Array<Promise<BlockDTO[]>>
+    const blocksRequestList = [] as Array<Promise<BlockDTO[]>>
 
     Array.from(uniqueNetworkList).forEach((networkId) => {
-      blocksList.push(this.blockDaterService.getBlockNumbersInRange(
+      blocksRequestList.push(this.blockDaterService.getBlockNumbersInRange(
         networkId,
         startDate,
         endDate
       ))
     })
 
-    const resolvedBlockNumbers = (await Promise.all(blocksList)).flat(1)
-    console.log(JSON.stringify(resolvedBlockNumbers, null, 2))
-
-    // dateList.forEach((date) => {
-    //   Array.from(uniqueNetworkList).forEach((networkId) => {
-    //     requests.push(this.blockDaterService.getBlockNumberFromDate(networkId, date))
-    //   })
-    // })
-
-    const multiCallService =
-      container.resolve<IMultiCallService>('IMultiCallService')
+    const resolvedBlockNumbers = (await Promise.all(blocksRequestList)).flat(1)
 
     // TODO: Batch and use Temporal Activities
 
     // TODO: check if exists in cache, if not, fetch and save to cache
-    const balanceRequests = [] as Array<Promise<void>>
-    resolvedBlockNumbers.forEach(({ blockNumber, networkId, timestamp }) => {
-      balanceRequests.push(multiCallService.getBalanceAtBlock(
-        networkId,
-        accounts.map((account) => account.address),
-        tokensList.filter(
-          ({ symbol, networkId: tokenNetworkId, address }) =>
-            (networkId === tokenNetworkId && symbol === 'USDC') || (address === '0x0000000000000000000000000000000000000000')
-        ),
-        blockNumber
-      ))
+    const balanceRequests = [] as Array<Promise<IBalanceMulticallRequest[]>>
+    resolvedBlockNumbers.forEach(({ blockNumber, networkId }) => {
+      // TODO: remove filter and batch tokens
+      if (networkId === '137') {
+        balanceRequests.push(this.multiCallService.getBalanceAtBlockForAccountsAndTokens(
+          networkId,
+          accounts.map((account) => account.address),
+          tokensList.filter(({ symbol, networkId: tokenNetworkId }) => tokenNetworkId === '137' && ['DAI', 'USDC', 'USDCx', 'MATIC', 'WETH'].includes(symbol)),
+          blockNumber
+        ))
+      }
     })
 
-    const balanceResponse = await Promise.all(balanceRequests)
+    // && ['DAI', 'USDC', 'USDCx', 'MATIC', 'WETH'].includes(symbol)
 
-    console.log(JSON.stringify(balanceResponse, null, 2))
+    const getBlockTimestamp = (blockNumber: number): number => {
+      const foundBlock = resolvedBlockNumbers.find(({ blockNumber: currBlockNumber }) => currBlockNumber === blockNumber)
 
-    return {}
+      if (foundBlock === undefined || foundBlock === null) {
+        throw new InternalError('Block not found', ErrorCodes.BLOCK_NOT_FOUND)
+      }
+
+      return foundBlock.blockTimestamp
+    }
+
+    const balanceResponse = (await Promise.all(balanceRequests)).flat(2)
+    // console.log(JSON.stringify({ balanceResponse }, null, 2))
+
+    const modifiedBalanceResponses = balanceResponse.map(({ tokenBalance, key, decimals, symbol }) => {
+      const [networkId, tokenAddress, accountAddress, blockNumber] = key.split('#')
+      const numBlockNumber = this.bigNumberUtils.from(blockNumber).toNumber()
+      const numDecimals = this.bigNumberUtils.from(decimals).toNumber()
+      const tokenBalanceBN = this.bigNumberUtils.from(tokenBalance)
+      const tokenBalanceInWei = tokenBalanceBN.div(this.bigNumberUtils.from(10).pow(numDecimals)).decimalPlaces(numDecimals)
+      const balanceSnapshot = plainToClass(BalanceSnapshotDTO, {
+        accountAddress,
+        blockNumber: numBlockNumber,
+        blockTimestamp: getBlockTimestamp(numBlockNumber),
+        hashKey: key,
+        jobsId: jobId,
+        networkId,
+        tokenAddress,
+        tokenBalance: tokenBalanceInWei.toString(),
+        fiatBalance: '0',
+        priceSnapshot: {},
+        tokenDetails: {
+          symbol,
+          tokenAddress,
+          decimals
+        }
+      }, {
+        excludeExtraneousValues: true
+      }).toModel()
+
+      return balanceSnapshot
+    })
+
+    // Save all snapshots to DB
+    const balanceSnapshotCreateRequests = await this.balanceSnapshotService.createBalanceSnapshot(modifiedBalanceResponses as unknown as Prisma.BalanceSnapshotsCreateManyInput)
+
+    const { count } = balanceSnapshotCreateRequests
+
+    // TODO: correct return type
+    return count as any
   }
 }
 
 export { GetBalanceWorkflow }
-
-// console.log(JSON.stringify({ accountsGroupedByNetworkId }))
-// const accountsGroupedByNetworkId = accounts.reduce<Record<string, Array<{ key: string, address: string, networkId: string }>>>((groups, account) => {
-//   if (groups[account.networkId] === undefined) {
-//     groups[account.networkId] = []
-//   }
-//   groups[account.networkId].push({
-//     key: `${account.networkId}#${account.address}`,
-//     address: account.address,
-//     networkId: account.networkId
-//   })
-//   return groups
-// }, {})

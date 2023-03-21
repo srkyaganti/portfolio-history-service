@@ -1,9 +1,9 @@
-import { type BalanceSnapshots } from '@prisma/client'
-import { type BalanceSnapshotDTO } from '../services/BalanceSnapshot/BalanceDTO'
+import { type BalanceSnapshots, type Prisma } from '@prisma/client'
 
 interface IBalanceSnapshotService {
-  createBalanceSnapshot: (balanceSnapshot: BalanceSnapshotDTO) => Promise<BalanceSnapshots | null>
+  createBalanceSnapshot: (balanceSnapshot: Prisma.BalanceSnapshotsCreateManyInput) => Promise<Prisma.BatchPayload>
   getBalanceSnapshot: (networkId: string, address: string, tokenAddress: string, blockNumber: number) => Promise<BalanceSnapshots | null>
+  getBalanceSnapshotsByHashKey: (hashKey: string | string[]) => Promise<Array<Pick<BalanceSnapshots, 'hashKey'>> | null>
 }
 
 export type {
