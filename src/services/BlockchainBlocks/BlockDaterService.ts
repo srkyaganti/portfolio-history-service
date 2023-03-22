@@ -11,7 +11,7 @@ import BlockDTO from './BlockDTO'
 @injectable()
 @singleton()
 class BlockDaterService implements IBlockDaterService {
-  constructor (@inject('Config') private readonly config: Config, @inject('IBlockchainBlocksRepository') private readonly blockchainBlocksRepository: IBlockchainBlocksRepository) {
+  constructor (@inject('IServiceConfig') private readonly config: Config, @inject('IBlockchainBlocksRepository') private readonly blockchainBlocksRepository: IBlockchainBlocksRepository) {
   }
 
   public async getBlockNumbersInRange (networkId: string, startDate: number, endDate: number): Promise<BlockDTO[]> {

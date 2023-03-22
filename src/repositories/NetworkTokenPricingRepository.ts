@@ -1,28 +1,42 @@
 import { formatISO } from 'date-fns'
-import { container, injectable, singleton } from 'tsyringe'
-import { HttpMethod, type HttpClient } from '../clients/HttpClient'
+import { inject, injectable, singleton } from 'tsyringe'
+import { HttpMethod, IHttpClient } from '../clients/HttpClient'
+import { IServiceConfig } from '../config/IServiceConfig'
+import { type CurrencyEnum } from '../enums/Currency'
 import { type INetworkTokenPricingRepository } from '../interfaces/INetworkTokenPricingRepository'
 import TokenPriceDTO from '../services/TokenPricing/TokenPriceDTO'
 
 @singleton()
 @injectable()
 class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
-  httpClient = container.resolve<HttpClient>('IHttpClient')
+  constructor (
+    @inject('IHttpClient')
+    private readonly httpClient: IHttpClient,
+    @inject('IServiceConfig')
+    private readonly config: IServiceConfig
+  ) {}
 
-  async getPricingByNetworkIdTokenAddressTimestamp (tokenAddress: string, networkId: string, timestamp: number): Promise<TokenPriceDTO> {
+  async getPricingByNetworkIdTokenAddressTimestamp (networkId: string, tokenAddress: string, timestamp: number, currency: CurrencyEnum): Promise<TokenPriceDTO> {
     const price = await this.httpClient.call({
       method: HttpMethod.POST,
-      url: `${process.env.COINSHIFT_PRICING_API_BASE_URL}/convert`,
+      url: `${this.config.coinshiftPricingAPIBaseUrl}/convert`,
+      headers: {
+        'X-CLIENT-ID': 'api_user',
+        'X-CLIENT-SECRET': 'api_secret'
+      },
       data: {
         chain_id: networkId,
         address: tokenAddress,
-        currency: 'USD',
+        currency,
         timestamp: formatISO(new Date(timestamp)),
         include_token_info: false
       }
-
     })
+
     console.log({ price })
+
+    if (price !== null) return new TokenPriceDTO(price.data)
+
     return new TokenPriceDTO()
   }
 }

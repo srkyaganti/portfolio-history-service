@@ -1,13 +1,13 @@
 import pino from 'pino'
 import { inject, singleton } from 'tsyringe'
 import Config from '../config'
-import CloudEnvironmentsEnum from '../enums/CloudEnvironments'
+import { CloudEnvironmentsEnum } from '../enums/CloudEnvironments'
 
 @singleton()
 class Logger {
   private readonly logger: pino.Logger
 
-  public constructor (@inject('Config') private readonly config: Config) {
+  public constructor (@inject('IServiceConfig') private readonly config: Config) {
     // create logger based on env variable
     if (CloudEnvironmentsEnum.LOCAL === config.env) {
       this.logger = pino({

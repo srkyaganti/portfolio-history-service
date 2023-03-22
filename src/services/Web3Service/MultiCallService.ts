@@ -1,4 +1,5 @@
 import { MultiCall } from 'eth-multicall'
+import { chunk } from 'lodash'
 import { inject, injectable, singleton } from 'tsyringe'
 import { type AbiItem } from 'web3-utils'
 import erc20ABI from '../../abis/evm/erc20.json'
@@ -13,7 +14,7 @@ import type NetworkTokenDTO from '../NetworkToken/NetworkTokenDTO'
 @singleton()
 class MultiCallService implements IMultiCallService {
   constructor (
-    @inject('Config') private readonly config: Config,
+    @inject('IServiceConfig') private readonly config: Config,
     @inject('IWeb3JS') private readonly web3Js: IWeb3Client,
     @inject('IBalanceSnapshotService') private readonly balanceSnapshotService: IBalanceSnapshotService
   ) {
@@ -71,14 +72,20 @@ class MultiCallService implements IMultiCallService {
 
     console.log(`Found ${existingSnapshotHashes.length} existing records for Block:${blockNumber} on network:${networkId} and creating ${requests.length} new requests`)
 
-    // TODO: prepare chunked requests
-    const res = await multiCall.all([requests as any], { blockHeight: blockNumber })
+    const chunks = chunk(requests, 150)
+    const totalChunks = chunks.length
+    const asyncChunkRequest = chunks.map(async (requestChunk, idx) => {
+      console.log(`adding chunk: ${idx + 1}/${totalChunks} for blocknumber: ${blockNumber}`)
+      return await multiCall.all([requestChunk as any], { blockHeight: blockNumber })
+    })
 
-    const newResults = res.flat(2)
+    // TODO: prepare chunked requests
+
+    const newResults = await Promise.all(asyncChunkRequest)
 
     console.log({ newResults })
 
-    return (newResults as IBalanceMulticallRequest[])
+    return ([] as IBalanceMulticallRequest[])
   }
 }
 

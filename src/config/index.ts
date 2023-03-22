@@ -1,20 +1,26 @@
 import { singleton } from 'tsyringe'
-import type CloudEnvironmentsEnum from '../enums/CloudEnvironments'
+import { type CloudEnvironmentsEnum } from '../enums/CloudEnvironments'
 import { EthereumNetworksEnum } from '../enums/EthereumNetworks'
 import ErrorCodes from '../errors/ErrorCodes'
 import PortfolioHistoryServiceNonRetryableError from '../errors/PortfolioHistoryServiceNonRetryableError'
 import type IEthereumNetworkConfig from '../interfaces/IEvmNetworkConfig'
-
-interface ITemporalConfig {
-  readonly clusterAddress: string
-  readonly clientCrt: string
-  readonly clientKey: string
-  readonly serverCrt: string
-}
+import { type IServiceConfig, type ITemporalConfig } from './IServiceConfig'
 
 @singleton()
-class Config {
+class Config implements IServiceConfig {
   private readonly INVALID_VALUES = [undefined, null, '']
+
+  readonly port: number
+  readonly env: CloudEnvironmentsEnum
+  readonly temporalConfig: ITemporalConfig
+  readonly evmNetworkConfig: Record<EthereumNetworksEnum, IEthereumNetworkConfig>
+  readonly multicallContractMap: Record<EthereumNetworksEnum, string>
+  readonly coinshiftPricingAPIBaseUrl: string
+
+  readonly AWS_REGION: string
+  readonly AWS_ACCESS_KEY_ID: string
+  readonly AWS_SECRET_ACCESS_KEY: string
+  readonly AWS_PORTFOLIO_HISTORY_BUCKET_NAME: string
 
   private validateAndReturn (key: string, value: string | undefined): string {
     if (this.INVALID_VALUES.includes(value)) {
@@ -24,19 +30,16 @@ class Config {
     return value as string
   }
 
-  readonly port: number
-
-  readonly env: CloudEnvironmentsEnum
-
-  readonly temporalConfig: ITemporalConfig
-
-  readonly evmNetworkConfig: Record<EthereumNetworksEnum, IEthereumNetworkConfig>
-  readonly multicallContractMap: Record<EthereumNetworksEnum, string>
-
   public constructor () {
     this.port = parseInt(this.validateAndReturn('PORT', process.env.PORT), 10)
 
     this.env = this.validateAndReturn('ENV', process.env.NODE_ENV) as CloudEnvironmentsEnum
+    this.coinshiftPricingAPIBaseUrl = this.validateAndReturn('COINSHIFT_PRICING_API_BASE_URL', process.env.COINSHIFT_PRICING_API_BASE_URL)
+
+    this.AWS_ACCESS_KEY_ID = this.validateAndReturn('AWS_ACCESS_KEY_ID', process.env.AWS_ACCESS_KEY_ID)
+    this.AWS_SECRET_ACCESS_KEY = this.validateAndReturn('AWS_SECRET_ACCESS_KEY', process.env.AWS_SECRET_ACCESS_KEY)
+    this.AWS_REGION = this.validateAndReturn('AWS_REGION', process.env.AWS_REGION)
+    this.AWS_PORTFOLIO_HISTORY_BUCKET_NAME = this.validateAndReturn('AWS_PORTFOLIO_HISTORY_BUCKET_NAME', process.env.AWS_PORTFOLIO_HISTORY_BUCKET_NAME)
 
     this.temporalConfig = {
       clusterAddress: this.validateAndReturn('TEMPORAL_CLUSTER_ADDRESS', process.env.TEMPORAL_CLUSTER_ADDRESS),

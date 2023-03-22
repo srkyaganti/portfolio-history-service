@@ -10,6 +10,7 @@ import { IBlockDaterService } from '../../interfaces/IBlockDaterService'
 import { type IConfig } from '../../interfaces/IConfig'
 import { type IJobService } from '../../interfaces/IJobService'
 import { type IMultiCallService } from '../../interfaces/IMultiCallService'
+import { type INetworkTokenPricingService } from '../../interfaces/INetworkTokenPricingService'
 import { INetworkTokenService } from '../../interfaces/INetworkTokenService'
 import { BalanceSnapshotDTO } from '../../services/BalanceSnapshot/BalanceDTO'
 import type BlockDTO from '../../services/BlockchainBlocks/BlockDTO'
@@ -20,6 +21,8 @@ class GetBalanceWorkflow {
   constructor (
     @inject('INetworkTokenService')
     private readonly tokenService: INetworkTokenService,
+    @inject('INetworkTokenPricingService')
+    private readonly networkTokenPricingService: INetworkTokenPricingService,
     @inject('IBlockDaterService')
     private readonly blockDaterService: IBlockDaterService,
     @inject('IMultiCallService')
@@ -66,12 +69,14 @@ class GetBalanceWorkflow {
     })
 
     const resolvedBlockNumbers = (await Promise.all(blocksRequestList)).flat(1)
+    console.log({ resolvedBlockNumbers })
+    // const pricingRequests = [] as Array<Promise<TokenPriceDTO[]>>
 
     // TODO: Batch and use Temporal Activities
 
     // TODO: check if exists in cache, if not, fetch and save to cache
     const balanceRequests = [] as Array<Promise<IBalanceMulticallRequest[]>>
-    resolvedBlockNumbers.forEach(({ blockNumber, networkId }) => {
+    resolvedBlockNumbers.forEach(({ blockNumber, networkId, blockTimestamp }) => {
       // TODO: remove filter and batch tokens
       if (networkId === '137') {
         balanceRequests.push(this.multiCallService.getBalanceAtBlockForAccountsAndTokens(
@@ -80,10 +85,15 @@ class GetBalanceWorkflow {
           tokensList.filter(({ symbol, networkId: tokenNetworkId }) => tokenNetworkId === '137' && ['DAI', 'USDC', 'USDCx', 'MATIC', 'WETH'].includes(symbol)),
           blockNumber
         ))
+
+        // && ['DAI', 'USDC', 'USDCx', 'MATIC', 'WETH'].includes(symbol)
+        // console.log('Fetching token prices too')
+        // tokensList.forEach(({ address: tokenAddress, symbol, networkId: tokenNetworkId }) => {
+        //   if (tokenNetworkId !== '137' || !(['USDC', 'DAI', 'MATIC', 'USDCx']).includes(symbol)) return
+        //   if (pricingRequests.length < 2) { pricingRequests.push(this.networkTokenPricingService.getTokenPrice(tokenNetworkId, tokenAddress, blockTimestamp)) }
+        // })
       }
     })
-
-    // && ['DAI', 'USDC', 'USDCx', 'MATIC', 'WETH'].includes(symbol)
 
     const getBlockTimestamp = (blockNumber: number): number => {
       const foundBlock = resolvedBlockNumbers.find(({ blockNumber: currBlockNumber }) => currBlockNumber === blockNumber)

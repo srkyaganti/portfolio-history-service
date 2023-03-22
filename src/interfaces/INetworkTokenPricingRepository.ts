@@ -1,7 +1,8 @@
+import { type CurrencyEnum } from '../enums/Currency'
 import type TokenPriceDTO from '../services/TokenPricing/TokenPriceDTO'
 
 interface INetworkTokenPricingRepository {
-  getPricingByNetworkIdTokenAddressTimestamp: (tokenAddress: string, networkId: string, timestamp: number) => Promise<TokenPriceDTO>
+  getPricingByNetworkIdTokenAddressTimestamp: (tokenAddress: string, networkId: string, timestamp: number, currency: CurrencyEnum) => Promise<TokenPriceDTO>
 }
 
 export type { INetworkTokenPricingRepository }

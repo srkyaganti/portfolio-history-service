@@ -2,12 +2,14 @@ import 'reflect-metadata'
 
 import Fastify from 'fastify'
 import { container } from 'tsyringe'
+import { AWSClient } from './clients/AWSClient'
 import { HttpClient } from './clients/HttpClient'
 import Web3Client from './clients/Web3Client'
 import Config from './config'
 import PrismaFactory from './infra/database/Prisma'
 import { BalanceSnapshotRepository } from './repositories/BalanceSnapshotRepository'
 import { BlockchainBlocksRepository } from './repositories/BlockchainBlocksRepository'
+import { FIleRepository } from './repositories/FileRepository'
 import { JobRepository } from './repositories/JobRepository'
 import { NetworkTokenPricingRepository } from './repositories/NetworkTokenPricingRepository'
 import { NetworkTokenRepository } from './repositories/NetworkTokensRepository'
@@ -16,8 +18,10 @@ import { RouteController } from './server/controllers/RouteController'
 import WorkflowController from './server/controllers/WorkflowController'
 import { BalanceSnapshotService } from './services/BalanceSnapshot/BalanceSnapshotService'
 import BlockDaterService from './services/BlockchainBlocks/BlockDaterService'
+import { FileService } from './services/File/FileService'
 import JobService from './services/Job/JobService'
 import { NetworkTokenService } from './services/NetworkToken/NetworkTokenService'
+import { NetworkTokenPricingService } from './services/TokenPricing/NetworkTokenPricingService'
 import { MultiCallService } from './services/Web3Service/MultiCallService'
 import { GetBalanceWorkflow } from './temporal/workflows/GetBalanceWorkflow'
 import { BigNumberUtils } from './utils/bigNumber'
@@ -31,16 +35,19 @@ const server = Fastify({
  */
 
 /** Clients */
-container.register('Config', { useClass: Config })
 container.register('CSPrismaClient', { useClass: PrismaFactory })
 container.register('IHttpClient', { useClass: HttpClient })
+container.register('IServiceConfig', { useClass: Config })
 container.register('IWeb3JS', { useClass: Web3Client })
+container.register('IAWSClient', { useClass: AWSClient })
 
 /** Services */
 container.register('IBalanceSnapshotService', { useClass: BalanceSnapshotService })
 container.register('IBlockDaterService', { useClass: BlockDaterService })
+container.register('IFileService', { useClass: FileService })
 container.register('IJobService', { useClass: JobService })
 container.register('IMultiCallService', { useClass: MultiCallService })
+container.register('INetworkTokenPricingService', { useClass: NetworkTokenPricingService })
 container.register('INetworkTokenService', { useClass: NetworkTokenService })
 
 /** Workflows */
@@ -49,6 +56,7 @@ container.register('IGetBalanceWorkflow', { useClass: GetBalanceWorkflow })
 /** Repositories */
 container.register('IBalanceSnapshotRepository', { useClass: BalanceSnapshotRepository })
 container.register('IBlockchainBlocksRepository', { useClass: BlockchainBlocksRepository })
+container.register('IFileRepository', { useClass: FIleRepository })
 container.register('IJobRepository', { useClass: JobRepository })
 container.register('INetworkTokenPricingRepository', { useClass: NetworkTokenPricingRepository })
 container.register('INetworkTokenRepository', { useClass: NetworkTokenRepository })

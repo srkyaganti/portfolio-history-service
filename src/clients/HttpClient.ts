@@ -1,5 +1,5 @@
-import axiosRetry from 'axios-retry'
 import axios from 'axios'
+import axiosRetry from 'axios-retry'
 import { singleton } from 'tsyringe'
 
 export enum HttpMethod {
@@ -45,7 +45,7 @@ export interface IHttpClient {
 
 @singleton()
 export class HttpClient implements IHttpClient {
-  private readonly defaultTimeout = 10000
+  private readonly defaultTimeout = 100_000 // 100 seconds
   private readonly defaultRetries = 3
   private readonly defaultBackoffCoefficient = 0.5
 
@@ -68,6 +68,15 @@ export class HttpClient implements IHttpClient {
           Math.pow(2, retryCount) *
           1000
         )
+      },
+      retryCondition: (error) => {
+        // console.log(':: Retry check :: ', error.response?.status, error.code)
+        // console.log({ error: error.toJSON() })
+        if (error.response == null) return false
+        return [202, 500, 429].includes(error.response?.status)
+      },
+      onRetry: (retryCount) => {
+        console.log(`:: Retry attempt #${retryCount} ::`)
       }
     })
 
@@ -76,8 +85,8 @@ export class HttpClient implements IHttpClient {
       url,
       headers: { ...this.defaultHeaders, ...headers }, // TODO: inject X-Request-ID
       data,
-      params: data,
-      timeout: config?.timeout ?? this.defaultTimeout
+      timeout: config?.timeout ?? this.defaultTimeout,
+      ...([HttpMethod.GET].includes(method) && { params: data })
     }
 
     const response = await axios.request<V>(axiosConfig)

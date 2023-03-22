@@ -12,7 +12,7 @@ import { type IWeb3Client } from '../interfaces/IWeb3Client'
 class Web3Client implements IWeb3Client {
   private readonly web3
 
-  public constructor (@inject('Config') private readonly config: Config) {
+  public constructor (@inject('IServiceConfig') private readonly config: Config) {
     this.web3 = new Web3()
   }
 
