@@ -1,9 +1,9 @@
-import { type NativeConnection, Worker } from '@temporalio/worker'
-import TemporalConnectionManager from '../connection'
-import TemporalConnectionTypes from '../../../enums/TemporalConnectionTypes'
+import { Worker, type NativeConnection } from '@temporalio/worker'
 import { inject, singleton } from 'tsyringe'
+import Activities from '../../../activities/Activities'
+import TemporalConnectionTypes from '../../../enums/TemporalConnectionTypes'
 import Logger from '../../../logger/Logger'
-import Activities from '../../../temporal/activities/Activities'
+import TemporalConnectionManager from '../connection'
 
 @singleton()
 class TemporalWorkerLifecycleHandler {
@@ -41,8 +41,7 @@ class TemporalWorkerLifecycleHandler {
 
     // Step 2: Start accepting tasks on the `default` queue
     this.logger.info('Starting workers')
-    // eslint-disable-next-line
-    await Promise.all(this.workers.map((worker) => worker.run()))
+    await Promise.all(this.workers.map(async (worker) => { await worker.run() }))
     this.logger.info('Workers started successfully')
   }
 

@@ -1,5 +1,5 @@
 import { singleton } from 'tsyringe'
-import { type CloudEnvironmentsEnum } from '../enums/CloudEnvironments'
+import { CloudEnvironmentsEnum } from '../enums/CloudEnvironments'
 import { EthereumNetworksEnum } from '../enums/EthereumNetworks'
 import ErrorCodes from '../errors/ErrorCodes'
 import PortfolioHistoryServiceNonRetryableError from '../errors/PortfolioHistoryServiceNonRetryableError'
@@ -12,6 +12,7 @@ class Config implements IServiceConfig {
 
   readonly port: number
   readonly env: CloudEnvironmentsEnum
+  readonly allowedCloudEnvs: CloudEnvironmentsEnum[] = [CloudEnvironmentsEnum.STAGING, CloudEnvironmentsEnum.PRODUCTION]
   readonly temporalConfig: ITemporalConfig
   readonly evmNetworkConfig: Record<EthereumNetworksEnum, IEthereumNetworkConfig>
   readonly multicallContractMap: Record<EthereumNetworksEnum, string>

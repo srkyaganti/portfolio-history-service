@@ -7,6 +7,7 @@ import { HttpClient } from './clients/HttpClient'
 import Web3Client from './clients/Web3Client'
 import Config from './config'
 import PrismaFactory from './infra/database/Prisma'
+import TemporalWorkerBundler from './infra/temporal/workers/utils'
 import { BalanceSnapshotRepository } from './repositories/BalanceSnapshotRepository'
 import { BlockchainBlocksRepository } from './repositories/BlockchainBlocksRepository'
 import { FIleRepository } from './repositories/FileRepository'
@@ -23,8 +24,8 @@ import JobService from './services/Job/JobService'
 import { NetworkTokenService } from './services/NetworkToken/NetworkTokenService'
 import { NetworkTokenPricingService } from './services/TokenPricing/NetworkTokenPricingService'
 import { MultiCallService } from './services/Web3Service/MultiCallService'
-import { GetBalanceWorkflow } from './temporal/workflows/GetBalanceWorkflow'
 import { BigNumberUtils } from './utils/bigNumber'
+import { GetBalanceWorkflow } from './workflows/GetBalanceWorkflow'
 
 const server = Fastify({
   logger: true
@@ -69,11 +70,18 @@ container.register('IWorkflowController', { useClass: WorkflowController })
 /** Utils */
 container.register('IBigNumberUtils', { useClass: BigNumberUtils })
 
+/** Temporal Utils */
+// container.register('ITemporalConnection', { useClass: TemporalConnection })
+// container.register('ITemporalWorkers', { useClass: Workers })
+// container.register('ITemporalUtils', { useClass: TemporalUtils })
+
 /**
  * Run the server!
 */
 ;(async (): Promise<void> => {
   try {
+    await TemporalWorkerBundler.bundle()
+
     server.get('/health', async (request, reply) => {
       return { hello: 'world' }
     })

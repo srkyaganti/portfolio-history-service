@@ -1,20 +1,20 @@
 import { type Prisma } from '@prisma/client'
 import { plainToClass } from 'class-transformer'
 import { container, inject, injectable } from 'tsyringe'
-import ErrorCodes from '../../errors/ErrorCodes'
-import InternalError from '../../errors/InternalError'
-import { type IBalanceMulticallRequest } from '../../interfaces/IBalanceMulticallRequest'
-import { IBalanceSnapshotService } from '../../interfaces/IBalanceSnapshotService'
-import { IBigNumberUtils } from '../../interfaces/IBigNumberUtils'
-import { IBlockDaterService } from '../../interfaces/IBlockDaterService'
-import { type IConfig } from '../../interfaces/IConfig'
-import { type IJobService } from '../../interfaces/IJobService'
-import { type IMultiCallService } from '../../interfaces/IMultiCallService'
-import { type INetworkTokenPricingService } from '../../interfaces/INetworkTokenPricingService'
-import { INetworkTokenService } from '../../interfaces/INetworkTokenService'
-import { BalanceSnapshotDTO } from '../../services/BalanceSnapshot/BalanceDTO'
-import type BlockDTO from '../../services/BlockchainBlocks/BlockDTO'
-import DateUtils from '../../utils/dateUtils'
+import ErrorCodes from '../errors/ErrorCodes'
+import InternalError from '../errors/InternalError'
+import { type IBalanceMulticallRequest } from '../interfaces/IBalanceMulticallRequest'
+import { IBalanceSnapshotService } from '../interfaces/IBalanceSnapshotService'
+import { IBigNumberUtils } from '../interfaces/IBigNumberUtils'
+import { IBlockDaterService } from '../interfaces/IBlockDaterService'
+import { type IConfig } from '../interfaces/IConfig'
+import { type IJobService } from '../interfaces/IJobService'
+import { type IMultiCallService } from '../interfaces/IMultiCallService'
+import { type INetworkTokenPricingService } from '../interfaces/INetworkTokenPricingService'
+import { INetworkTokenService } from '../interfaces/INetworkTokenService'
+import { BalanceSnapshotDTO } from '../services/BalanceSnapshot/BalanceDTO'
+import type BlockDTO from '../services/BlockchainBlocks/BlockDTO'
+import DateUtils from '../utils/dateUtils'
 
 @injectable()
 class GetBalanceWorkflow {
@@ -81,8 +81,8 @@ class GetBalanceWorkflow {
       if (networkId === '137') {
         balanceRequests.push(this.multiCallService.getBalanceAtBlockForAccountsAndTokens(
           networkId,
-          accounts.map((account) => account.address),
-          tokensList.filter(({ symbol, networkId: tokenNetworkId }) => tokenNetworkId === '137' && ['DAI', 'USDC', 'USDCx', 'MATIC', 'WETH'].includes(symbol)),
+          accounts.filter(({ networkId: accountNetworkId }) => accountNetworkId === networkId).map(({ address: accountAddress }) => accountAddress),
+          tokensList.filter(({ symbol, networkId: tokenNetworkId }) => tokenNetworkId === '137'),
           blockNumber
         ))
 
@@ -108,9 +108,11 @@ class GetBalanceWorkflow {
     const balanceResponse = (await Promise.all(balanceRequests)).flat(2)
     // console.log(JSON.stringify({ balanceResponse }, null, 2))
 
-    const modifiedBalanceResponses = balanceResponse.map(({ tokenBalance, key, decimals, symbol }) => {
+    const modifiedBalanceResponses = balanceResponse.map(({ tokenBalance, key }) => {
       const [networkId, tokenAddress, accountAddress, blockNumber] = key.split('#')
       const numBlockNumber = this.bigNumberUtils.from(blockNumber).toNumber()
+      const decimals = 18
+      const symbol = 'USD'
       const numDecimals = this.bigNumberUtils.from(decimals).toNumber()
       const tokenBalanceBN = this.bigNumberUtils.from(tokenBalance)
       const tokenBalanceInWei = tokenBalanceBN.div(this.bigNumberUtils.from(10).pow(numDecimals)).decimalPlaces(numDecimals)

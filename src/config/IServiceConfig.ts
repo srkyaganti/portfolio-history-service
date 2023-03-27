@@ -13,6 +13,7 @@ interface IServiceConfig {
 
   readonly port: number
   readonly env: CloudEnvironmentsEnum
+  readonly allowedCloudEnvs: CloudEnvironmentsEnum[]
   readonly temporalConfig: ITemporalConfig
   readonly evmNetworkConfig: Record<EthereumNetworksEnum, IEthereumNetworkConfig>
   readonly multicallContractMap: Record<EthereumNetworksEnum, string>

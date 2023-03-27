@@ -1,7 +1,7 @@
 import { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify'
 import { container, injectable, singleton } from 'tsyringe'
 import { type IRoute } from '../../interfaces/IRoute'
-import { type GetBalanceWorkflow } from '../../temporal/workflows/GetBalanceWorkflow'
+import { type GetBalanceWorkflow } from '../../workflows/GetBalanceWorkflow'
 
 // export interface ICreateJobPostRequest {
 //   organisationId: string

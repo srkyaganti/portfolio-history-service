@@ -60,9 +60,7 @@ class MultiCallService implements IMultiCallService {
 
           requests.push({
             tokenBalance: erc20Contract.methods.balanceOf(accountAddress),
-            decimals: erc20Contract.methods.decimals(),
-            key,
-            symbol: token.symbol
+            key
           })
         })
       } catch (e) {
@@ -83,7 +81,7 @@ class MultiCallService implements IMultiCallService {
 
     const newResults = await Promise.all(asyncChunkRequest)
 
-    console.log({ newResults })
+    console.log({ newResults: newResults.flat(2) })
 
     return ([] as IBalanceMulticallRequest[])
   }
