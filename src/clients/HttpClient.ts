@@ -40,7 +40,7 @@ export interface IHttpResponse<T> {
 }
 
 export interface IHttpClient {
-  call: <T>(request: IHttpRequest<T>) => Promise<IHttpResponse<T>>
+  call: <T, R>(request: IHttpRequest<T>) => Promise<IHttpResponse<R>>
 }
 
 @singleton()

@@ -70,7 +70,7 @@ class MultiCallService implements IMultiCallService {
 
     console.log(`Found ${existingSnapshotHashes.length} existing records for Block:${blockNumber} on network:${networkId} and creating ${requests.length} new requests`)
 
-    const chunks = chunk(requests, 150)
+    const chunks = chunk(requests, 300)
     const totalChunks = chunks.length
     const asyncChunkRequest = chunks.map(async (requestChunk, idx) => {
       console.log(`adding chunk: ${idx + 1}/${totalChunks} for blocknumber: ${blockNumber}`)
@@ -81,9 +81,7 @@ class MultiCallService implements IMultiCallService {
 
     const newResults = await Promise.all(asyncChunkRequest)
 
-    console.log({ newResults: newResults.flat(2) })
-
-    return ([] as IBalanceMulticallRequest[])
+    return newResults.flat(2)
   }
 }
 

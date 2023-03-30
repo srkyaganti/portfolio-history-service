@@ -11,7 +11,8 @@ class BalanceSnapshotRepository implements IBalanceSnapshotRepository {
   }
 
   public async createMany (balanceSnapshots: Prisma.BalanceSnapshotsCreateManyInput): Promise<Prisma.BatchPayload> {
-    return await this.ormInstance.balanceSnapshots.createMany({ data: balanceSnapshots, skipDuplicates: false })
+    // TODO: change skipDuplicates: false
+    return await this.ormInstance.balanceSnapshots.createMany({ data: balanceSnapshots, skipDuplicates: true })
   }
 
   public async getBalanceSnapshot (networkId: string, address: string, tokenAddress: string, blockNumber: number): Promise<BalanceSnapshots | null> {

@@ -1,22 +1,24 @@
 import { Connection, type ConnectionOptions } from '@temporalio/client'
 import { NativeConnection, type NativeConnectionOptions } from '@temporalio/worker'
 import { inject, singleton } from 'tsyringe'
-import Config from '../../config'
+import { IServiceConfig } from '../../config/IServiceConfig'
 import TemporalConnectionTypes from '../../enums/TemporalConnectionTypes'
 import ErrorCodes from '../../errors/ErrorCodes'
 import PortfolioHistoryServiceNonRetryableError from '../../errors/PortfolioHistoryServiceNonRetryableError'
+import { type ITemporalConnectionManager } from '../../interfaces/ITemporalConnectionManager'
 
 @singleton()
-class TemporalConnectionManager {
+class TemporalConnectionManager implements ITemporalConnectionManager {
   private readonly connectionOptions: any
 
-  public constructor (@inject('IServiceConfig') private readonly config: Config) {
-    const clientCrt: Buffer = Buffer.from(config.temporalConfig.clientCrt, 'utf8')
-    const clientKey: Buffer = Buffer.from(config.temporalConfig.clientKey, 'utf8')
-    const serverCaCrt: Buffer = Buffer.from(config.temporalConfig.serverCrt, 'utf8')
+  public constructor (@inject('IServiceConfig') private readonly config: IServiceConfig) {
+    const { temporalConfig } = config
+    const clientCrt: Buffer = Buffer.from(temporalConfig.clientCrt, 'utf8')
+    const clientKey: Buffer = Buffer.from(temporalConfig.clientKey, 'utf8')
+    const serverCaCrt: Buffer = Buffer.from(temporalConfig.serverCrt, 'utf8')
 
     this.connectionOptions = {
-      address: config.temporalConfig.clusterAddress,
+      address: temporalConfig.clusterAddress,
       tls: {
         clientCertPair: {
           crt: clientCrt,

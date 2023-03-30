@@ -1,4 +1,3 @@
-import { type File } from 'buffer'
 import { inject, injectable } from 'tsyringe'
 import { IFileRepository } from '../../interfaces/IFileRepository'
 import { type IFileService } from '../../interfaces/IFileService'
@@ -10,7 +9,9 @@ class FileService implements IFileService {
     private readonly fileRepository: IFileRepository
   ) {}
 
-  async saveFile (file: File, path: string): Promise<void> {
+  async saveFile (jobId: string, data: any): Promise<string> {
+    const dataBuffer = Buffer.from(JSON.stringify(data))
+    return await this.fileRepository.saveFile(jobId, dataBuffer)
   }
 
   async getSignedFileUrl (fileId: string): Promise<string> {

@@ -1,5 +1,5 @@
 enum CurrencyEnum {
-  USD = 'USD'
+  USD
 }
 
 export {

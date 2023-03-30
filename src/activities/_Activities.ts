@@ -1,7 +1,8 @@
 import { singleton } from 'tsyringe'
+import { type ITemporalActivities } from '../interfaces/ITemporalActivities'
 
 @singleton()
-class Activities {
+class Activities implements ITemporalActivities {
   public getActivities (): object {
     return {
 

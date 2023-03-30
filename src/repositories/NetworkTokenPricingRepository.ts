@@ -4,6 +4,7 @@ import { HttpMethod, IHttpClient } from '../clients/HttpClient'
 import { IServiceConfig } from '../config/IServiceConfig'
 import { type CurrencyEnum } from '../enums/Currency'
 import { type INetworkTokenPricingRepository } from '../interfaces/INetworkTokenPricingRepository'
+import { type INetworkTokenPricingRequest, type INetworkTokenPricingResponse } from '../interfaces/INetworkTokenPricingService'
 import TokenPriceDTO from '../services/TokenPricing/TokenPriceDTO'
 
 @singleton()
@@ -17,9 +18,9 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
   ) {}
 
   async getPricingByNetworkIdTokenAddressTimestamp (networkId: string, tokenAddress: string, timestamp: number, currency: CurrencyEnum): Promise<TokenPriceDTO> {
-    const price = await this.httpClient.call({
+    const price = await this.httpClient.call<INetworkTokenPricingRequest, INetworkTokenPricingResponse>({
       method: HttpMethod.POST,
-      url: `${this.config.coinshiftPricingAPIBaseUrl}/convert`,
+      url: `${this.config.coinshiftPricingAPIBaseUrl}/convert/`,
       headers: {
         'X-CLIENT-ID': 'api_user',
         'X-CLIENT-SECRET': 'api_secret'
@@ -29,15 +30,13 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
         address: tokenAddress,
         currency,
         timestamp: formatISO(new Date(timestamp)),
-        include_token_info: false
+        include_token_info: true
       }
     })
 
-    console.log({ price })
+    if (price !== null) return new TokenPriceDTO({ ...price.data.price_data, token: price.data.token })
 
-    if (price !== null) return new TokenPriceDTO(price.data)
-
-    return new TokenPriceDTO()
+    throw new Error('No price found')
   }
 }
 

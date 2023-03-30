@@ -1,11 +1,12 @@
+import { PutObjectCommand } from '@aws-sdk/client-s3'
 import { type File } from 'buffer'
-import { inject } from 'tsyringe'
+import { inject, injectable } from 'tsyringe'
 import { IServiceConfig } from '../config/IServiceConfig'
-import { CloudEnvironmentsEnum } from '../enums/CloudEnvironments'
 import { IAWSClient } from '../interfaces/IAWSClient'
 import { type IFileRepository } from '../interfaces/IFileRepository'
 
-class FIleRepository implements IFileRepository {
+@injectable()
+class FileRepository implements IFileRepository {
   constructor (
     @inject('IServiceConfig')
     private readonly config: IServiceConfig,
@@ -14,15 +15,38 @@ class FIleRepository implements IFileRepository {
     private readonly awsClient: IAWSClient
   ) {}
 
-  private async saveFileToDisk (file: File, path: string): Promise<void> {}
-  private async saveFileToS3 (file: File, path: string): Promise<void> {}
+  private async saveFileToDisk (file: File): Promise<void> {}
+  private async saveFileToS3 (jobId: string, file: Buffer): Promise<string> {
+    const now = Date.now()
+    const directoryPath = this.config.AWS_PORTFOLIO_HISTORY_DIRECTORY_PATH
+    const bucketName = this.config.AWS_PORTFOLIO_HISTORY_BUCKET_NAME
 
-  async saveFile (file: File, path: string): Promise<void> {
-    if (this.config.env === CloudEnvironmentsEnum.LOCAL) {
-      await this.saveFileToDisk(file, path)
-    } else {
-      await this.saveFileToS3(file, path)
+    // TODO: try multipart upload
+    const command = new PutObjectCommand({
+      Bucket: bucketName,
+      Key: `${directoryPath}/${jobId}_${now}.json`,
+      Body: file,
+      ContentEncoding: 'base64',
+      ContentType: 'application/json'
+    })
+
+    try {
+      const response = await this.awsClient.s3.send(command)
+      console.log(response)
+      return jobId
+    } catch (error) {
+      console.log(error)
+      throw new Error('Failed to save file to S3')
     }
+  }
+
+  async saveFile (jobId: string, file: Buffer): Promise<string> {
+    // if (this.config.env === CloudEnvironmentsEnum.LOCAL) {
+    //   await this.saveFileToDisk(file, path)
+    // } else {
+    //   await this.saveFileToS3(file, path)
+    // }
+    return await this.saveFileToS3(jobId, file)
   }
 
   async getSignedFileUrl (path: string): Promise<string> {
@@ -30,4 +54,4 @@ class FIleRepository implements IFileRepository {
   }
 }
 
-export { FIleRepository }
+export { FileRepository }

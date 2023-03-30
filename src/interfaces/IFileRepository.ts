@@ -1,8 +1,7 @@
-import { type File } from 'buffer'
 
 interface IFileRepository {
 
-  saveFile: (file: File, path: string) => Promise<void>
+  saveFile: (jobId: string, file: Buffer) => Promise<string>
   getSignedFileUrl: (path: string) => Promise<string>
 
 }

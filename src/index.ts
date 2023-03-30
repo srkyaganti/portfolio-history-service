@@ -7,10 +7,10 @@ import { HttpClient } from './clients/HttpClient'
 import Web3Client from './clients/Web3Client'
 import Config from './config'
 import PrismaFactory from './infra/database/Prisma'
-import TemporalWorkerBundler from './infra/temporal/workers/utils'
+import TemporalConnectionManager from './infra/temporal/connection'
 import { BalanceSnapshotRepository } from './repositories/BalanceSnapshotRepository'
 import { BlockchainBlocksRepository } from './repositories/BlockchainBlocksRepository'
-import { FIleRepository } from './repositories/FileRepository'
+import { FileRepository } from './repositories/FileRepository'
 import { JobRepository } from './repositories/JobRepository'
 import { NetworkTokenPricingRepository } from './repositories/NetworkTokenPricingRepository'
 import { NetworkTokenRepository } from './repositories/NetworkTokensRepository'
@@ -57,7 +57,7 @@ container.register('IGetBalanceWorkflow', { useClass: GetBalanceWorkflow })
 /** Repositories */
 container.register('IBalanceSnapshotRepository', { useClass: BalanceSnapshotRepository })
 container.register('IBlockchainBlocksRepository', { useClass: BlockchainBlocksRepository })
-container.register('IFileRepository', { useClass: FIleRepository })
+container.register('IFileRepository', { useClass: FileRepository })
 container.register('IJobRepository', { useClass: JobRepository })
 container.register('INetworkTokenPricingRepository', { useClass: NetworkTokenPricingRepository })
 container.register('INetworkTokenRepository', { useClass: NetworkTokenRepository })
@@ -71,6 +71,8 @@ container.register('IWorkflowController', { useClass: WorkflowController })
 container.register('IBigNumberUtils', { useClass: BigNumberUtils })
 
 /** Temporal Utils */
+container.register('ITemporalConnectionManager', { useClass: TemporalConnectionManager })
+// container.register('ITemporalActivites', { useClass: Activities })
 // container.register('ITemporalConnection', { useClass: TemporalConnection })
 // container.register('ITemporalWorkers', { useClass: Workers })
 // container.register('ITemporalUtils', { useClass: TemporalUtils })
@@ -80,7 +82,8 @@ container.register('IBigNumberUtils', { useClass: BigNumberUtils })
 */
 ;(async (): Promise<void> => {
   try {
-    await TemporalWorkerBundler.bundle()
+    /** Build Temporal Bundle */
+    // await TemporalWorkerBundler.bundle()
 
     server.get('/health', async (request, reply) => {
       return { hello: 'world' }

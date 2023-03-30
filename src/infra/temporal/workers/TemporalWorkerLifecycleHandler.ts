@@ -1,7 +1,8 @@
 import { Worker, type NativeConnection } from '@temporalio/worker'
 import { inject, singleton } from 'tsyringe'
-import Activities from '../../../activities/Activities'
+import * as activities from '../../../activities'
 import TemporalConnectionTypes from '../../../enums/TemporalConnectionTypes'
+import { WorkflowTaskQueue } from '../../../enums/Workflow'
 import Logger from '../../../logger/Logger'
 import TemporalConnectionManager from '../connection'
 
@@ -10,8 +11,7 @@ class TemporalWorkerLifecycleHandler {
   private readonly workers: Worker[]
   public constructor (
     @inject('Logger') private readonly logger: Logger,
-    @inject('TemporalConnectionManager') private readonly temporalConnectionManager: TemporalConnectionManager,
-    @inject('Activities') private readonly activities: Activities
+    @inject('ITemporalConnectionManager') private readonly temporalConnectionManager: TemporalConnectionManager
   ) {
     this.workers = []
   }
@@ -26,9 +26,9 @@ class TemporalWorkerLifecycleHandler {
       workflowBundle: {
         codePath: require.resolve('./workflow-bundle.js')
       },
-      activities: this.activities.getActivities(),
-      namespace: 'default',
-      taskQueue: 'default'
+      activities,
+      namespace: WorkflowTaskQueue.PORTFOLIO_HISTORY,
+      taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY
     })
 
     this.workers.push(worker)

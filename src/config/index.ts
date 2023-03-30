@@ -22,6 +22,7 @@ class Config implements IServiceConfig {
   readonly AWS_ACCESS_KEY_ID: string
   readonly AWS_SECRET_ACCESS_KEY: string
   readonly AWS_PORTFOLIO_HISTORY_BUCKET_NAME: string
+  readonly AWS_PORTFOLIO_HISTORY_DIRECTORY_PATH: string
 
   private validateAndReturn (key: string, value: string | undefined): string {
     if (this.INVALID_VALUES.includes(value)) {
@@ -29,6 +30,10 @@ class Config implements IServiceConfig {
     }
 
     return value as string
+  }
+
+  private getDirectoryPath (env: string): string {
+    return env.toLowerCase()
   }
 
   public constructor () {
@@ -41,6 +46,8 @@ class Config implements IServiceConfig {
     this.AWS_SECRET_ACCESS_KEY = this.validateAndReturn('AWS_SECRET_ACCESS_KEY', process.env.AWS_SECRET_ACCESS_KEY)
     this.AWS_REGION = this.validateAndReturn('AWS_REGION', process.env.AWS_REGION)
     this.AWS_PORTFOLIO_HISTORY_BUCKET_NAME = this.validateAndReturn('AWS_PORTFOLIO_HISTORY_BUCKET_NAME', process.env.AWS_PORTFOLIO_HISTORY_BUCKET_NAME)
+
+    this.AWS_PORTFOLIO_HISTORY_DIRECTORY_PATH = this.getDirectoryPath(this.env)
 
     this.temporalConfig = {
       clusterAddress: this.validateAndReturn('TEMPORAL_CLUSTER_ADDRESS', process.env.TEMPORAL_CLUSTER_ADDRESS),

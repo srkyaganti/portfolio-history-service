@@ -1,4 +1,3 @@
-import { type Prisma } from '@prisma/client'
 import { plainToClass } from 'class-transformer'
 import { container, inject, injectable } from 'tsyringe'
 import ErrorCodes from '../errors/ErrorCodes'
@@ -8,12 +7,14 @@ import { IBalanceSnapshotService } from '../interfaces/IBalanceSnapshotService'
 import { IBigNumberUtils } from '../interfaces/IBigNumberUtils'
 import { IBlockDaterService } from '../interfaces/IBlockDaterService'
 import { type IConfig } from '../interfaces/IConfig'
+import { IFileService } from '../interfaces/IFileService'
 import { type IJobService } from '../interfaces/IJobService'
 import { type IMultiCallService } from '../interfaces/IMultiCallService'
 import { type INetworkTokenPricingService } from '../interfaces/INetworkTokenPricingService'
 import { INetworkTokenService } from '../interfaces/INetworkTokenService'
 import { BalanceSnapshotDTO } from '../services/BalanceSnapshot/BalanceDTO'
 import type BlockDTO from '../services/BlockchainBlocks/BlockDTO'
+import type TokenPriceDTO from '../services/TokenPricing/TokenPriceDTO'
 import DateUtils from '../utils/dateUtils'
 
 @injectable()
@@ -30,7 +31,10 @@ class GetBalanceWorkflow {
     @inject('IBalanceSnapshotService')
     private readonly balanceSnapshotService: IBalanceSnapshotService,
     @inject('IBigNumberUtils')
-    private readonly bigNumberUtils: IBigNumberUtils
+    private readonly bigNumberUtils: IBigNumberUtils,
+
+    @inject('IFileService')
+    private readonly fileService: IFileService
   ) {}
 
   public async executeJob (jobId: string): Promise<Record<string, string[]>> {
@@ -69,29 +73,30 @@ class GetBalanceWorkflow {
     })
 
     const resolvedBlockNumbers = (await Promise.all(blocksRequestList)).flat(1)
-    console.log({ resolvedBlockNumbers })
-    // const pricingRequests = [] as Array<Promise<TokenPriceDTO[]>>
+
+    const pricingRequests: Array<Promise<TokenPriceDTO>> = []
 
     // TODO: Batch and use Temporal Activities
 
     // TODO: check if exists in cache, if not, fetch and save to cache
-    const balanceRequests = [] as Array<Promise<IBalanceMulticallRequest[]>>
+    const balanceRequests: Array<Promise<IBalanceMulticallRequest[]>> = []
+
     resolvedBlockNumbers.forEach(({ blockNumber, networkId, blockTimestamp }) => {
       // TODO: remove filter and batch tokens
       if (networkId === '137') {
         balanceRequests.push(this.multiCallService.getBalanceAtBlockForAccountsAndTokens(
           networkId,
           accounts.filter(({ networkId: accountNetworkId }) => accountNetworkId === networkId).map(({ address: accountAddress }) => accountAddress),
-          tokensList.filter(({ symbol, networkId: tokenNetworkId }) => tokenNetworkId === '137'),
+          tokensList.filter(({ symbol, networkId: tokenNetworkId }) => tokenNetworkId === '137' && ['DAI', 'USDC', 'USDCx', 'MATIC', 'WETH'].includes(symbol)),
           blockNumber
         ))
 
         // && ['DAI', 'USDC', 'USDCx', 'MATIC', 'WETH'].includes(symbol)
         // console.log('Fetching token prices too')
-        // tokensList.forEach(({ address: tokenAddress, symbol, networkId: tokenNetworkId }) => {
-        //   if (tokenNetworkId !== '137' || !(['USDC', 'DAI', 'MATIC', 'USDCx']).includes(symbol)) return
-        //   if (pricingRequests.length < 2) { pricingRequests.push(this.networkTokenPricingService.getTokenPrice(tokenNetworkId, tokenAddress, blockTimestamp)) }
-        // })
+        tokensList.forEach(({ address: tokenAddress, symbol, networkId: tokenNetworkId }) => {
+          if (tokenNetworkId !== '137' || !(['USDC', 'DAI', 'MATIC', 'USDCx']).includes(symbol)) return
+          pricingRequests.push(this.networkTokenPricingService.getTokenPriceAtNearestTimestamp(tokenNetworkId, tokenAddress, blockTimestamp, symbol))
+        })
       }
     })
 
@@ -105,28 +110,57 @@ class GetBalanceWorkflow {
       return foundBlock.blockTimestamp
     }
 
+    // const getTokenByAddress = (searchTokenAddress: string, searchNetworkId: string): NetworkTokenDTO | undefined => {
+    //   return tokensList.find(({ address: tokenAddress, networkId: tokenNetworkId }) => tokenAddress.toLowerCase() === searchTokenAddress.toLowerCase() && tokenNetworkId === searchNetworkId)
+    // }
+
+    const getTokenPrice = (tokenAddress: string, networkId: string, blockTimestamp: number, pricingResponses: TokenPriceDTO[]): TokenPriceDTO | undefined => {
+      return pricingResponses.find(({ tokenDetails, timestamp }) => {
+        return (tokenDetails.address.toLowerCase() === tokenAddress.toLowerCase() && tokenDetails.chain_id === networkId && timestamp === blockTimestamp)
+      })
+    }
+
+    console.log(`Pricing Requests: ${pricingRequests.length} Balance Requests: ${balanceRequests.length}`)
     const balanceResponse = (await Promise.all(balanceRequests)).flat(2)
-    // console.log(JSON.stringify({ balanceResponse }, null, 2))
+    const pricingResponses = (await Promise.all(pricingRequests)).flat(2)
 
     const modifiedBalanceResponses = balanceResponse.map(({ tokenBalance, key }) => {
       const [networkId, tokenAddress, accountAddress, blockNumber] = key.split('#')
       const numBlockNumber = this.bigNumberUtils.from(blockNumber).toNumber()
-      const decimals = 18
-      const symbol = 'USD'
+      // const tokenDetails = getTokenByAddress(tokenAddress, networkId)
+      const blockTimestamp = getBlockTimestamp(numBlockNumber)
+
+      const tokenPriceData = getTokenPrice(tokenAddress, networkId, blockTimestamp, pricingResponses)
+      if (tokenPriceData === undefined) throw new Error('Token Price not found')
+      const { tokenDetails, currency, bucketedTimestamp, createdAt, price, provider, providerLastUpdatedAt, requestedTimestamp } = tokenPriceData
+
+      const decimals = tokenDetails.decimals ?? 18
+      const symbol = tokenDetails.symbol ?? 'USD'
       const numDecimals = this.bigNumberUtils.from(decimals).toNumber()
       const tokenBalanceBN = this.bigNumberUtils.from(tokenBalance)
       const tokenBalanceInWei = tokenBalanceBN.div(this.bigNumberUtils.from(10).pow(numDecimals)).decimalPlaces(numDecimals)
+
+      const fiatValue = tokenBalanceInWei.multipliedBy(price).toString()
+
       const balanceSnapshot = plainToClass(BalanceSnapshotDTO, {
         accountAddress,
         blockNumber: numBlockNumber,
-        blockTimestamp: getBlockTimestamp(numBlockNumber),
+        blockTimestamp,
         hashKey: key,
         jobsId: jobId,
         networkId,
         tokenAddress,
         tokenBalance: tokenBalanceInWei.toString(),
-        fiatBalance: '0',
-        priceSnapshot: {},
+        fiatBalance: fiatValue,
+        priceSnapshot: {
+          price,
+          provider,
+          providerLastUpdatedAt,
+          requestedTimestamp,
+          currency,
+          bucketedTimestamp,
+          createdAt
+        },
         tokenDetails: {
           symbol,
           tokenAddress,
@@ -134,18 +168,23 @@ class GetBalanceWorkflow {
         }
       }, {
         excludeExtraneousValues: true
-      }).toModel()
+      })
 
       return balanceSnapshot
     })
 
     // Save all snapshots to DB
-    const balanceSnapshotCreateRequests = await this.balanceSnapshotService.createBalanceSnapshot(modifiedBalanceResponses as unknown as Prisma.BalanceSnapshotsCreateManyInput)
+    // const balanceSnapshotCreateRequests = await this.balanceSnapshotService.createBalanceSnapshot(modifiedBalanceResponses as unknown as Prisma.BalanceSnapshotsCreateManyInput)
 
-    const { count } = balanceSnapshotCreateRequests
+    // TODO: Save report to S3
+    const fileResponse = await this.fileService.saveFile(jobId, modifiedBalanceResponses)
+    console.log({ fileResponse })
+    // const { count } = balanceSnapshotCreateRequests
+
+    // TODO: Mark job as completed
 
     // TODO: correct return type
-    return count as any
+    return 0 as any
   }
 }
 

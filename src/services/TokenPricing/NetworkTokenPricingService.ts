@@ -2,7 +2,7 @@ import { inject, injectable } from 'tsyringe'
 import { CurrencyEnum } from '../../enums/Currency'
 import { INetworkTokenPricingRepository } from '../../interfaces/INetworkTokenPricingRepository'
 import { type INetworkTokenPricingService } from '../../interfaces/INetworkTokenPricingService'
-import TokenPriceDTO from './TokenPriceDTO'
+import type TokenPriceDTO from './TokenPriceDTO'
 
 @injectable()
 class NetworkTokenPricingService implements INetworkTokenPricingService {
@@ -11,10 +11,9 @@ class NetworkTokenPricingService implements INetworkTokenPricingService {
     readonly networkTokenPricingRepository: INetworkTokenPricingRepository
   ) {}
 
-  async getTokenPrice (networkId: string, tokenAddress: string, timestamp: number, currency = CurrencyEnum.USD): Promise<TokenPriceDTO[]> {
-    const price = await this.networkTokenPricingRepository.getPricingByNetworkIdTokenAddressTimestamp(networkId, tokenAddress, timestamp, currency)
-
-    return ([new TokenPriceDTO(price)])
+  async getTokenPriceAtNearestTimestamp (networkId: string, tokenAddress: string, timestamp: number, symbol: string, currency = CurrencyEnum.USD): Promise<TokenPriceDTO> {
+    console.log('fetching token price for: ', tokenAddress, timestamp, symbol)
+    return await this.networkTokenPricingRepository.getPricingByNetworkIdTokenAddressTimestamp(networkId, tokenAddress, timestamp, currency)
   }
 }
 
