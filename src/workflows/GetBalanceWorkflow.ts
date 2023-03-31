@@ -192,7 +192,8 @@ class GetBalanceWorkflow {
     // Save all snapshots to DB
     // const balanceSnapshotCreateRequests = await this.balanceSnapshotService.createBalanceSnapshot(modifiedBalanceResponses as unknown as Prisma.BalanceSnapshotsCreateManyInput)
 
-    // TODO: Save report to S3
+    // TODO: fetch existing balances from DB and merge with new balances
+    // Save report to S3
     const fileResponse = await this.fileService.saveFile(jobId, modifiedBalanceResponses)
     console.log({ fileResponse })
     let jobStatusResponse
