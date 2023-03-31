@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 import axiosRetry from 'axios-retry'
 import { singleton } from 'tsyringe'
 
@@ -59,7 +59,17 @@ export class HttpClient implements IHttpClient {
 
     // TODO: inject default config, headers
     axiosRetry(axios, {
+      onRetry: (retryCount) => {
+        console.log(`:: Retry attempt #${retryCount} ::`)
+      },
       retries: (config?.retryConfig?.retries ?? this.defaultRetries),
+      retryCondition: (error) => {
+        if (axiosRetry.isNetworkOrIdempotentRequestError(error)) {
+          return true
+        }
+
+        return [202, 429].includes(Number(error.response?.status))
+      },
       retryDelay: (retryCount: number, error) => {
         // TODO: build better retry delay strategy based on error @rakhi2104
         // for example, if error is 429, we should wait for the time specified in the Retry-After header
@@ -68,16 +78,21 @@ export class HttpClient implements IHttpClient {
           Math.pow(2, retryCount) *
           1000
         )
-      },
-      retryCondition: (error) => {
-        // console.log(':: Retry check :: ', error.response?.status, error.code)
-        // console.log({ error: error.toJSON() })
-        if (error.response == null) return false
-        return [202, 500, 429].includes(error.response?.status)
-      },
-      onRetry: (retryCount) => {
-        console.log(`:: Retry attempt #${retryCount} ::`)
       }
+    })
+
+    axios.interceptors.response.use(async (response) => {
+      // workaround as axios-retry only works with errors
+      if (response.status === 202) {
+        throw new AxiosError(
+          'Pending response',
+          'PENDING_RESPONSE',
+          response.config,
+          response.request,
+          response
+        )
+      }
+      return response
     })
 
     const axiosConfig = {

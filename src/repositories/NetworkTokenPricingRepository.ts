@@ -34,7 +34,7 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
       }
     })
 
-    if (price !== null) return new TokenPriceDTO({ ...price.data.price_data, token: price.data.token })
+    if (price.statusCode === 200) return new TokenPriceDTO({ ...price.data.price_data, token: price.data.token })
 
     throw new Error('No price found')
   }
