@@ -7,6 +7,7 @@ interface IJobRepository {
   findByHash: (configHash: string) => Promise<Jobs | null>
   create: (job: Prisma.JobsCreateInput) => Promise<Jobs>
   update: (job: Prisma.JobsUpsertArgs) => Promise<Jobs>
+  updateFileId: (fileId: string, id: string) => Promise<Jobs>
   updateStatus: (status: JobStatusEnum, id: string) => Promise<Jobs>
 }
 export { type IJobRepository }

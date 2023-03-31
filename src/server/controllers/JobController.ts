@@ -3,9 +3,9 @@ import { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fa
 import { plainToClass } from 'class-transformer'
 import { inject, injectable, singleton } from 'tsyringe'
 import { type JobGranularityEnum } from '../../enums/Jobs'
+import { IJobService } from '../../interfaces/IJobService'
 import { type IRoute } from '../../interfaces/IRoute'
 import JobRequestDTO from '../../services/Job/JobRequestDTO'
-import JobService from '../../services/Job/JobService'
 
 export interface ICreateJobPostRequest {
   organisationId: string
@@ -24,7 +24,10 @@ interface IGetJobByIdRequest {
 @injectable()
 @singleton()
 class JobController {
-  constructor (@inject('IJobService') private readonly jobService: JobService) {
+  constructor (
+    @inject('IJobService')
+    private readonly jobService: IJobService
+  ) {
     this.jobService = jobService
   }
 
@@ -58,7 +61,17 @@ class JobController {
     schema: {},
     handler: async (request: FastifyRequest<{ Params: IGetJobByIdRequest }>, reply: FastifyReply) => {
       const response = await this.jobService.getJobById(request.params.id)
-      if (response != null) { return await reply.code(200).send(response) }
+      if (response !== null) { return await reply.code(200).send(response) }
+      return await reply.code(404).send({ message: 'Job not found' })
+    }
+  },
+  {
+    method: 'GET',
+    url: '/:id/data',
+    schema: {},
+    handler: async (request: FastifyRequest<{ Params: IGetJobByIdRequest }>, reply: FastifyReply) => {
+      const response = await this.jobService.getJobDataById(request.params.id)
+      if (response !== null) { return await reply.code(200).send(response) }
       return await reply.code(404).send({ message: 'Job not found' })
     }
   }] as IRoute[]

@@ -1,5 +1,6 @@
 import { plainToClass } from 'class-transformer'
-import { container, inject, injectable } from 'tsyringe'
+import { inject, injectable } from 'tsyringe'
+import { JobStatusEnum } from '../enums/Jobs'
 import ErrorCodes from '../errors/ErrorCodes'
 import InternalError from '../errors/InternalError'
 import { type IBalanceMulticallRequest } from '../interfaces/IBalanceMulticallRequest'
@@ -20,6 +21,8 @@ import DateUtils from '../utils/dateUtils'
 @injectable()
 class GetBalanceWorkflow {
   constructor (
+    @inject('IJobService')
+    private readonly jobService: IJobService,
     @inject('INetworkTokenService')
     private readonly tokenService: INetworkTokenService,
     @inject('INetworkTokenPricingService')
@@ -38,12 +41,24 @@ class GetBalanceWorkflow {
   ) {}
 
   public async executeJob (jobId: string): Promise<Record<string, string[]>> {
-    const jobService = container.resolve<IJobService>('IJobService')
-
-    const jobDetails = await jobService.getJobById(jobId)
+    const jobDetails = await this.jobService.getJobById(jobId)
 
     if (jobDetails === null) {
       throw new InternalError('Job not found', ErrorCodes.JOB_NOT_FOUND)
+    }
+
+    switch (jobDetails.status) {
+      case JobStatusEnum.CREATED:
+        await this.jobService.updateJobStatus(JobStatusEnum.RUNNING, jobId)
+        break
+      case JobStatusEnum.RUNNING:
+        throw new Error('Job is already running')
+      case JobStatusEnum.COMPLETED:
+        throw new Error('Job is already completed')
+      case JobStatusEnum.FAILED:
+        throw new Error('Job has failed')
+      default:
+        throw new Error('Job has an invalid status')
     }
 
     const tokensList = await this.tokenService.fetchTokensList()
@@ -121,6 +136,7 @@ class GetBalanceWorkflow {
     }
 
     console.log(`Pricing Requests: ${pricingRequests.length} Balance Requests: ${balanceRequests.length}`)
+
     const balanceResponse = (await Promise.all(balanceRequests)).flat(2)
     const pricingResponses = (await Promise.all(pricingRequests)).flat(2)
 
@@ -179,6 +195,18 @@ class GetBalanceWorkflow {
     // TODO: Save report to S3
     const fileResponse = await this.fileService.saveFile(jobId, modifiedBalanceResponses)
     console.log({ fileResponse })
+    let jobStatusResponse
+    if (fileResponse !== null) {
+      const fileIdUpdateResponse = await this.jobService.updateJobFileId(fileResponse, jobId)
+      if (fileIdUpdateResponse !== null) {
+        jobStatusResponse = await this.jobService.updateJobStatus(JobStatusEnum.COMPLETED, jobId)
+      }
+    } else {
+      jobStatusResponse = await this.jobService.updateJobStatus(JobStatusEnum.FAILED, jobId)
+    }
+
+    console.log({ jobStatusResponse })
+
     // const { count } = balanceSnapshotCreateRequests
 
     // TODO: Mark job as completed

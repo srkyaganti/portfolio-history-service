@@ -1,4 +1,5 @@
-import { PutObjectCommand } from '@aws-sdk/client-s3'
+import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { type File } from 'buffer'
 import { inject, injectable } from 'tsyringe'
 import { IServiceConfig } from '../config/IServiceConfig'
@@ -20,11 +21,11 @@ class FileRepository implements IFileRepository {
     const now = Date.now()
     const directoryPath = this.config.AWS_PORTFOLIO_HISTORY_DIRECTORY_PATH
     const bucketName = this.config.AWS_PORTFOLIO_HISTORY_BUCKET_NAME
-
+    const fileKey = `${directoryPath}/${jobId}_${now}.json`
     // TODO: try multipart upload
     const command = new PutObjectCommand({
       Bucket: bucketName,
-      Key: `${directoryPath}/${jobId}_${now}.json`,
+      Key: fileKey,
       Body: file,
       ContentEncoding: 'base64',
       ContentType: 'application/json'
@@ -32,12 +33,24 @@ class FileRepository implements IFileRepository {
 
     try {
       const response = await this.awsClient.s3.send(command)
-      console.log(response)
-      return jobId
+      console.log({ response })
+      return fileKey
     } catch (error) {
       console.log(error)
       throw new Error('Failed to save file to S3')
     }
+  }
+
+  private async createSignedUrl (filePath: string): Promise<string> {
+    const bucketName = this.config.AWS_PORTFOLIO_HISTORY_BUCKET_NAME
+    const params = {
+      Bucket: bucketName,
+      Key: filePath
+    }
+
+    const command = new GetObjectCommand(params)
+
+    return await getSignedUrl(this.awsClient.s3 as any, command as any, { expiresIn: 3600 })
   }
 
   async saveFile (jobId: string, file: Buffer): Promise<string> {
@@ -49,8 +62,8 @@ class FileRepository implements IFileRepository {
     return await this.saveFileToS3(jobId, file)
   }
 
-  async getSignedFileUrl (path: string): Promise<string> {
-    return ''
+  async getSignedFileUrl (filePath: string): Promise<string> {
+    return await this.createSignedUrl(filePath)
   }
 }
 

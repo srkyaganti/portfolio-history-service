@@ -4,15 +4,20 @@ import { inject, injectable, singleton } from 'tsyringe'
 import { JobStatusEnum } from '../../enums/Jobs'
 import ErrorCodes from '../../errors/ErrorCodes'
 import InternalError from '../../errors/InternalError'
+import { IFileService } from '../../interfaces/IFileService'
+import { type IJobRepository } from '../../interfaces/IJobRepository'
 import { type IJobService } from '../../interfaces/IJobService'
-import { IJobRepository } from '../../repositories/JobRepository'
 import type JobRequestDTO from './JobRequestDTO'
 
 @injectable()
 @singleton()
 class JobService implements IJobService {
   public constructor (
-    @inject('IJobRepository') private readonly jobRepository: IJobRepository
+    @inject('IJobRepository')
+    private readonly jobRepository: IJobRepository,
+    @inject('IFileService')
+    private readonly fileService: IFileService
+
   ) {}
 
   private async validateHashIsUnique (hash: string): Promise<boolean> {
@@ -71,6 +76,19 @@ class JobService implements IJobService {
     return await this.jobRepository.findById(id)
   }
 
+  public async getJobDataById (id: string): Promise<string> {
+    const jobDetails = await this.getJobById(id)
+    if (jobDetails === null) {
+      throw new InternalError('Job not found', ErrorCodes.JOB_NOT_FOUND)
+    }
+
+    if (jobDetails.status !== JobStatusEnum.COMPLETED || jobDetails.s3FileID === null) {
+      throw new InternalError('Job not ready', ErrorCodes.JOB_NOT_READY)
+    }
+
+    return await this.fileService.getSignedFileUrl(jobDetails.s3FileID)
+  }
+
   public async getAllJobs (): Promise<Jobs[]> {
     return await this.jobRepository.findAll()
   }
@@ -89,6 +107,10 @@ class JobService implements IJobService {
         status: JobStatusEnum.PENDING
       }
     })
+  }
+
+  public async updateJobFileId (fileId: string, id: string): Promise<Jobs> {
+    return await this.jobRepository.updateFileId(fileId, id)
   }
 
   public async updateJobStatus (status: JobStatusEnum, id: string): Promise<Jobs> {

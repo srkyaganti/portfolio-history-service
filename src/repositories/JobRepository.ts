@@ -37,6 +37,13 @@ class JobRepository implements IJobRepository {
     return await this.ormInstance.jobs.upsert(job)
   }
 
+  async updateFileId (fileId: string, id: string): Promise<Jobs> {
+    return await this.ormInstance.jobs.update({
+      where: { id },
+      data: { s3FileID: fileId }
+    })
+  }
+
   async updateStatus (status: JobStatusEnum, id: string): Promise<Jobs> {
     return await this.ormInstance.jobs.update({
       where: { id },
@@ -46,6 +53,5 @@ class JobRepository implements IJobRepository {
 }
 
 export {
-  JobRepository,
-  type IJobRepository
+  JobRepository
 }

@@ -15,7 +15,7 @@ class FileService implements IFileService {
   }
 
   async getSignedFileUrl (fileId: string): Promise<string> {
-    return ''
+    return await this.fileRepository.getSignedFileUrl(fileId)
   }
 }
 
