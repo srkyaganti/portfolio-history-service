@@ -1,4 +1,4 @@
-FROM node:18-bullseye-slim AS build
+FROM node:18-alpine3.17
 
 USER root
 
@@ -27,18 +27,8 @@ RUN yarn install --prod --frozen-lockfile
 # Generate Prisma Client for production
 RUN yarn prisma:generate
 
-USER node
-
-FROM gcr.io/distroless/nodejs:18
-
-COPY --from=build /usr/src/app /usr/src/app
-
-# copy libz.so.1 from Debian, which was causing the
-# "Library may be corrupt" error
-COPY --from=build /lib/x86_64-linux-gnu/libz.so.1 /lib/x86_64-linux-gnu/libz.so.1
-
-WORKDIR /usr/src/app
-
 EXPOSE 3030
+
+USER node
 
 CMD ["dist/src/index.js"]
