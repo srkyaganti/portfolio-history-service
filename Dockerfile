@@ -31,4 +31,4 @@ EXPOSE 3030
 
 USER node
 
-CMD ["dist/src/index.js"]
+CMD ["node", "dist/src/index.js"]
