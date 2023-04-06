@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon src/index.ts",
-    "build": "./node_modules/prisma  tsc --build",
+    "build": "tsc --build",
     "clean": "tsc --build --clean && rimraf dist",
     "start": "tsc --build && node --max-old-space-size=2096 dist/src/index.js",
     "lint": "eslint . --ext .ts",
