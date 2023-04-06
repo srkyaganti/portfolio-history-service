@@ -1,3 +1,4 @@
+import { type Prisma } from '@prisma/client'
 import { plainToClass } from 'class-transformer'
 import { inject, injectable } from 'tsyringe'
 import { JobStatusEnum } from '../enums/Jobs'
