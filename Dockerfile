@@ -10,8 +10,6 @@ RUN yarn install --frozen-lockfile
 
 COPY . /usr/src/app
 
-RUN yarn prisma:generate
-
 # Compile the app
 RUN yarn build
 
@@ -20,6 +18,9 @@ RUN rm -rf node_modules
 
 # Download only production dependencies
 RUN yarn install --prod --frozen-lockfile
+
+# Generate Prisma Client for production
+RUN yarn prisma:generate
 
 FROM gcr.io/distroless/nodejs:18
 
