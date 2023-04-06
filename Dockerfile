@@ -12,7 +12,7 @@ RUN yarn install --frozen-lockfile
 RUN chown -R node_modules/prisma node:node
 
 COPY . /usr/src/app
-g
+
 # Compile the app
 RUN yarn build
 
