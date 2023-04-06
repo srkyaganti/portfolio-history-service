@@ -1,5 +1,7 @@
 FROM node:18-bullseye-slim AS build
 
+USER root
+
 WORKDIR /usr/src/app
 
 COPY package.json ./
@@ -7,8 +9,6 @@ COPY yarn.lock ./
 
 # Download all dependencies to compile the app
 RUN yarn install --frozen-lockfile
-
-USER root
 
 COPY . /usr/src/app
 
