@@ -8,10 +8,12 @@ COPY yarn.lock ./
 # Download all dependencies to compile the app
 RUN yarn install --frozen-lockfile
 
-# Giving permissions to docker user to access node_modules/prisma
-RUN chown -R node_modules/prisma node:node
+USER root
 
 COPY . /usr/src/app
+
+# Generate Prisma artifacts
+RUN yarn prisma:generate
 
 # Compile the app
 RUN yarn build
@@ -24,6 +26,8 @@ RUN yarn install --prod --frozen-lockfile
 
 # Generate Prisma Client for production
 RUN yarn prisma:generate
+
+USER node
 
 FROM gcr.io/distroless/nodejs:18
 
