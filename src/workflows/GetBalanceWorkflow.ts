@@ -18,6 +18,10 @@ import type BlockDTO from '../services/BlockchainBlocks/BlockDTO'
 import type TokenPriceDTO from '../services/TokenPricing/TokenPriceDTO'
 import DateUtils from '../utils/dateUtils'
 
+// TODO: Move to config
+const tempAllowedTokens = ['DAI', 'USDC', 'USDCx', 'MATIC', 'ETH', 'WETH']
+const tempAllowedNetworks = ['1', '137', '10', '56', '43114', '42161', '100', '5']
+
 @injectable()
 class GetBalanceWorkflow {
   constructor (
@@ -98,21 +102,19 @@ class GetBalanceWorkflow {
 
     resolvedBlockNumbers.forEach(({ blockNumber, networkId, blockTimestamp }) => {
       // TODO: remove filter and batch tokens
-      if (networkId === '137') {
-        balanceRequests.push(this.multiCallService.getBalanceAtBlockForAccountsAndTokens(
-          networkId,
-          accounts.filter(({ networkId: accountNetworkId }) => accountNetworkId === networkId).map(({ address: accountAddress }) => accountAddress),
-          tokensList.filter(({ symbol, networkId: tokenNetworkId }) => tokenNetworkId === '137' && ['DAI', 'USDC', 'USDCx', 'MATIC', 'WETH'].includes(symbol)),
-          blockNumber
-        ))
+      balanceRequests.push(this.multiCallService.getBalanceAtBlockForAccountsAndTokens(
+        networkId,
+        accounts.filter(({ networkId: accountNetworkId }) => accountNetworkId === networkId).map(({ address: accountAddress }) => accountAddress),
+        tokensList.filter(({ symbol, networkId: tokenNetworkId }) => tempAllowedNetworks.includes(tokenNetworkId) && tempAllowedTokens.includes(symbol)),
+        blockNumber
+      ))
 
-        // && ['DAI', 'USDC', 'USDCx', 'MATIC', 'WETH'].includes(symbol)
-        // console.log('Fetching token prices too')
-        tokensList.forEach(({ address: tokenAddress, symbol, networkId: tokenNetworkId }) => {
-          if (tokenNetworkId !== '137' || !(['USDC', 'DAI', 'MATIC', 'USDCx']).includes(symbol)) return
-          pricingRequests.push(this.networkTokenPricingService.getTokenPriceAtNearestTimestamp(tokenNetworkId, tokenAddress, blockTimestamp, symbol))
-        })
-      }
+      // && ['DAI', 'USDC', 'USDCx', 'MATIC', 'WETH'].includes(symbol)
+      // console.log('Fetching token prices too')
+      tokensList.forEach(({ address: tokenAddress, symbol, networkId: tokenNetworkId }) => {
+        if (!tempAllowedNetworks.includes(tokenNetworkId) || !(tempAllowedTokens).includes(symbol)) return
+        pricingRequests.push(this.networkTokenPricingService.getTokenPriceAtNearestTimestamp(tokenNetworkId, tokenAddress, blockTimestamp, symbol))
+      })
     })
 
     const getBlockTimestamp = (blockNumber: number): number => {
@@ -169,13 +171,13 @@ class GetBalanceWorkflow {
         tokenBalance: tokenBalanceInWei.toString(),
         fiatBalance: fiatValue,
         priceSnapshot: {
+          bucketedTimestamp,
+          createdAt,
+          currency,
           price,
           provider,
           providerLastUpdatedAt,
-          requestedTimestamp,
-          currency,
-          bucketedTimestamp,
-          createdAt
+          requestedTimestamp
         },
         tokenDetails: {
           symbol,
@@ -190,7 +192,7 @@ class GetBalanceWorkflow {
     })
 
     // Save all snapshots to DB
-    // const balanceSnapshotCreateRequests = await this.balanceSnapshotService.createBalanceSnapshot(modifiedBalanceResponses as unknown as Prisma.BalanceSnapshotsCreateManyInput)
+    const balanceSnapshotCreateRequests = await this.balanceSnapshotService.createBalanceSnapshot(modifiedBalanceResponses as unknown as Prisma.BalanceSnapshotsCreateManyInput)
 
     // TODO: fetch existing balances from DB and merge with new balances
     // Save report to S3
@@ -208,12 +210,12 @@ class GetBalanceWorkflow {
 
     console.log({ jobStatusResponse })
 
-    // const { count } = balanceSnapshotCreateRequests
+    const { count } = balanceSnapshotCreateRequests
 
     // TODO: Mark job as completed
 
     // TODO: correct return type
-    return 0 as any
+    return count as any
   }
 }
 
