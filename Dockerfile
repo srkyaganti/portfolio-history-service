@@ -16,6 +16,6 @@ COPY --from=build /usr/src/app /usr/src/app
 
 WORKDIR /usr/src/app
 
-EXPOSE 3000
+EXPOSE 3030
 
 CMD ["dist/src/index.js"]
