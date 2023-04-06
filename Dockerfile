@@ -10,6 +10,8 @@ RUN yarn install --frozen-lockfile
 
 COPY . /usr/src/app
 
+RUN yarn prisma:generate
+
 # Compile the app
 RUN yarn build
 
