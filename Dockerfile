@@ -8,8 +8,11 @@ COPY yarn.lock ./
 # Download all dependencies to compile the app
 RUN yarn install --frozen-lockfile
 
-COPY . /usr/src/app
+# Giving permissions to docker user to access node_modules/prisma
+RUN chown -R node_modules/prisma node:node
 
+COPY . /usr/src/app
+g
 # Compile the app
 RUN yarn build
 
