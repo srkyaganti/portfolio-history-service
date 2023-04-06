@@ -5,11 +5,19 @@ WORKDIR /usr/src/app
 COPY package.json ./
 COPY yarn.lock ./
 
-RUN yarn install --prod
+# Download all dependencies to compile the app
+RUN yarn install --frozen-lockfile
 
 COPY . /usr/src/app
 
+# Compile the app
 RUN yarn build
+
+# Remove all dependencies
+RUN rm -rf node_modules
+
+# Download only production dependencies
+RUN yarn install --prod --frozen-lockfile
 
 FROM gcr.io/distroless/nodejs:18
 
