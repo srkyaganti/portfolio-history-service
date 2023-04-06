@@ -9,6 +9,7 @@ RUN yarn install --prod
 
 COPY . /usr/src/app
 
+RUN yarn build
 
 FROM gcr.io/distroless/nodejs:18
 
