@@ -4,8 +4,8 @@ import type IEthereumNetworkConfig from '../interfaces/IEvmNetworkConfig'
 
 interface ITemporalConfig {
   readonly clusterAddress: string
-  readonly clientCrt: string
-  readonly clientKey: string
+  // readonly clientCrt: string
+  // readonly clientKey: string
   readonly serverCrt: string
 }
 

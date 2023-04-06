@@ -51,8 +51,8 @@ class Config implements IServiceConfig {
 
     this.temporalConfig = {
       clusterAddress: this.validateAndReturn('TEMPORAL_CLUSTER_ADDRESS', process.env.TEMPORAL_CLUSTER_ADDRESS),
-      clientCrt: this.validateAndReturn('TEMPORAL_CLIENT_CRT', process.env.TEMPORAL_CLIENT_CRT),
-      clientKey: this.validateAndReturn('TEMPORAL_CLIENT_KEY', process.env.TEMPORAL_CLIENT_KEY),
+      // clientCrt: this.validateAndReturn('TEMPORAL_CLIENT_CRT', process.env.TEMPORAL_CLIENT_CRT),
+      // clientKey: this.validateAndReturn('TEMPORAL_CLIENT_KEY', process.env.TEMPORAL_CLIENT_KEY),
       serverCrt: this.validateAndReturn('TEMPORAL_SERVER_CRT', process.env.TEMPORAL_SERVER_CRT)
     }
 
