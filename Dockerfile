@@ -1,34 +1,31 @@
-FROM node:18-slim
+FROM node:18-bullseye-slim AS build
 
 USER root
 
 WORKDIR /usr/src/app
 
-COPY package.json ./
-COPY yarn.lock ./
+COPY package.json yarn.lock ./
 
-# Download all dependencies to compile the app
 RUN yarn install --frozen-lockfile
 
-COPY . /usr/src/app
-
-# Generate Prisma artifacts
 RUN yarn prisma:generate
 
-# Compile the app
 RUN yarn build
 
-# Remove all dependencies
 RUN rm -rf node_modules
 
-# Download only production dependencies
-RUN yarn install --prod --frozen-lockfile
+RUN yarn install --prod
 
-# Generate Prisma Client for production
 RUN yarn prisma:generate
-
-EXPOSE 3030
 
 USER node
 
-CMD ["node", "dist/src/index.js"]
+FROM gcr.io/distroless/nodejs:18
+
+COPY --from=build /usr/src/app /usr/src/app
+
+WORKDIR /usr/src/app
+
+EXPOSE 3030
+
+CMD ["dist/src/index.js"]
