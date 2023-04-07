@@ -20,15 +20,13 @@ RUN yarn install --prod --frozen-lockfile
 
 RUN yarn prisma:generate
 
-RUN apt-get update -y && apt-get install -y openssl
-
 USER node
 
 FROM gcr.io/distroless/nodejs:18
 
-COPY --from=build /etc/ssl/ /etc/ssl/
-
 COPY --from=build /usr/src/app /usr/src/app
+
+COPY --from=build /lib/x86_64-linux-gnu/libz.so.1 /lib/x86_64-linux-gnu/libz.so.1
 
 WORKDIR /usr/src/app
 
