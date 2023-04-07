@@ -8,13 +8,15 @@ COPY package.json yarn.lock ./
 
 RUN yarn install --frozen-lockfile
 
+copy . .
+
 RUN yarn prisma:generate
 
 RUN yarn build
 
 RUN rm -rf node_modules
 
-RUN yarn install --prod
+RUN yarn install --prod --frozen-lockfile
 
 RUN yarn prisma:generate
 
