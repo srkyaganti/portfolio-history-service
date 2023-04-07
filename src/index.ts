@@ -110,7 +110,7 @@ container.register('ITemporalConnectionManager', { useClass: TemporalConnectionM
     const routeController = container.resolve<RouteController>('IRouteController')
     await routeController.setupRoutes(server)
 
-    await server.listen({ port: config.port })
+    await server.listen({ port: config.port, host: '0.0.0.0' })
   } catch (err) {
     server.log.error(err)
     process.exit(1)
