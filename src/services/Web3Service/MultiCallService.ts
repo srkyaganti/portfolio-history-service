@@ -37,12 +37,12 @@ class MultiCallService implements IMultiCallService {
     const rpcInstance = this.web3Js.getRpcInstance(this.config.getNetworkEnumFromId(networkId))
     const multiCall = new MultiCall(rpcInstance, mutliCallContractAddress)
 
-    const existingSnapshotsFilter = tokens.map(({ address: tokenAddress }) => {
-      return accounts.map((accountAddress) => this.getHashKey(networkId, tokenAddress, accountAddress, blockNumber))
-    }).flat(1)
+    // const existingSnapshotsFilter = tokens.map(({ address: tokenAddress }) => {
+    //   return accounts.map((accountAddress) => this.getHashKey(networkId, tokenAddress, accountAddress, blockNumber))
+    // }).flat(1)
 
-    const existingSnapshotByHash = await this.balanceSnapshotService.getBalanceSnapshotsByHashKey(existingSnapshotsFilter)
-    const existingSnapshotHashes = existingSnapshotByHash !== null ? existingSnapshotByHash.map(({ hashKey }) => hashKey) : []
+    // const existingSnapshotByHash = await this.balanceSnapshotService.getBalanceSnapshotsByHashKey(existingSnapshotsFilter)
+    // const existingSnapshotHashes = existingSnapshotByHash !== null ? existingSnapshotByHash.map(({ hashKey }) => hashKey) : []
 
     const requests: IBalanceMulticallRequest[] = []
 
@@ -56,7 +56,7 @@ class MultiCallService implements IMultiCallService {
         accounts.forEach((accountAddress) => {
           const key = this.getHashKey(networkId, tokenAddress, accountAddress, blockNumber)
           // TODO: filter out existing snapshots
-          if (existingSnapshotHashes.includes(key)) return
+          // if (existingSnapshotHashes.includes(key)) return
 
           requests.push({
             tokenBalance: erc20Contract.methods.balanceOf(accountAddress),
@@ -68,7 +68,7 @@ class MultiCallService implements IMultiCallService {
       }
     })
 
-    console.log(`Found ${existingSnapshotHashes.length} existing records for Block:${blockNumber} on network:${networkId} and creating ${requests.length} new requests`)
+    // console.log(`Found ${existingSnapshotHashes.length} existing records for Block:${blockNumber} on network:${networkId} and creating ${requests.length} new requests`)
 
     const chunks = chunk(requests, 300)
     const totalChunks = chunks.length
