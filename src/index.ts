@@ -26,6 +26,7 @@ import { NetworkTokenPricingService } from './services/TokenPricing/NetworkToken
 import { MultiCallService } from './services/Web3Service/MultiCallService'
 import { BigNumberUtils } from './utils/bigNumber'
 import { GetBalanceWorkflow } from './workflows/GetBalanceWorkflow'
+import type CSPrismaClient from './infra/database/Prisma'
 
 const server = Fastify({
   logger: true
@@ -82,6 +83,12 @@ container.register('ITemporalConnectionManager', { useClass: TemporalConnectionM
 */
 ;(async (): Promise<void> => {
   try {
+    // test prisma
+    const orm: CSPrismaClient = container.resolve('CSPrismaClient')
+    await orm.instance.$connect()
+    const dbResponse = await orm.instance.$executeRaw`SELECT 1`
+    console.log(`Connected to database: ${dbResponse}`)
+
     /** Build Temporal Bundle */
     // await TemporalWorkerBundler.bundle()
 
