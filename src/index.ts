@@ -27,6 +27,7 @@ import { MultiCallService } from './services/Web3Service/MultiCallService'
 import { BigNumberUtils } from './utils/bigNumber'
 import { GetBalanceWorkflow } from './workflows/GetBalanceWorkflow'
 import type CSPrismaClient from './infra/database/Prisma'
+import { type IServiceConfig } from './config/IServiceConfig'
 
 const server = Fastify({
   logger: true
@@ -89,6 +90,8 @@ container.register('ITemporalConnectionManager', { useClass: TemporalConnectionM
     const dbResponse = await orm.instance.$executeRaw`SELECT 1`
     console.log(`Connected to database: ${dbResponse}`)
 
+    const config: IServiceConfig = container.resolve('IServiceConfig')
+
     /** Build Temporal Bundle */
     // await TemporalWorkerBundler.bundle()
 
@@ -107,7 +110,7 @@ container.register('ITemporalConnectionManager', { useClass: TemporalConnectionM
     const routeController = container.resolve<RouteController>('IRouteController')
     await routeController.setupRoutes(server)
 
-    await server.listen({ port: 3030 })
+    await server.listen({ port: config.port })
   } catch (err) {
     server.log.error(err)
     process.exit(1)
