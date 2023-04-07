@@ -22,7 +22,11 @@ RUN yarn prisma:generate
 
 USER node
 
+RUN apt-get update -y && apt-get install -y openssl
+
 FROM gcr.io/distroless/nodejs:18
+
+COPY --from=build /etc/ssl/ /etc/ssl/
 
 COPY --from=build /usr/src/app /usr/src/app
 
