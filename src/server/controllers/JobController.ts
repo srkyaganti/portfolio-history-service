@@ -24,7 +24,7 @@ interface IGetJobByIdRequest {
   id: string
 }
 
-interface IPostNewJobRequest {
+export interface IPostNewJobRequest {
   tenant: AllowedTenantsEnum
   subTenantId: string
   clientRefId: string

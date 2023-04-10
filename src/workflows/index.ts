@@ -31,7 +31,7 @@ class Workflows implements ITemporalWorkflow {
 
     const connection = await this.temporalConnectionManager.getConnection(TemporalConnectionTypes.DEFAULT)
 
-    if (connection !== null || connection !== undefined) {
+    if (connection !== null) {
       this.temporalClient = new WorkflowClient({
         connection: connection as any,
         namespace: WorkflowTaskQueue.DEFAULT
@@ -41,6 +41,7 @@ class Workflows implements ITemporalWorkflow {
     throw new Error('Could not connect to temporal')
   }
 
+  // NOTE: This is a placeholder to create a workflow config registry to be inject workflows automatically
   public registerWorkflow (name: string, config: IWorkflowConfig): void {
     this.workflows[name] = config
   }
@@ -55,6 +56,7 @@ class Workflows implements ITemporalWorkflow {
       case WorkflowNames.GENERATE_PORTFOLIO_HISTORY:{
         return await client.start(workflowName, {
           taskQueue: this.workflows[workflowName].taskQueue,
+          // TODO: args[0] is not compile time/unit testable, we need to find a way to make it safe
           workflowId: `${WorkflowNames.GENERATE_PORTFOLIO_HISTORY}_${args[0]}`,
           args
         })
