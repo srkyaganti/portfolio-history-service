@@ -1,11 +1,11 @@
 import { formatISO } from 'date-fns'
 import { inject, injectable, singleton } from 'tsyringe'
-import { HttpMethod, IHttpClient } from '../clients/HttpClient'
-import { IServiceConfig } from '../config/IServiceConfig'
-import { type CurrencyEnum } from '../enums/Currency'
-import { type INetworkTokenPricingRepository } from '../interfaces/INetworkTokenPricingRepository'
-import { type INetworkTokenPricingRequest, type INetworkTokenPricingResponse } from '../interfaces/INetworkTokenPricingService'
-import TokenPriceDTO from '../services/TokenPricing/TokenPriceDTO'
+import { HttpMethod, IHttpClient } from '../../clients/HttpClient'
+import { IServiceConfig } from '../../config/IServiceConfig'
+import { type CurrencyEnum } from '../../enums/Currency'
+import { type INetworkTokenPricingRepository } from '../../interfaces/INetworkTokenPricingRepository'
+import { type INetworkTokenPricingRequest, type INetworkTokenPricingResponse } from '../../interfaces/INetworkTokenPricingService'
+import TokenPriceDTO from './TokenPriceDTO'
 
 @singleton()
 @injectable()

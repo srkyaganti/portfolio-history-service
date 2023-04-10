@@ -3,6 +3,11 @@ interface INetworkTokenRepository {
   fetchTokens: () => Promise<NetworkTokenDTO[]>
 }
 
+interface IRequestToken {
+  address: string
+  networkId: string
+}
+
 interface INetworkToken {
   address: string
   decimals?: number
@@ -11,5 +16,6 @@ interface INetworkToken {
 
 export type {
   INetworkTokenRepository,
-  INetworkToken
+  INetworkToken,
+  IRequestToken
 }

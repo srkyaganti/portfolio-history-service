@@ -1,6 +1,8 @@
 import { type Prisma } from '@prisma/client'
 import { plainToClass } from 'class-transformer'
+import { endOfDay } from 'date-fns'
 import { inject, injectable } from 'tsyringe'
+import { v4 as uuid4 } from 'uuid'
 import { JobStatusEnum } from '../enums/Jobs'
 import ErrorCodes from '../errors/ErrorCodes'
 import InternalError from '../errors/InternalError'
@@ -14,9 +16,10 @@ import { type IJobService } from '../interfaces/IJobService'
 import { type IMultiCallService } from '../interfaces/IMultiCallService'
 import { type INetworkTokenPricingService } from '../interfaces/INetworkTokenPricingService'
 import { INetworkTokenService } from '../interfaces/INetworkTokenService'
+import { type IReportData } from '../interfaces/IReportData'
 import { BalanceSnapshotDTO } from '../services/BalanceSnapshot/BalanceDTO'
 import type BlockDTO from '../services/BlockchainBlocks/BlockDTO'
-import type TokenPriceDTO from '../services/TokenPricing/TokenPriceDTO'
+import type TokenPriceDTO from '../services/NetworkTokenPricing/TokenPriceDTO'
 import DateUtils from '../utils/dateUtils'
 
 // TODO: Move to config
@@ -66,8 +69,6 @@ class GetBalanceWorkflow {
         throw new Error('Job has an invalid status')
     }
 
-    const tokensList = await this.tokenService.fetchTokensList()
-
     const { config } = jobDetails
     const { accounts, startDate, endDate } = JSON.parse(
       config as string
@@ -79,7 +80,7 @@ class GetBalanceWorkflow {
       accounts.map(({ networkId }) => networkId)
     )
 
-    const dateList = dateUtils.getEndOfMonthDateList(startDate, endDate)
+    const dateList = dateUtils.getStartOfMonthDateList(startDate, endDate)
     console.log({ uniqueNetworkList, dateList })
 
     const blocksRequestList = [] as Array<Promise<BlockDTO[]>>
@@ -101,19 +102,27 @@ class GetBalanceWorkflow {
     // TODO: check if exists in cache, if not, fetch and save to cache
     const balanceRequests: Array<Promise<IBalanceMulticallRequest[]>> = []
 
+    const tokensList = await this.tokenService.fetchTokensList()
     resolvedBlockNumbers.forEach(({ blockNumber, networkId, blockTimestamp }) => {
+      const filteredTokenList = tokensList.filter(({ networkId: tokenNetworkId, symbol: tokenSymbol }) => {
+        if (!Array.from(uniqueNetworkList).includes(tokenNetworkId)) return false
+        if (!tempAllowedNetworks.includes(tokenNetworkId)) return false
+        if (!tempAllowedTokens.includes(tokenSymbol)) return false
+        return true
+      })
       // TODO: remove filter and batch tokens
       balanceRequests.push(this.multiCallService.getBalanceAtBlockForAccountsAndTokens(
         networkId,
         accounts.filter(({ networkId: accountNetworkId }) => accountNetworkId === networkId).map(({ address: accountAddress }) => accountAddress),
-        tokensList.filter(({ symbol, networkId: tokenNetworkId }) => tempAllowedNetworks.includes(tokenNetworkId) && tempAllowedTokens.includes(symbol)),
+        filteredTokenList,
         blockNumber
       ))
 
       // && ['DAI', 'USDC', 'USDCx', 'MATIC', 'WETH'].includes(symbol)
       // console.log('Fetching token prices too')
-      tokensList.forEach(({ address: tokenAddress, symbol, networkId: tokenNetworkId }) => {
-        if (!tempAllowedNetworks.includes(tokenNetworkId) || !(tempAllowedTokens).includes(symbol)) return
+      filteredTokenList.forEach(({ address: tokenAddress, symbol, networkId: tokenNetworkId }) => {
+        console.log(`Allowing token from network ${tokenNetworkId} with symbol ${symbol}`)
+
         pricingRequests.push(this.networkTokenPricingService.getTokenPriceAtNearestTimestamp(tokenNetworkId, tokenAddress, blockTimestamp, symbol))
       })
     })
@@ -133,8 +142,8 @@ class GetBalanceWorkflow {
     // }
 
     const getTokenPrice = (tokenAddress: string, networkId: string, blockTimestamp: number, pricingResponses: TokenPriceDTO[]): TokenPriceDTO | undefined => {
-      return pricingResponses.find(({ tokenDetails, timestamp }) => {
-        return (tokenDetails.address.toLowerCase() === tokenAddress.toLowerCase() && tokenDetails.chain_id === networkId && timestamp === blockTimestamp)
+      return pricingResponses.find((obj) => {
+        return (obj.tokenDetails.address.toLowerCase() === tokenAddress.toLowerCase() && obj.tokenDetails.chain_id === networkId && obj.timestamp === blockTimestamp)
       })
     }
 
@@ -150,7 +159,7 @@ class GetBalanceWorkflow {
       const blockTimestamp = getBlockTimestamp(numBlockNumber)
 
       const tokenPriceData = getTokenPrice(tokenAddress, networkId, blockTimestamp, pricingResponses)
-      if (tokenPriceData === undefined) throw new Error('Token Price not found')
+      if (tokenPriceData === undefined) throw new Error(`Token Price not found ${tokenAddress} ${networkId} ${blockTimestamp}`)
       const { tokenDetails, currency, bucketedTimestamp, createdAt, price, provider, providerLastUpdatedAt, requestedTimestamp } = tokenPriceData
 
       const decimals = tokenDetails.decimals ?? 18
@@ -163,11 +172,13 @@ class GetBalanceWorkflow {
 
       const balanceSnapshot = plainToClass(BalanceSnapshotDTO, {
         accountAddress,
+        accountRefId: uuid4(), // TODO: getAccountRefId from jobDetails Metadata
         blockNumber: numBlockNumber,
         blockTimestamp,
         hashKey: key,
         jobsId: jobId,
         networkId,
+        endOfDayTimestamp: endOfDay(blockTimestamp).getTime(),
         tokenAddress,
         tokenBalance: tokenBalanceInWei.toString(),
         fiatBalance: fiatValue,
@@ -197,9 +208,24 @@ class GetBalanceWorkflow {
 
     // TODO: fetch existing balances from DB and merge with new balances
     // Save report to S3
-    const fileResponse = await this.fileService.saveFile(jobId, modifiedBalanceResponses)
-    console.log({ fileResponse })
+
+    const buildReportData = (snapshots: BalanceSnapshotDTO[]): IReportData => {
+      const reportData = {
+        tenant: jobDetails.tenant,
+        subTenantId: jobDetails.subTenantId,
+        clientRefId: jobDetails.clientRefId,
+        data: snapshots,
+        jobId: jobDetails.id,
+        metadata: jobDetails.metadata
+      }
+
+      return reportData
+    }
+
+    const fileResponse = await this.fileService.saveFile(jobId, buildReportData(modifiedBalanceResponses))
+
     let jobStatusResponse
+
     if (fileResponse !== null) {
       const fileIdUpdateResponse = await this.jobService.updateJobFileId(fileResponse, jobId)
       if (fileIdUpdateResponse !== null) {

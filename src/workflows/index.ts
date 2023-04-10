@@ -1,31 +1,40 @@
 import { WorkflowClient, type WorkflowHandleWithFirstExecutionRunId } from '@temporalio/client'
-import { inject, singleton } from 'tsyringe'
+import { inject, injectable, singleton } from 'tsyringe'
 import TemporalConnectionTypes from '../enums/TemporalConnectionTypes'
-import { WorkflowNames, WorkflowTrigger } from '../enums/Workflow'
+import { WorkflowNames, WorkflowTaskQueue, WorkflowTrigger } from '../enums/Workflow'
 import { ITemporalConnectionManager } from '../interfaces/ITemporalConnectionManager'
 import { type ITemporalWorkflow } from '../interfaces/ITemporalWorkflow'
 import { type IWorkflowConfig } from '../interfaces/IWorkflowConfig'
 
 @singleton()
+@injectable()
 class Workflows implements ITemporalWorkflow {
   private readonly workflows: Record<string, IWorkflowConfig>
   private temporalClient: WorkflowClient
   public constructor (
-    @inject('IWorkflowConfig')
-    private readonly workflowConfig: IWorkflowConfig,
     @inject('ITemporalConnectionManager')
     private readonly temporalConnectionManager: ITemporalConnectionManager) {
-    this.workflows = {}
+    this.workflows = {
+      [WorkflowNames.GENERATE_PORTFOLIO_HISTORY]: {
+        taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
+        trigger: WorkflowTrigger.EVENT
+      },
+      [WorkflowNames.TEST]: {
+        taskQueue: WorkflowTaskQueue.DEFAULT,
+        trigger: WorkflowTrigger.EVENT
+      }
+    }
   }
 
   private async getClient (): Promise<WorkflowClient> {
-    if (this.temporalClient !== undefined || this.temporalClient !== null) return this.temporalClient
+    if (this.temporalClient !== undefined && this.temporalClient !== null) return this.temporalClient
 
     const connection = await this.temporalConnectionManager.getConnection(TemporalConnectionTypes.DEFAULT)
 
     if (connection !== null || connection !== undefined) {
       this.temporalClient = new WorkflowClient({
-        connection: connection as any
+        connection: connection as any,
+        namespace: WorkflowTaskQueue.DEFAULT
       })
       return this.temporalClient
     }
@@ -46,7 +55,14 @@ class Workflows implements ITemporalWorkflow {
       case WorkflowNames.GENERATE_PORTFOLIO_HISTORY:{
         return await client.start(workflowName, {
           taskQueue: this.workflows[workflowName].taskQueue,
-          workflowId: this.workflows[workflowName].workflowId,
+          workflowId: `${WorkflowNames.GENERATE_PORTFOLIO_HISTORY}_${args[0]}`,
+          args
+        })
+      }
+      case WorkflowNames.TEST: {
+        return await client.start(workflowName, {
+          taskQueue: this.workflows[workflowName].taskQueue,
+          workflowId: `${WorkflowNames.TEST}_${args[0]}`,
           args
         })
       }

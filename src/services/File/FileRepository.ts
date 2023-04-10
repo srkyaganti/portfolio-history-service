@@ -2,9 +2,9 @@ import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { type File } from 'buffer'
 import { inject, injectable } from 'tsyringe'
-import { IServiceConfig } from '../config/IServiceConfig'
-import { IAWSClient } from '../interfaces/IAWSClient'
-import { type IFileRepository } from '../interfaces/IFileRepository'
+import { IServiceConfig } from '../../config/IServiceConfig'
+import { IAWSClient } from '../../interfaces/IAWSClient'
+import { type IFileRepository } from '../../interfaces/IFileRepository'
 
 @injectable()
 class FileRepository implements IFileRepository {

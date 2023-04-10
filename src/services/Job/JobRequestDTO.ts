@@ -1,16 +1,12 @@
 import { type Prisma } from '@prisma/client'
 import { Expose } from 'class-transformer'
-import { IsNotEmpty, IsNumber, IsString, ValidateNested } from 'class-validator'
-import md5 from 'md5'
+import { IsNotEmpty, IsNumber, ValidateNested } from 'class-validator'
 import { v4 as uuid4 } from 'uuid'
-import { JobStatusEnum, type JobGranularityEnum } from '../../enums/Jobs'
+import { JobStatusEnum, type JobIntervalEnum } from '../../enums/Jobs'
 import { type IAccount } from '../../interfaces/IAccount'
+import { type IRequestToken } from '../../interfaces/INetworkTokenRepository'
 
 class JobRequestDTO {
-  @Expose()
-  @IsString()
-    organisationId: string
-
   @Expose()
   @ValidateNested()
   @IsNotEmpty()
@@ -27,48 +23,67 @@ class JobRequestDTO {
     endDate: number
 
   @Expose()
-    granularity: JobGranularityEnum
+    interval: JobIntervalEnum
 
-  constructor (
-    organisationId: string,
-    accounts: IAccount[],
-    startDate: number,
-    endDate: number,
-    granularity: JobGranularityEnum
-  ) {
-    this.organisationId = organisationId
-    this.accounts = accounts
-    this.startDate = startDate
-    this.endDate = endDate
-    this.granularity = granularity
-  }
+  @Expose()
+    tokens: { includes: IRequestToken[] }
 
-  generateHashForConfig (): string {
-    // TODO: handle reordering of config or fields
-    return md5(JSON.stringify({
-      accounts: this.accounts,
-      startDate: this.startDate,
-      endDate: this.endDate,
-      organisationId: this.organisationId,
-      granularity: this.granularity
-    }))
-  }
+  @Expose()
+    tenant: string
+
+  @Expose()
+    subTenantId: string
+
+  @Expose()
+    clientRefId: string
+
+  @Expose()
+    metadata: any
+
+  // constructor (
+  //   accounts: IAccount[],
+  //   tokens: IRequestToken[],
+  //   startDate: number,
+  //   endDate: number,
+  //   interval: JobIntervalEnum
+  // ) {
+  //   this.accounts = accounts
+  //   this.startDate = startDate
+  //   this.endDate = endDate
+  //   this.interval = interval
+  //   this.tokens = tokens ?? []
+  // }
+
+  // generateHashForConfig (): string {
+  //   // TODO: handle reordering of config or fields
+  //   return md5(JSON.stringify({
+  //     accounts: this.accounts,
+  //     tokens: this.tokens.includes.sort((a, b) => `${a.networkId}_${a.address}`.localeCompare(`${b.networkId}_${b.address}`)),
+  //     startDate: this.startDate,
+  //     endDate: this.endDate,
+  //     interval: this.interval
+  //   }))
+  // }
 
   toModel (params?: Partial<{ workflowId: string, status: JobStatusEnum }>): Prisma.JobsCreateInput {
     const workflowId = params?.workflowId ?? uuid4()
     const status = params?.status ?? JobStatusEnum.CREATED
     const orderedConfig = {
-      accounts: this.accounts.sort((a, b) => `${a.networkId}_${a.address}`.localeCompare(`${b.networkId}_${b.address}`)),
+      accounts: this.accounts,
+      tokens: this.tokens.includes,
       startDate: this.startDate,
       endDate: this.endDate
     }
-    const configHash = this.generateHashForConfig()
+    // const configHash = this.generateHashForConfig()
     return {
-      organisationId: this.organisationId,
-      config: JSON.stringify(orderedConfig),
+      config: JSON.stringify(orderedConfig, null, 2),
       workflowId,
       status,
-      configHash
+      // configHash,
+      clientRefId: this.clientRefId,
+      subTenantId: this.subTenantId,
+      tenant: this.tenant,
+      metadata: this.metadata
     }
   }
 }

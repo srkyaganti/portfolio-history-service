@@ -1,7 +1,7 @@
 import { type BalanceSnapshots, type Prisma } from '@prisma/client'
 import { inject, injectable } from 'tsyringe'
-import CSPrismaClient from '../infra/database/Prisma'
-import { type IBalanceSnapshotRepository } from '../interfaces/IBalanceSnapshotRepository'
+import CSPrismaClient from '../../infra/database/Prisma'
+import { type IBalanceSnapshotRepository } from '../../interfaces/IBalanceSnapshotRepository'
 
 @injectable()
 class BalanceSnapshotRepository implements IBalanceSnapshotRepository {

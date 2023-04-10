@@ -22,7 +22,7 @@ class BlockDaterService implements IBlockDaterService {
     const EthDaterInstance = new EthDater(web3Instance)
 
     // eslint-disable-next-line @typescript-eslint/await-thenable
-    const block = await EthDaterInstance.getEvery('month', formattedStartDate, formattedEndDate, 1, true, false)
+    const block = await EthDaterInstance.getEvery('month', formattedStartDate, formattedEndDate, 1, false, false)
 
     return block.map((block) => plainToClass(BlockDTO, {
       blockNumber: block.block,

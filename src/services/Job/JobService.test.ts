@@ -6,9 +6,9 @@ import { addMonths, getTime } from 'date-fns'
 import 'mocha'
 import 'reflect-metadata'
 import { v4 as uuid4 } from 'uuid'
-import { JobGranularityEnum } from '../../enums/Jobs'
+import { JobIntervalEnum } from '../../enums/Jobs'
 import PrismaFactory from '../../infra/database/Prisma'
-import { JobRepository } from '../../repositories/JobRepository'
+import { JobRepository } from './JobRepository'
 import JobRequestDTO from './JobRequestDTO'
 
 const expect = chai.expect
@@ -40,7 +40,7 @@ describe('JobService', () => {
       ],
       startDate: startDateMillis,
       endDate: endDateMillis,
-      granularity: JobGranularityEnum.MONTHLY
+      interval: JobIntervalEnum.MONTHLY
     }
 
     it('- should create job creation when required config is passed', async () => {

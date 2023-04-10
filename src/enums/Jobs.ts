@@ -1,3 +1,16 @@
+enum AllowedTenantsEnum {
+  COINSHIFT_CORE = 'COINSHIFT_CORE',
+  DEFAULT = 'DEFAULT',
+}
+
+enum AllowedCurrenciesEnum {
+  USD = 'USD',
+  // EUR = 'EUR',
+  // GBP = 'GBP',
+  // JPY = 'JPY',
+  // INR = 'INR',
+}
+
 enum JobStatusEnum {
   CREATED = 'CREATED',
   PENDING = 'PENDING',
@@ -8,7 +21,7 @@ enum JobStatusEnum {
   CANCELLED = 'CANCELLED',
 }
 
-enum JobGranularityEnum {
+enum JobIntervalEnum {
   YEARLY = 'YEARLY',
   QUARTERLY = 'QUARTERLY',
   MONTHLY = 'MONTHLY',
@@ -18,5 +31,7 @@ enum JobGranularityEnum {
 
 export {
   JobStatusEnum,
-  JobGranularityEnum
+  JobIntervalEnum,
+  AllowedTenantsEnum,
+  AllowedCurrenciesEnum
 }

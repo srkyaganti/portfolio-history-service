@@ -4,7 +4,7 @@ import { type JobStatusEnum } from '../enums/Jobs'
 interface IJobRepository {
   findAll: (args?: Prisma.JobsFindManyArgs) => Promise<Jobs[]>
   findById: (id: string) => Promise<Jobs | null>
-  findByHash: (configHash: string) => Promise<Jobs | null>
+  // findByHash: (configHash: string) => Promise<Jobs | null>
   create: (job: Prisma.JobsCreateInput) => Promise<Jobs>
   update: (job: Prisma.JobsUpsertArgs) => Promise<Jobs>
   updateFileId: (fileId: string, id: string) => Promise<Jobs>

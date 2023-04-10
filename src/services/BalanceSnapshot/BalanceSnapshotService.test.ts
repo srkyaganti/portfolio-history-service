@@ -5,8 +5,8 @@ import { plainToClass } from 'class-transformer'
 import 'reflect-metadata'
 import { v4 as uuid4 } from 'uuid'
 import PrismaFactory from '../../infra/database/Prisma'
-import { BalanceSnapshotRepository } from '../../repositories/BalanceSnapshotRepository'
 import { BalanceSnapshotDTO } from './BalanceDTO'
+import { BalanceSnapshotRepository } from './BalanceSnapshotRepository'
 
 const expect = chai.expect
 const assert = chai.assert

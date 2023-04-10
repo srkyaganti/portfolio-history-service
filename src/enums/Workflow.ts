@@ -10,6 +10,7 @@ enum WorkflowTaskQueue {
 
 enum WorkflowNames {
   GENERATE_PORTFOLIO_HISTORY = 'generate-portfolio-history',
+  TEST = 'TEST'
 }
 
 export {

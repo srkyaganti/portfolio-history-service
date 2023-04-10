@@ -1,8 +1,8 @@
 import { inject, injectable, singleton } from 'tsyringe'
-import { type HttpClient } from '../clients/HttpClient'
-import tokensList from '../constants/TokensList.json'
-import { type INetworkTokenRepository } from '../interfaces/INetworkTokenRepository'
-import NetworkTokenDTO from '../services/NetworkToken/NetworkTokenDTO'
+import { type HttpClient } from '../../clients/HttpClient'
+import tokensList from '../../constants/TokensList.json'
+import { type INetworkTokenRepository } from '../../interfaces/INetworkTokenRepository'
+import NetworkTokenDTO from './NetworkTokenDTO'
 
 @singleton()
 @injectable()

@@ -1,34 +1,50 @@
 import 'reflect-metadata'
 
+import { uuid4 } from '@temporalio/workflow'
 import Fastify from 'fastify'
 import { container } from 'tsyringe'
 import { AWSClient } from './clients/AWSClient'
 import { HttpClient } from './clients/HttpClient'
 import Web3Client from './clients/Web3Client'
 import Config from './config'
+import { WorkflowNames } from './enums/Workflow'
 import PrismaFactory from './infra/database/Prisma'
 import TemporalConnectionManager from './infra/temporal/connection'
-import { BalanceSnapshotRepository } from './repositories/BalanceSnapshotRepository'
-import { BlockchainBlocksRepository } from './repositories/BlockchainBlocksRepository'
-import { FileRepository } from './repositories/FileRepository'
-import { JobRepository } from './repositories/JobRepository'
-import { NetworkTokenPricingRepository } from './repositories/NetworkTokenPricingRepository'
-import { NetworkTokenRepository } from './repositories/NetworkTokensRepository'
+import TemporalWorkerLifecycleHandler from './infra/temporal/workers/TemporalWorkerLifecycleHandler'
+import { TemporalWorkerBundler } from './infra/temporal/workers/utils'
+import { type ITemporalUtils } from './interfaces/ITemporalUtils'
+import { type ITemporalWorkers } from './interfaces/ITemporalWorkers'
+import { type ITemporalWorkflow } from './interfaces/ITemporalWorkflow'
 import JobController from './server/controllers/JobController'
 import { RouteController } from './server/controllers/RouteController'
 import WorkflowController from './server/controllers/WorkflowController'
+import { BalanceSnapshotRepository } from './services/BalanceSnapshot/BalanceSnapshotRepository'
 import { BalanceSnapshotService } from './services/BalanceSnapshot/BalanceSnapshotService'
+import { BlockchainBlocksRepository } from './services/BlockchainBlocks/BlockchainBlocksRepository'
 import BlockDaterService from './services/BlockchainBlocks/BlockDaterService'
+import { FileRepository } from './services/File/FileRepository'
 import { FileService } from './services/File/FileService'
+import { JobRepository } from './services/Job/JobRepository'
 import JobService from './services/Job/JobService'
 import { NetworkTokenService } from './services/NetworkToken/NetworkTokenService'
-import { NetworkTokenPricingService } from './services/TokenPricing/NetworkTokenPricingService'
+import { NetworkTokenRepository } from './services/NetworkToken/NetworkTokensRepository'
+import { NetworkTokenPricingRepository } from './services/NetworkTokenPricing/NetworkTokenPricingRepository'
+import { NetworkTokenPricingService } from './services/NetworkTokenPricing/NetworkTokenPricingService'
 import { MultiCallService } from './services/Web3Service/MultiCallService'
 import { BigNumberUtils } from './utils/bigNumber'
-import { GetBalanceWorkflow } from './workflows/GetBalanceWorkflow'
+import Workflows from './workflows'
+import { GetBalanceWorkflow } from './workflows_/GetBalanceWorkflow'
 
 const server = Fastify({
-  logger: true
+  logger: {
+    transport: {
+      target: 'pino-pretty',
+      options: {
+        translateTime: 'HH:MM:ss Z',
+        ignore: 'pid,hostname'
+      }
+    }
+  }
 })
 
 /**
@@ -72,10 +88,9 @@ container.register('IBigNumberUtils', { useClass: BigNumberUtils })
 
 /** Temporal Utils */
 container.register('ITemporalConnectionManager', { useClass: TemporalConnectionManager })
-// container.register('ITemporalActivites', { useClass: Activities })
-// container.register('ITemporalConnection', { useClass: TemporalConnection })
-// container.register('ITemporalWorkers', { useClass: Workers })
-// container.register('ITemporalUtils', { useClass: TemporalUtils })
+container.register('ITemporalWorkflow', { useClass: Workflows })
+container.register('ITemporalWorkers', { useClass: TemporalWorkerLifecycleHandler })
+container.register('ITemporalUtils', { useClass: TemporalWorkerBundler })
 
 /**
  * Run the server!
@@ -83,7 +98,11 @@ container.register('ITemporalConnectionManager', { useClass: TemporalConnectionM
 ;(async (): Promise<void> => {
   try {
     /** Build Temporal Bundle */
-    // await TemporalWorkerBundler.bundle()
+    const temporalUtils = container.resolve<ITemporalUtils>('ITemporalUtils')
+    const temporalWorkerHandler = container.resolve<ITemporalWorkers>('ITemporalWorkers')
+
+    await temporalUtils.bundle()
+    await temporalWorkerHandler.initWorkers()
 
     server.get('/health', async (request, reply) => {
       return { hello: 'world' }
@@ -101,6 +120,11 @@ container.register('ITemporalConnectionManager', { useClass: TemporalConnectionM
     await routeController.setupRoutes(server)
 
     await server.listen({ port: 3030 })
+
+    // trigger workflow
+    const WorkflowManager = container.resolve<ITemporalWorkflow>('ITemporalWorkflow')
+
+    await WorkflowManager.pushToQueue(WorkflowNames.TEST, [uuid4(), { name: 'test' }])
   } catch (err) {
     server.log.error(err)
     process.exit(1)

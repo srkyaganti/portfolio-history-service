@@ -1,24 +1,42 @@
-import { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify'
 
+import { type Prisma } from '@prisma/client'
 import { plainToClass } from 'class-transformer'
+import { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify'
 import { inject, injectable, singleton } from 'tsyringe'
-import { type JobGranularityEnum } from '../../enums/Jobs'
+import { type AllowedCurrenciesEnum, type AllowedTenantsEnum, type JobIntervalEnum, type JobStatusEnum } from '../../enums/Jobs'
 import { IJobService } from '../../interfaces/IJobService'
 import { type IRoute } from '../../interfaces/IRoute'
 import JobRequestDTO from '../../services/Job/JobRequestDTO'
+
+// eslint-disable-next-line @typescript-eslint/no-var-requires
 
 export interface ICreateJobPostRequest {
   organisationId: string
   accounts: Array<{ networkId: string, address: string }>
   startDate: number
   endDate: number
-  granularity: JobGranularityEnum
+  interval: JobIntervalEnum
   // // id: string
   // status?: JobStatusEnum
 }
 
 interface IGetJobByIdRequest {
   id: string
+}
+
+interface IPostNewJobRequest {
+  tenant: AllowedTenantsEnum
+  subTenantId: string
+  clientRefId: string
+  tokens: {
+    includes: Array<{ address: string, networkId: string }>
+  }
+  accounts: Array<{ address: string, networkId: string, accountRefId: string }>
+  startDate: number
+  endDate: number
+  interval: JobIntervalEnum
+  currencies: AllowedCurrenciesEnum[]
+  metadata?: any
 }
 
 @injectable()
@@ -47,8 +65,17 @@ class JobController {
     method: 'POST',
     url: '/',
     schema: {},
-    handler: async (request: FastifyRequest<{ Body: JobRequestDTO }>, reply: FastifyReply) => {
-      const jobObject = plainToClass(JobRequestDTO, request.body)
+    handler: async (request: FastifyRequest<{ Body: IPostNewJobRequest }>, reply: FastifyReply) => {
+      const jobObject = plainToClass(
+        JobRequestDTO,
+        request.body,
+        {
+          enableCircularCheck: true,
+          excludeExtraneousValues: true,
+          excludePrefixes: ['_']
+        }
+      )
+      console.log({ jobObject })
       const newJob = await this.jobService.createJob(jobObject)
 
       // TODO: construct JobResponseDTO
@@ -74,7 +101,23 @@ class JobController {
       if (response !== null) { return await reply.code(200).send(response) }
       return await reply.code(404).send({ message: 'Job not found' })
     }
-  }] as IRoute[]
+  },
+  {
+    method: 'PUT',
+    url: '/:id',
+    schema: {},
+    handler: async (request: FastifyRequest<{ Params: IGetJobByIdRequest, Body: Pick<Prisma.JobsUpdateInput, 'status'> }>, reply: FastifyReply) => {
+      const { status } = request.body
+      if (status === null) {
+        return await reply.code(400).send({ message: 'Status is required' })
+      }
+
+      const response = await this.jobService.updateJobStatus(status as JobStatusEnum, request.params.id)
+      if (response !== null) { return await reply.code(200).send(response) }
+      return await reply.code(404).send({ message: 'Job not found' })
+    }
+  }
+  ] as IRoute[]
 
   public async setupRoutes (server: FastifyInstance, prefix: string): Promise<void> {
     await server.register((_server, _, done) => {

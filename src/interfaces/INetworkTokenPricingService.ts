@@ -1,5 +1,5 @@
 import { type CurrencyEnum } from '../enums/Currency'
-import type TokenPriceDTO from '../services/TokenPricing/TokenPriceDTO'
+import type TokenPriceDTO from '../services/NetworkTokenPricing/TokenPriceDTO'
 import { type IPricingTokenResponse } from './IPricingTokenResponse'
 
 interface INetworkTokenPricingService {

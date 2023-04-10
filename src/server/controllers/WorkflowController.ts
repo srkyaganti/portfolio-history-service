@@ -1,14 +1,14 @@
 import { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify'
 import { container, injectable, singleton } from 'tsyringe'
 import { type IRoute } from '../../interfaces/IRoute'
-import { type GetBalanceWorkflow } from '../../workflows/GetBalanceWorkflow'
+import { type GetBalanceWorkflow } from '../../workflows_/GetBalanceWorkflow'
 
 // export interface ICreateJobPostRequest {
 //   organisationId: string
 //   accounts: Array<{ networkId: number, address: string }>
 //   startDate: number
 //   endDate: number
-//   granularity: JobGranularityEnum
+//   interval: JobIntervalEnum
 //   // id: string
 //   status?: JobStatusEnum
 // }

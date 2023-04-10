@@ -20,13 +20,13 @@ class JobService implements IJobService {
 
   ) {}
 
-  private async validateHashIsUnique (hash: string): Promise<boolean> {
-    const job = await this.jobRepository.findByHash(hash)
-    if (job !== null) {
-      throw new InternalError('Report with the same configuration already exists', ErrorCodes.DUPLICATE_REQUEST)
-    }
-    return true
-  }
+  // private async validateHashIsUnique (hash: string): Promise<boolean> {
+  //   const job = await this.jobRepository.findByHash(hash)
+  //   if (job !== null) {
+  //     throw new InternalError('Report with the same configuration already exists', ErrorCodes.DUPLICATE_REQUEST)
+  //   }
+  //   return true
+  // }
 
   public async createJob (job: JobRequestDTO): Promise<Jobs | null> {
     try {
@@ -35,8 +35,8 @@ class JobService implements IJobService {
       // get workflow Id                      # create workflow
       // create job in db with workflow id    # update job with workflow id
 
-      const hash = job.generateHashForConfig()
-      const validateHashIsUnique = await this.validateHashIsUnique(hash)
+      // const hash = job.generateHashForConfig()
+      // const validateHashIsUnique = await this.validateHashIsUnique(hash)
 
       /**
        * TODO: validate
@@ -44,23 +44,20 @@ class JobService implements IJobService {
        * - organisation coinshift_core reporting limits are not exceeded
        */
 
-      if (validateHashIsUnique) {
-        // TODO: replace with temporal workflow creation
-        const getWorkflowJobId = async (): Promise<string> => {
-          return await new Promise((resolve) =>
-            setTimeout(() => {
-              resolve(uuid4())
-            }, 1500)
-          )
-        }
-        const workflowId = await getWorkflowJobId()
-
-        const jobModel = job.toModel({ workflowId, status: JobStatusEnum.CREATED })
-
-        const createJobResponse = await this.jobRepository.create(jobModel)
-        return createJobResponse
+      // TODO: replace with temporal workflow creation
+      const getWorkflowJobId = async (): Promise<string> => {
+        return await new Promise((resolve) =>
+          setTimeout(() => {
+            resolve(uuid4())
+          }, 1500)
+        )
       }
-      return null
+      const workflowId = await getWorkflowJobId()
+
+      const jobModel = job.toModel({ workflowId, status: JobStatusEnum.CREATED })
+
+      const createJobResponse = await this.jobRepository.create(jobModel)
+      return createJobResponse
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError) {
         if (e.code === 'P2002') {
@@ -93,10 +90,10 @@ class JobService implements IJobService {
     return await this.jobRepository.findAll()
   }
 
-  public async getAllJobsByOrgId (orgId: string): Promise<Jobs[]> {
+  public async getAllJobsByTenantId (tenantId: string): Promise<Jobs[]> {
     return await this.jobRepository.findAll({
       where: {
-        organisationId: orgId
+        subTenantId: tenantId
       }
     })
   }

@@ -13,19 +13,19 @@ class TemporalConnectionManager implements ITemporalConnectionManager {
 
   public constructor (@inject('IServiceConfig') private readonly config: IServiceConfig) {
     const { temporalConfig } = config
-    const clientCrt: Buffer = Buffer.from(temporalConfig.clientCrt, 'utf8')
-    const clientKey: Buffer = Buffer.from(temporalConfig.clientKey, 'utf8')
-    const serverCaCrt: Buffer = Buffer.from(temporalConfig.serverCrt, 'utf8')
+    // const clientCrt: Buffer = Buffer.from(temporalConfig.clientCrt, 'utf8')
+    // const clientKey: Buffer = Buffer.from(temporalConfig.clientKey, 'utf8')
+    // const serverCaCrt: Buffer = Buffer.from(temporalConfig.serverCrt, 'utf8')
 
     this.connectionOptions = {
-      address: temporalConfig.clusterAddress,
-      tls: {
-        clientCertPair: {
-          crt: clientCrt,
-          key: clientKey
-        },
-        serverRootCACertificate: serverCaCrt
-      }
+      address: temporalConfig.clusterAddress
+      // tls: {
+      //   clientCertPair: {
+      //     crt: clientCrt,
+      //     key: clientKey
+      //   },
+      //   serverRootCACertificate: serverCaCrt
+      // }
     }
   }
 

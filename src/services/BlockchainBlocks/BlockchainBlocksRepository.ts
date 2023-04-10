@@ -1,7 +1,7 @@
 import { type Blocks } from '@prisma/client'
 import { inject, injectable, singleton } from 'tsyringe'
-import CSPrismaClient from '../infra/database/Prisma'
-import { type IBlockchainBlocksRepository } from '../interfaces/IBlockchainBlocksRepository'
+import CSPrismaClient from '../../infra/database/Prisma'
+import { type IBlockchainBlocksRepository } from '../../interfaces/IBlockchainBlocksRepository'
 
 @injectable()
 @singleton()

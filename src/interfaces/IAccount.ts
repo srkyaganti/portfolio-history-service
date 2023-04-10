@@ -1,4 +1,4 @@
-import { IsString } from 'class-validator'
+import { IsOptional, IsString } from 'class-validator'
 
 class IAccount {
   @IsString()
@@ -6,6 +6,10 @@ class IAccount {
 
   @IsString()
     address: string
+
+  @IsOptional()
+  @IsString()
+    accountRefId?: string
 }
 
 export {

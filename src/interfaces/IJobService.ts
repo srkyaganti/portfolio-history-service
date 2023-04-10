@@ -10,6 +10,6 @@ interface IJobService {
   updateJobFileId: (fileId: string, id: string) => Promise<Jobs>
   updateJobStatus: (status: JobStatusEnum, id: string) => Promise<Jobs>
   getAllPendingJobs: () => Promise<Jobs[]>
-  getAllJobsByOrgId: (orgId: string) => Promise<Jobs[]>
+  getAllJobsByTenantId: (tenantId: string) => Promise<Jobs[]>
 }
 export { type IJobService }

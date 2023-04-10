@@ -1,8 +1,8 @@
 import { type Jobs, type Prisma } from '@prisma/client'
 import { inject, injectable, singleton } from 'tsyringe'
-import { type JobStatusEnum } from '../enums/Jobs'
-import CSPrismaClient from '../infra/database/Prisma'
-import { type IJobRepository } from '../interfaces/IJobRepository'
+import { type JobStatusEnum } from '../../enums/Jobs'
+import CSPrismaClient from '../../infra/database/Prisma'
+import { type IJobRepository } from '../../interfaces/IJobRepository'
 
 @injectable()
 @singleton()
@@ -23,9 +23,9 @@ class JobRepository implements IJobRepository {
     })
   }
 
-  async findByHash (configHash: string): Promise<Jobs | null> {
-    return await this.ormInstance.jobs.findUnique({ where: { configHash } })
-  }
+  // async findByHash (configHash: string): Promise<Jobs | null> {
+  //   return await this.ormInstance.jobs.findUnique({ where: { configHash } })
+  // }
 
   async create (job: Prisma.JobsCreateInput): Promise<Jobs> {
     return await this.ormInstance.jobs.create({

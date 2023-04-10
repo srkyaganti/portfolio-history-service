@@ -1,4 +1,4 @@
-import axios, { AxiosError } from 'axios'
+import axios from 'axios'
 import axiosRetry from 'axios-retry'
 import { singleton } from 'tsyringe'
 
@@ -47,7 +47,7 @@ export interface IHttpClient {
 export class HttpClient implements IHttpClient {
   private readonly defaultTimeout = 100_000 // 100 seconds
   private readonly defaultRetries = 3
-  private readonly defaultBackoffCoefficient = 0.5
+  private readonly defaultBackoffCoefficient = 1
 
   private readonly defaultHeaders = {
     'Content-Type': 'application/json',
@@ -59,14 +59,17 @@ export class HttpClient implements IHttpClient {
 
     // TODO: inject default config, headers
     axiosRetry(axios, {
-      onRetry: (retryCount) => {
-        console.log(`:: Retry attempt #${retryCount} ::`)
+      onRetry: (retryCount, _, config) => {
+        const {
+          data
+        } = config
+        console.log(`:: Retry attempt #${retryCount} :: `, data)
       },
       retries: (config?.retryConfig?.retries ?? this.defaultRetries),
       retryCondition: (error) => {
-        if (axiosRetry.isNetworkOrIdempotentRequestError(error)) {
-          return true
-        }
+        // if (axiosRetry.isRetryableError(error)) {
+        //   return true
+        // }
 
         return [202, 429].includes(Number(error.response?.status))
       },
@@ -84,13 +87,17 @@ export class HttpClient implements IHttpClient {
     axios.interceptors.response.use(async (response) => {
       // workaround as axios-retry only works with errors
       if (response.status === 202) {
-        throw new AxiosError(
-          'Pending response',
-          'PENDING_RESPONSE',
-          response.config,
-          response.request,
-          response
-        )
+        const err = new Error(response.statusText) as any
+        err.config = response.config
+        err.response = response
+        throw err
+        // throw new AxiosError(
+        //   'Pending response',
+        //   'PENDING_RESPONSE',
+        //   response.config,
+        //   response.request,
+        //   response
+        // )
       }
       return response
     })
@@ -100,7 +107,7 @@ export class HttpClient implements IHttpClient {
       url,
       headers: { ...this.defaultHeaders, ...headers }, // TODO: inject X-Request-ID
       data,
-      timeout: config?.timeout ?? this.defaultTimeout,
+      timeout: this.defaultTimeout,
       ...([HttpMethod.GET].includes(method) && { params: data })
     }
 
