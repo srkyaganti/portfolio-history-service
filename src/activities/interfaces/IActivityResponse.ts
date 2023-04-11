@@ -9,6 +9,4 @@ interface IActivityResponse<O> {
   output?: O
 }
 
-export {
-  type IActivityResponse
-}
+export { type IActivityResponse }

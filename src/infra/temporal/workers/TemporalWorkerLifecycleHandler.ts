@@ -29,21 +29,21 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
       {
         connection,
         workflowBundle: {
-          codePath: require.resolve('./workflow-bundle.js'),
+          codePath: require.resolve('./workflow-bundle.js')
         },
         activities: [],
         namespace: WorkflowTaskQueue.DEFAULT,
-        taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
+        taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY
       },
       {
         connection,
         workflowBundle: {
-          codePath: require.resolve('./workflow-bundle.js'),
+          codePath: require.resolve('./workflow-bundle.js')
         },
         activities: [],
         namespace: WorkflowTaskQueue.DEFAULT,
-        taskQueue: WorkflowTaskQueue.DEFAULT,
-      },
+        taskQueue: WorkflowTaskQueue.DEFAULT
+      }
     ]
 
     // Worker connects to localhost by default and uses console.error for logging.

@@ -2,13 +2,13 @@ import { Expose } from 'class-transformer'
 
 class BlockDTO {
   @Expose()
-    blockNumber: number
+  blockNumber: number
 
   @Expose()
-    blockTimestamp: number
+  blockTimestamp: number
 
   @Expose()
-    networkId: string
+  networkId: string
 }
 
 export default BlockDTO

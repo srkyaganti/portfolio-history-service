@@ -1,13 +1,17 @@
 import pino from 'pino'
-import { inject, singleton } from 'tsyringe'
+import { inject, injectable, singleton } from 'tsyringe'
 import Config from '../config'
 import { CloudEnvironmentsEnum } from '../enums/CloudEnvironments'
+import { type ILogger } from './ILogger'
 
 @singleton()
-class Logger {
+@injectable()
+class Logger implements ILogger {
   private readonly logger: pino.Logger
 
-  public constructor (@inject('IServiceConfig') private readonly config: Config) {
+  public constructor(
+    @inject('IServiceConfig') private readonly config: Config
+  ) {
     // create logger based on env variable
     if (CloudEnvironmentsEnum.LOCAL === config.env) {
       this.logger = pino({
@@ -34,22 +38,22 @@ class Logger {
   }
 
   // TODO: add meta info support
-  public info (message: string): void {
+  public info(message: any): void {
     this.logger.info(message)
   }
 
   // TODO: add meta info support
-  public error (message: string): void {
+  public error(message: any): void {
     this.logger.error(message)
   }
 
   // TODO: add meta info support
-  public debug (message: string): void {
+  public debug(message: any): void {
     this.logger.debug(message)
   }
 
   // TODO: add meta info support
-  public warn (message: string): void {
+  public warn(message: any): void {
     this.logger.warn(message)
   }
 }

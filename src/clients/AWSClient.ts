@@ -1,14 +1,14 @@
 import { S3Client } from '@aws-sdk/client-s3'
 import { inject, injectable, singleton } from 'tsyringe'
-import { IServiceConfig } from '../config/IServiceConfig'
 import { type IAWSClient } from '../interfaces/IAWSClient'
+import { IServiceConfig } from '../interfaces/IServiceConfig'
 
 @injectable()
 @singleton()
 class AWSClient implements IAWSClient {
   s3: S3Client
 
-  constructor (
+  constructor(
     @inject('IServiceConfig')
     private readonly config: IServiceConfig
   ) {
@@ -18,6 +18,4 @@ class AWSClient implements IAWSClient {
   }
 }
 
-export {
-  AWSClient
-}
+export { AWSClient }

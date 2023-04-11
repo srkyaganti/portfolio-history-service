@@ -36,7 +36,14 @@
     "exclude": [
       "src/interfaces/**/*.*",
       "src/app.ts",
-      "src/**/*.test.ts"
+      "src/**/*.test.ts",
+      "src/errors",
+      "src/**/*DTO.ts",
+      "src/abis/**/*.*",
+      "src/index.ts",
+      "src/config/**/*.*",
+      "src/constants/**/*.*",
+      "src/**/*.types.ts"
     ],
     "lines": 50,
     "report-dir": ".nyc_coverage"
@@ -55,6 +62,7 @@
     "@types/uuid": "^9.0.1",
     "@typescript-eslint/eslint-plugin": "^5.0.0",
     "eslint": "^8.0.1",
+    "eslint-config-prettier": "^8.8.0",
     "eslint-config-standard-with-typescript": "^34.0.0",
     "eslint-plugin-import": "^2.25.2",
     "eslint-plugin-n": "^15.0.0",

@@ -80,7 +80,7 @@ class JobRequestDTO {
       startDate: this.startDate,
       endDate: this.endDate,
       interval: this.interval,
-      currencies: this.currencies,
+      currencies: this.currencies
     }
     // const configHash = this.generateHashForConfig()
     return {
@@ -91,7 +91,7 @@ class JobRequestDTO {
       clientRefId: this.clientRefId,
       subTenantId: this.subTenantId,
       tenant: this.tenant,
-      metadata: this.metadata,
+      metadata: this.metadata
     }
   }
 }

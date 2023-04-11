@@ -9,7 +9,18 @@ class TemporalWorkerBundler implements ITemporalUtils {
   bundle = async (): Promise<void> => {
     const { code } = await bundleWorkflowCode({
       workflowsPath: require.resolve('../../../../workflows/workflows'),
-      ignoreModules: ['diagnostics_channel', 'url', 'v8', 'os', 'util', 'fs', 'path', 'dns', 'dgram', 'net']
+      ignoreModules: [
+        'diagnostics_channel',
+        'url',
+        'v8',
+        'os',
+        'util',
+        'fs',
+        'path',
+        'dns',
+        'dgram',
+        'net'
+      ]
     })
 
     const codePath = path.join(__dirname, '../workflow-bundle.js')

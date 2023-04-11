@@ -4,6 +4,4 @@ interface IActivityRequest<I> {
   data: I
 }
 
-export {
-  type IActivityRequest
-}
+export { type IActivityRequest }

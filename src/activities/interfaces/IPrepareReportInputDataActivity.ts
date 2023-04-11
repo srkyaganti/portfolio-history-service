@@ -27,5 +27,5 @@ interface IPrepareReportInputDataActivity
 export type {
   IPrepareReportInputDataRequest,
   IPrepareReportInputDataResponse,
-  IPrepareReportInputDataActivity,
+  IPrepareReportInputDataActivity
 }

@@ -2,4 +2,4 @@
 // import { ResolveBlockNumberActivity } from './ResolveBlockNumbersActivity'
 // import { ResolveTokenListActivity } from './ResolveTokenListActivity'
 
-export { }
+export {}

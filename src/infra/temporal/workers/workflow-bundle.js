@@ -1,5 +1,6 @@
 var __TEMPORAL__
-/******/ ;(() => {
+  /******/
+;(() => {
   // webpackBootstrap
   /******/ var __webpack_modules__ = {
     /***/ './node_modules/@temporalio/common/lib/activity-options.js':
@@ -65,7 +66,7 @@ var __TEMPORAL__
         exports.defaultDataConverter = {
           payloadConverter: payload_converter_1.defaultPayloadConverter,
           failureConverter: exports.defaultFailureConverter,
-          payloadCodecs: [],
+          payloadCodecs: []
         }
 
         /***/
@@ -98,7 +99,7 @@ var __TEMPORAL__
           /** Workflow activation */
           /\s+at Activator\.\S+NextHandler \(.*[\\/]workflow[\\/](?:src|lib)[\\/]internals\.[jt]s:\d+:\d+\)/,
           /** Workflow run anything in context */
-          /\s+at Script\.runInContext \((?:node:vm|vm\.js):\d+:\d+\)/,
+          /\s+at Script\.runInContext \((?:node:vm|vm\.js):\d+:\d+\)/
         ]
         /**
          * Cuts out the framework part of a stack trace, leaving only user code entries
@@ -129,7 +130,7 @@ var __TEMPORAL__
           constructor(options) {
             const { encodeCommonAttributes } = options ?? {}
             this.options = {
-              encodeCommonAttributes: encodeCommonAttributes ?? false,
+              encodeCommonAttributes: encodeCommonAttributes ?? false
             }
           }
           /**
@@ -290,7 +291,7 @@ var __TEMPORAL__
               failure.stackTrace = ''
               failure.encodedAttributes = payloadConverter.toPayload({
                 message,
-                stack_trace: stackTrace,
+                stack_trace: stackTrace
               })
             }
             return failure
@@ -305,15 +306,15 @@ var __TEMPORAL__
                   err.cause,
                   payloadConverter
                 ),
-                source: failure_1.FAILURE_SOURCE,
+                source: failure_1.FAILURE_SOURCE
               }
               if (err instanceof failure_1.ActivityFailure) {
                 return {
                   ...base,
                   activityFailureInfo: {
                     ...err,
-                    activityType: { name: err.activityType },
-                  },
+                    activityType: { name: err.activityType }
+                  }
                 }
               }
               if (err instanceof failure_1.ChildWorkflowFailure) {
@@ -322,8 +323,8 @@ var __TEMPORAL__
                   childWorkflowExecutionFailureInfo: {
                     ...err,
                     workflowExecution: err.execution,
-                    workflowType: { name: err.workflowType },
-                  },
+                    workflowType: { name: err.workflowType }
+                  }
                 }
               }
               if (err instanceof failure_1.ApplicationFailure) {
@@ -338,10 +339,10 @@ var __TEMPORAL__
                             payloads: (0, payload_converter_1.toPayloads)(
                               payloadConverter,
                               ...err.details
-                            ),
+                            )
                           }
-                        : undefined,
-                  },
+                        : undefined
+                  }
                 }
               }
               if (err instanceof failure_1.CancelledFailure) {
@@ -354,10 +355,10 @@ var __TEMPORAL__
                             payloads: (0, payload_converter_1.toPayloads)(
                               payloadConverter,
                               ...err.details
-                            ),
+                            )
                           }
-                        : undefined,
-                  },
+                        : undefined
+                  }
                 }
               }
               if (err instanceof failure_1.TimeoutFailure) {
@@ -370,29 +371,29 @@ var __TEMPORAL__
                           payloads: (0, payload_converter_1.toPayloads)(
                             payloadConverter,
                             err.lastHeartbeatDetails
-                          ),
+                          )
                         }
-                      : undefined,
-                  },
+                      : undefined
+                  }
                 }
               }
               if (err instanceof failure_1.TerminatedFailure) {
                 return {
                   ...base,
-                  terminatedFailureInfo: {},
+                  terminatedFailureInfo: {}
                 }
               }
               if (err instanceof failure_1.ServerFailure) {
                 return {
                   ...base,
-                  serverFailureInfo: { nonRetryable: err.nonRetryable },
+                  serverFailureInfo: { nonRetryable: err.nonRetryable }
                 }
               }
               // Just a TemporalFailure
               return base
             }
             const base = {
-              source: failure_1.FAILURE_SOURCE,
+              source: failure_1.FAILURE_SOURCE
             }
             if (
               (0, type_helpers_1.isRecord)(err) &&
@@ -405,7 +406,7 @@ var __TEMPORAL__
                 cause: this.optionalErrorToOptionalFailure(
                   err.cause,
                   payloadConverter
-                ),
+                )
               }
             }
             const recommendation = ` [A non-Error value was thrown from your code. We recommend throwing Error objects so that we can provide a stack trace]`
@@ -622,8 +623,8 @@ var __TEMPORAL__
             return {
               metadata: {
                 [types_1.METADATA_ENCODING_KEY]:
-                  types_1.encodingKeys.METADATA_ENCODING_NULL,
-              },
+                  types_1.encodingKeys.METADATA_ENCODING_NULL
+              }
             }
           }
           fromPayload(_content) {
@@ -645,9 +646,9 @@ var __TEMPORAL__
             return {
               metadata: {
                 [types_1.METADATA_ENCODING_KEY]:
-                  types_1.encodingKeys.METADATA_ENCODING_RAW,
+                  types_1.encodingKeys.METADATA_ENCODING_RAW
               },
-              data: value,
+              data: value
             }
           }
           fromPayload(content) {
@@ -675,9 +676,9 @@ var __TEMPORAL__
             return {
               metadata: {
                 [types_1.METADATA_ENCODING_KEY]:
-                  types_1.encodingKeys.METADATA_ENCODING_JSON,
+                  types_1.encodingKeys.METADATA_ENCODING_JSON
               },
-              data: (0, encoding_1.encode)(json),
+              data: (0, encoding_1.encode)(json)
             }
           }
           fromPayload(content) {
@@ -815,7 +816,7 @@ var __TEMPORAL__
           METADATA_ENCODING_RAW: 'binary/plain',
           METADATA_ENCODING_JSON: 'json/plain',
           METADATA_ENCODING_PROTOBUF_JSON: 'json/protobuf',
-          METADATA_ENCODING_PROTOBUF: 'binary/protobuf',
+          METADATA_ENCODING_PROTOBUF: 'binary/protobuf'
         }
         exports.encodingKeys = {
           METADATA_ENCODING_NULL: (0, encoding_1.encode)(
@@ -832,7 +833,7 @@ var __TEMPORAL__
           ),
           METADATA_ENCODING_PROTOBUF: (0, encoding_1.encode)(
             exports.encodingTypes.METADATA_ENCODING_PROTOBUF
-          ),
+          )
         }
         exports.METADATA_MESSAGE_TYPE_KEY = 'messageType'
 
@@ -862,7 +863,7 @@ var __TEMPORAL__
                     enumerable: true,
                     get: function () {
                       return m[k]
-                    },
+                    }
                   }
                 }
                 Object.defineProperty(o, k2, desc)
@@ -877,7 +878,7 @@ var __TEMPORAL__
             ? function (o, v) {
                 Object.defineProperty(o, 'default', {
                   enumerable: true,
-                  value: v,
+                  value: v
                 })
               }
             : function (o, v) {
@@ -1586,7 +1587,7 @@ var __TEMPORAL__
               type,
               nonRetryable = false,
               details,
-              cause,
+              cause
             } = options
             return new this(message, type, nonRetryable, details, cause)
           }
@@ -1717,7 +1718,7 @@ var __TEMPORAL__
           const failure = ApplicationFailure.create({
             message,
             type,
-            nonRetryable: false,
+            nonRetryable: false
           })
           failure.stack =
             ((0, type_helpers_1.isRecord)(error) && String(error.stack)) || ''
@@ -1789,7 +1790,7 @@ var __TEMPORAL__
                     enumerable: true,
                     get: function () {
                       return m[k]
-                    },
+                    }
                   }
                 }
                 Object.defineProperty(o, k2, desc)
@@ -1804,7 +1805,7 @@ var __TEMPORAL__
             ? function (o, v) {
                 Object.defineProperty(o, 'default', {
                   enumerable: true,
-                  value: v,
+                  value: v
                 })
               }
             : function (o, v) {
@@ -2087,7 +2088,7 @@ var __TEMPORAL__
             initialInterval: (0, time_1.msToTs)(initialInterval),
             maximumInterval: (0, time_1.msOptionalToTs)(maximumInterval),
             backoffCoefficient: retryPolicy.backoffCoefficient,
-            nonRetryableErrorTypes: retryPolicy.nonRetryableErrorTypes,
+            nonRetryableErrorTypes: retryPolicy.nonRetryableErrorTypes
           }
         }
         exports.compileRetryPolicy = compileRetryPolicy
@@ -2108,7 +2109,7 @@ var __TEMPORAL__
               retryPolicy.initialInterval
             ),
             nonRetryableErrorTypes:
-              retryPolicy.nonRetryableErrorTypes ?? undefined,
+              retryPolicy.nonRetryableErrorTypes ?? undefined
           }
         }
         exports.decompileRetryPolicy = decompileRetryPolicy
@@ -2393,9 +2394,7 @@ var __TEMPORAL__
               workflowExecutionTimeout
             ),
             workflowRunTimeout: (0, time_1.msOptionalToTs)(workflowRunTimeout),
-            workflowTaskTimeout: (0, time_1.msOptionalToTs)(
-              workflowTaskTimeout
-            ),
+            workflowTaskTimeout: (0, time_1.msOptionalToTs)(workflowTaskTimeout)
           }
         }
         exports.compileWorkflowOptions = compileWorkflowOptions
@@ -2430,7 +2429,7 @@ var __TEMPORAL__
             taskQueue: info.taskQueue,
             workflowId: info.workflowId,
             runId: info.runId,
-            workflowType: info.workflowType,
+            workflowType: info.workflowType
           }
         }
         exports.workflowLogAttributes = workflowLogAttributes
@@ -2467,7 +2466,7 @@ var __TEMPORAL__
                 }
                 logger.warn('Workflow failed', {
                   error,
-                  ...this.logAttributes(),
+                  ...this.logAttributes()
                 })
                 throw error
               }
@@ -2480,7 +2479,7 @@ var __TEMPORAL__
         exports.WorkflowInboundLogInterceptor = WorkflowInboundLogInterceptor
         // ts-prune-ignore-next
         const interceptors = () => ({
-          inbound: [new WorkflowInboundLogInterceptor()],
+          inbound: [new WorkflowInboundLogInterceptor()]
         })
         exports.interceptors = interceptors
 
@@ -2978,7 +2977,7 @@ var __TEMPORAL__
                     enumerable: true,
                     get: function () {
                       return m[k]
-                    },
+                    }
                   }
                 }
                 Object.defineProperty(o, k2, desc)
@@ -3023,67 +3022,67 @@ var __TEMPORAL__
           enumerable: true,
           get: function () {
             return common_1.ActivityCancellationType
-          },
+          }
         })
         Object.defineProperty(exports, 'ActivityFailure', {
           enumerable: true,
           get: function () {
             return common_1.ActivityFailure
-          },
+          }
         })
         Object.defineProperty(exports, 'ApplicationFailure', {
           enumerable: true,
           get: function () {
             return common_1.ApplicationFailure
-          },
+          }
         })
         Object.defineProperty(exports, 'CancelledFailure', {
           enumerable: true,
           get: function () {
             return common_1.CancelledFailure
-          },
+          }
         })
         Object.defineProperty(exports, 'ChildWorkflowFailure', {
           enumerable: true,
           get: function () {
             return common_1.ChildWorkflowFailure
-          },
+          }
         })
         Object.defineProperty(exports, 'defaultPayloadConverter', {
           enumerable: true,
           get: function () {
             return common_1.defaultPayloadConverter
-          },
+          }
         })
         Object.defineProperty(exports, 'rootCause', {
           enumerable: true,
           get: function () {
             return common_1.rootCause
-          },
+          }
         })
         Object.defineProperty(exports, 'ServerFailure', {
           enumerable: true,
           get: function () {
             return common_1.ServerFailure
-          },
+          }
         })
         Object.defineProperty(exports, 'TemporalFailure', {
           enumerable: true,
           get: function () {
             return common_1.TemporalFailure
-          },
+          }
         })
         Object.defineProperty(exports, 'TerminatedFailure', {
           enumerable: true,
           get: function () {
             return common_1.TerminatedFailure
-          },
+          }
         })
         Object.defineProperty(exports, 'TimeoutFailure', {
           enumerable: true,
           get: function () {
             return common_1.TimeoutFailure
-          },
+          }
         })
         __exportStar(
           __webpack_require__(
@@ -3110,13 +3109,13 @@ var __TEMPORAL__
           enumerable: true,
           get: function () {
             return cancellation_scope_1.AsyncLocalStorage
-          },
+          }
         })
         Object.defineProperty(exports, 'CancellationScope', {
           enumerable: true,
           get: function () {
             return cancellation_scope_1.CancellationScope
-          },
+          }
         })
         __exportStar(
           __webpack_require__(
@@ -3137,19 +3136,19 @@ var __TEMPORAL__
           enumerable: true,
           get: function () {
             return interfaces_1.ChildWorkflowCancellationType
-          },
+          }
         })
         Object.defineProperty(exports, 'ContinueAsNew', {
           enumerable: true,
           get: function () {
             return interfaces_1.ContinueAsNew
-          },
+          }
         })
         Object.defineProperty(exports, 'ParentClosePolicy', {
           enumerable: true,
           get: function () {
             return interfaces_1.ParentClosePolicy
-          },
+          }
         })
         var trigger_1 = __webpack_require__(
           /*! ./trigger */ './node_modules/@temporalio/workflow/lib/trigger.js'
@@ -3158,7 +3157,7 @@ var __TEMPORAL__
           enumerable: true,
           get: function () {
             return trigger_1.Trigger
-          },
+          }
         })
         __exportStar(
           __webpack_require__(
@@ -3405,7 +3404,7 @@ var __TEMPORAL__
             showStackTraceSources,
             sourceMap,
             randomnessSeed,
-            patches,
+            patches
           }) {
             /**
              * Cache for modules - referenced in reusable-vm.ts
@@ -3420,7 +3419,7 @@ var __TEMPORAL__
               childWorkflowStart: new Map(),
               childWorkflowComplete: new Map(),
               signalWorkflow: new Map(),
-              cancelWorkflow: new Map(),
+              cancelWorkflow: new Map()
             }
             /**
              * Holds buffered signal calls until a handler is registered
@@ -3440,7 +3439,7 @@ var __TEMPORAL__
             this.signalHandlers = new Map()
             this.promiseStackStore = {
               promiseToStack: new Map(),
-              childToParent: new Map(),
+              childToParent: new Map()
             }
             this.rootScope = new cancellation_scope_1.RootCancellationScope()
             /**
@@ -3453,7 +3452,7 @@ var __TEMPORAL__
                   return this.getStackTraces()
                     .map((s) => s.formatted)
                     .join('\n\n')
-                },
+                }
               ],
               [
                 '__enhanced_stack_trace',
@@ -3461,7 +3460,7 @@ var __TEMPORAL__
                   const { sourceMap } = this
                   const sdk = {
                     name: 'typescript',
-                    version: pkg_1.default.version,
+                    version: pkg_1.default.version
                   }
                   const stacks = this.getStackTraces().map(
                     ({ structured: locations }) => ({ locations })
@@ -3479,15 +3478,15 @@ var __TEMPORAL__
                         sources[filePath] = [
                           {
                             content,
-                            lineOffset: 0,
-                          },
+                            lineOffset: 0
+                          }
                         ]
                       }
                     }
                   }
                   return { sdk, stacks, sources }
-                },
-              ],
+                }
+              ]
             ])
             /**
              * Loaded in {@link initRuntime}
@@ -3530,7 +3529,7 @@ var __TEMPORAL__
               cancelWorkflow: 1,
               condition: 1,
               // Used internally to keep track of active stack traces
-              stack: 1,
+              stack: 1
             }
             this.payloadConverter = common_1.defaultPayloadConverter
             this.failureConverter = common_1.defaultFailureConverter
@@ -3638,7 +3637,7 @@ var __TEMPORAL__
                 args: (0, common_1.arrayFromPayloads)(
                   this.payloadConverter,
                   activation.arguments
-                ),
+                )
               }).then(
                 this.completeWorkflow.bind(this),
                 this.handleWorkflowFailure.bind(this)
@@ -3810,7 +3809,7 @@ var __TEMPORAL__
                 activation.arguments
               ),
               queryId,
-              headers: headers ?? {},
+              headers: headers ?? {}
             }).then(
               (result) => this.completeQuery(queryId, result),
               (reason) => this.failQuery(queryId, reason)
@@ -3851,7 +3850,7 @@ var __TEMPORAL__
                 activation.input
               ),
               signalName,
-              headers: headers ?? {},
+              headers: headers ?? {}
             }).catch(this.handleWorkflowFailure.bind(this))
           }
           dispatchBufferedSignals() {
@@ -3928,8 +3927,8 @@ var __TEMPORAL__
               this.pushCommand({
                 setPatchMarker: {
                   patchId: `__sdk_internal_patch_number:${exports.LATEST_INTERNAL_PATCH_NUMBER}`,
-                  deprecated: false,
-                },
+                  deprecated: false
+                }
               })
               return true
             }
@@ -3961,8 +3960,8 @@ var __TEMPORAL__
               this.pushCommand(
                 {
                   failWorkflowExecution: {
-                    failure: this.errorToFailure(error),
-                  },
+                    failure: this.errorToFailure(error)
+                  }
                 },
                 true
               )
@@ -3973,9 +3972,9 @@ var __TEMPORAL__
               respondToQuery: {
                 queryId,
                 succeeded: {
-                  response: this.payloadConverter.toPayload(result),
-                },
-              },
+                  response: this.payloadConverter.toPayload(result)
+                }
+              }
             })
           }
           failQuery(queryId, error) {
@@ -3984,8 +3983,8 @@ var __TEMPORAL__
                 queryId,
                 failed: this.errorToFailure(
                   (0, common_1.ensureTemporalFailure)(error)
-                ),
-              },
+                )
+              }
             })
           }
           /** Consume a completion if it exists in Workflow state */
@@ -4010,8 +4009,8 @@ var __TEMPORAL__
             this.pushCommand(
               {
                 completeWorkflowExecution: {
-                  result: this.payloadConverter.toPayload(result),
-                },
+                  result: this.payloadConverter.toPayload(result)
+                }
               },
               true
             )
@@ -4248,8 +4247,8 @@ var __TEMPORAL__
               activator.pushCommand({
                 startTimer: {
                   seq,
-                  startToFireTimeout: (0, time_1.msToTs)(ms),
-                },
+                  startToFireTimeout: (0, time_1.msToTs)(ms)
+                }
               })
             }).then(
               () => cb(...args),
@@ -4263,8 +4262,8 @@ var __TEMPORAL__
             activator.completions.timer.delete(handle)
             activator.pushCommand({
               cancelTimer: {
-                seq: handle,
-              },
+                seq: handle
+              }
             })
           }
           // activator.random is mutable, don't hardcode its reference
@@ -4421,7 +4420,7 @@ var __TEMPORAL__
           )
           intercept({
             activation,
-            batchIndex,
+            batchIndex
           })
         }
         exports.activate = activate
@@ -4440,11 +4439,11 @@ var __TEMPORAL__
           )
           const { info } = activator
           const { commands } = intercept({
-            commands: activator.getAndResetCommands(),
+            commands: activator.getAndResetCommands()
           })
           return {
             runId: info.runId,
-            successful: { commands },
+            successful: { commands }
           }
         }
         exports.concludeActivation = concludeActivation
@@ -4568,7 +4567,7 @@ var __TEMPORAL__
             cancellationType:
               interfaces_1.ChildWorkflowCancellationType
                 .WAIT_CANCELLATION_COMPLETED,
-            ...rest,
+            ...rest
           }
         }
         exports.addDefaultWorkflowOptions = addDefaultWorkflowOptions
@@ -4593,8 +4592,8 @@ var __TEMPORAL__
                   }
                   activator.pushCommand({
                     cancelTimer: {
-                      seq: input.seq,
-                    },
+                      seq: input.seq
+                    }
                   })
                   reject(err)
                 })
@@ -4603,12 +4602,12 @@ var __TEMPORAL__
             activator.pushCommand({
               startTimer: {
                 seq: input.seq,
-                startToFireTimeout: (0, time_1.msToTs)(input.durationMs),
-              },
+                startToFireTimeout: (0, time_1.msToTs)(input.durationMs)
+              }
             })
             activator.completions.timer.set(input.seq, {
               resolve,
-              reject,
+              reject
             })
           })
         }
@@ -4631,7 +4630,7 @@ var __TEMPORAL__
           )
           return execute({
             durationMs,
-            seq,
+            seq
           })
         }
         exports.sleep = sleep
@@ -4660,7 +4659,7 @@ var __TEMPORAL__
           args,
           headers,
           seq,
-          activityType,
+          activityType
         }) {
           const activator = (0, internals_1.getActivator)()
           validateActivityOptions(options)
@@ -4680,8 +4679,8 @@ var __TEMPORAL__
                   }
                   activator.pushCommand({
                     requestCancelActivity: {
-                      seq,
-                    },
+                      seq
+                    }
                   })
                 })
               )
@@ -4713,12 +4712,12 @@ var __TEMPORAL__
                 ),
                 headers,
                 cancellationType: options.cancellationType,
-                doNotEagerlyExecute: !(options.allowEagerDispatch ?? true),
-              },
+                doNotEagerlyExecute: !(options.allowEagerDispatch ?? true)
+              }
             })
             activator.completions.activity.set(seq, {
               resolve,
-              reject,
+              reject
             })
           })
         }
@@ -4732,7 +4731,7 @@ var __TEMPORAL__
           seq,
           activityType,
           attempt,
-          originalScheduleTime,
+          originalScheduleTime
         }) {
           const activator = (0, internals_1.getActivator)()
           validateLocalActivityOptions(options)
@@ -4752,8 +4751,8 @@ var __TEMPORAL__
                   }
                   activator.pushCommand({
                     requestCancelLocalActivity: {
-                      seq,
-                    },
+                      seq
+                    }
                   })
                 })
               )
@@ -4786,12 +4785,12 @@ var __TEMPORAL__
                   options.localRetryThreshold
                 ),
                 headers,
-                cancellationType: options.cancellationType,
-              },
+                cancellationType: options.cancellationType
+              }
             })
             activator.completions.activity.set(seq, {
               resolve,
-              reject,
+              reject
             })
           })
         }
@@ -4815,7 +4814,7 @@ var __TEMPORAL__
             headers: {},
             options,
             args,
-            seq,
+            seq
           })
         }
         exports.scheduleActivity = scheduleActivity
@@ -4845,7 +4844,7 @@ var __TEMPORAL__
                 args,
                 seq,
                 attempt,
-                originalScheduleTime,
+                originalScheduleTime
               })
             } catch (err) {
               if (err instanceof internals_1.LocalActivityDoBackoff) {
@@ -4867,7 +4866,7 @@ var __TEMPORAL__
           options,
           headers,
           workflowType,
-          seq,
+          seq
         }) {
           const activator = (0, internals_1.getActivator)()
           const workflowId = options.workflowId ?? uuid4()
@@ -4886,7 +4885,7 @@ var __TEMPORAL__
                     !activator.completions.childWorkflowComplete.has(seq)
                   if (!complete) {
                     activator.pushCommand({
-                      cancelChildWorkflowExecution: { childWorkflowSeq: seq },
+                      cancelChildWorkflowExecution: { childWorkflowSeq: seq }
                     })
                   }
                   // Nothing to cancel otherwise
@@ -4932,12 +4931,12 @@ var __TEMPORAL__
                   (0, common_1.mapToPayloads)(
                     activator.payloadConverter,
                     options.memo
-                  ),
-              },
+                  )
+              }
             })
             activator.completions.childWorkflowStart.set(seq, {
               resolve,
-              reject,
+              reject
             })
           })
           // We construct a Promise for the completion of the child Workflow before we know
@@ -4947,7 +4946,7 @@ var __TEMPORAL__
             ;(0, stack_helpers_1.untrackPromise)(startPromise.catch(reject))
             activator.completions.childWorkflowComplete.set(seq, {
               resolve,
-              reject,
+              reject
             })
           })
           ;(0, stack_helpers_1.untrackPromise)(startPromise)
@@ -4967,7 +4966,7 @@ var __TEMPORAL__
           signalName,
           args,
           target,
-          headers,
+          headers
         }) {
           const activator = (0, internals_1.getActivator)()
           return new Promise((resolve, reject) => {
@@ -5001,13 +5000,13 @@ var __TEMPORAL__
                   ? {
                       workflowExecution: {
                         namespace: activator.info.namespace,
-                        ...target.workflowExecution,
-                      },
+                        ...target.workflowExecution
+                      }
                     }
                   : {
-                      childWorkflowId: target.childWorkflowId,
-                    }),
-              },
+                      childWorkflowId: target.childWorkflowId
+                    })
+              }
             })
             activator.completions.signalWorkflow.set(seq, { resolve, reject })
           })
@@ -5080,7 +5079,7 @@ var __TEMPORAL__
                 return function activityProxyFunction(...args) {
                   return scheduleActivity(activityType, args, options)
                 }
-              },
+              }
             }
           )
         }
@@ -5117,7 +5116,7 @@ var __TEMPORAL__
                 return function localActivityProxyFunction(...args) {
                   return scheduleLocalActivity(activityType, args, options)
                 }
-              },
+              }
             }
           )
         }
@@ -5165,13 +5164,13 @@ var __TEMPORAL__
                     workflowExecution: {
                       namespace: activator.info.namespace,
                       workflowId,
-                      runId,
-                    },
-                  },
+                      runId
+                    }
+                  }
                 })
                 activator.completions.cancelWorkflow.set(seq, {
                   resolve,
-                  reject,
+                  reject
                 })
               })
             },
@@ -5186,11 +5185,11 @@ var __TEMPORAL__
                 args,
                 target: {
                   type: 'external',
-                  workflowExecution: { workflowId, runId },
+                  workflowExecution: { workflowId, runId }
                 },
-                headers: {},
+                headers: {}
               })
-            },
+            }
           }
         }
         exports.getExternalWorkflowHandle = getExternalWorkflowHandle
@@ -5210,7 +5209,7 @@ var __TEMPORAL__
             seq: activator.nextSeqs.childWorkflow++,
             options: optionsWithDefaults,
             headers: {},
-            workflowType,
+            workflowType
           })
           const firstExecutionRunId = await started
           return {
@@ -5230,11 +5229,11 @@ var __TEMPORAL__
                 args,
                 target: {
                   type: 'child',
-                  childWorkflowId: optionsWithDefaults.workflowId,
+                  childWorkflowId: optionsWithDefaults.workflowId
                 },
-                headers: {},
+                headers: {}
               })
-            },
+            }
           }
         }
         exports.startChild = startChild
@@ -5254,7 +5253,7 @@ var __TEMPORAL__
             seq: activator.nextSeqs.childWorkflow++,
             options: optionsWithDefaults,
             headers: {},
-            workflowType,
+            workflowType
           })
           ;(0, stack_helpers_1.untrackPromise)(execPromise)
           const completedPromise = execPromise.then(
@@ -5344,13 +5343,13 @@ var __TEMPORAL__
                         activator.sinkCalls.push({
                           ifaceName: ifaceName,
                           fnName: fnName,
-                          args,
+                          args
                         })
                       }
-                    },
+                    }
                   }
                 )
-              },
+              }
             }
           )
         }
@@ -5369,7 +5368,7 @@ var __TEMPORAL__
           const requiredOptions = {
             workflowType: workflowType ?? info.workflowType,
             taskQueue: taskQueue ?? info.taskQueue,
-            ...rest,
+            ...rest
           }
           return (...args) => {
             const fn = (0, interceptors_1.composeInterceptors)(
@@ -5402,14 +5401,14 @@ var __TEMPORAL__
                   ),
                   workflowTaskTimeout: (0, time_1.msOptionalToTs)(
                     options.workflowTaskTimeout
-                  ),
+                  )
                 })
               }
             )
             return fn({
               args,
               headers: {},
-              options: requiredOptions,
+              options: requiredOptions
             })
           }
         }
@@ -5523,7 +5522,7 @@ var __TEMPORAL__
           // This optimization enables development of automatic patching tools.
           if (usePatch && !activator.sentPatches.has(patchId)) {
             activator.pushCommand({
-              setPatchMarker: { patchId, deprecated },
+              setPatchMarker: { patchId, deprecated }
             })
             activator.sentPatches.add(patchId)
           }
@@ -5543,7 +5542,7 @@ var __TEMPORAL__
                 try {
                   return await Promise.race([
                     sleep(timeout).then(() => false),
-                    conditionInner(fn).then(() => true),
+                    conditionInner(fn).then(() => true)
                   ])
                 } finally {
                   cancellation_scope_1.CancellationScope.current().cancel()
@@ -5590,7 +5589,7 @@ var __TEMPORAL__
         function defineSignal(name) {
           return {
             type: 'signal',
-            name,
+            name
           }
         }
         exports.defineSignal = defineSignal
@@ -5603,7 +5602,7 @@ var __TEMPORAL__
         function defineQuery(name) {
           return {
             type: 'query',
-            name,
+            name
           }
         }
         exports.defineQuery = defineQuery
@@ -5699,7 +5698,7 @@ var __TEMPORAL__
           const activator = (0, internals_1.getActivator)()
           const mergedSearchAttributes = {
             ...activator.info.searchAttributes,
-            ...searchAttributes,
+            ...searchAttributes
           }
           if (!mergedSearchAttributes) {
             throw new Error(
@@ -5711,8 +5710,8 @@ var __TEMPORAL__
               searchAttributes: (0, common_1.mapToPayloads)(
                 common_1.searchAttributePayloadConverter,
                 searchAttributes
-              ),
-            },
+              )
+            }
           })
           activator.info.searchAttributes = mergedSearchAttributes
         }
@@ -5908,7 +5907,7 @@ var __TEMPORAL__
         __webpack_require__.r(__webpack_exports__)
         /* harmony export */ __webpack_require__.d(__webpack_exports__, {
           /* harmony export */ GenerateReportWorkflow: () =>
-            /* binding */ GenerateReportWorkflow,
+            /* binding */ GenerateReportWorkflow
           /* harmony export */
         })
         class GenerateReportWorkflow {
@@ -5934,7 +5933,7 @@ var __TEMPORAL__
         'use strict'
         __webpack_require__.r(__webpack_exports__)
         /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-          /* harmony export */ Test: () => /* binding */ Test,
+          /* harmony export */ Test: () => /* binding */ Test
           /* harmony export */
         })
         class Test {
@@ -5960,7 +5959,7 @@ var __TEMPORAL__
         /* harmony export */ __webpack_require__.d(__webpack_exports__, {
           /* harmony export */ GenerateReportWorkflow: () =>
             /* binding */ GenerateReportWorkflowInstance,
-          /* harmony export */ Test: () => /* binding */ TestInstance,
+          /* harmony export */ Test: () => /* binding */ TestInstance
           /* harmony export */
         })
         /* harmony import */ var _GenerateReportWorkflow__WEBPACK_IMPORTED_MODULE_0__ =
@@ -6007,7 +6006,7 @@ var __TEMPORAL__
           'use strict'
 
           Object.defineProperty(exports, '__esModule', {
-            value: true,
+            value: true
           })
           exports.default = void 0
 
@@ -6055,7 +6054,7 @@ var __TEMPORAL__
                   66, 32, 134, 132, 129, 34, 4, 66, 32, 135, 167, 36, 0, 32, 4,
                   167, 11, 36, 1, 1, 126, 32, 0, 173, 32, 1, 173, 66, 32, 134,
                   132, 32, 2, 173, 32, 3, 173, 66, 32, 134, 132, 130, 34, 4, 66,
-                  32, 135, 167, 36, 0, 32, 4, 167, 11,
+                  32, 135, 167, 36, 0, 32, 4, 167, 11
                 ])
               ),
               {}
@@ -6118,7 +6117,7 @@ var __TEMPORAL__
 
           Long.prototype.__isLong__
           Object.defineProperty(Long.prototype, '__isLong__', {
-            value: true,
+            value: true
           })
           /**
            * @function
@@ -7497,7 +7496,7 @@ var __TEMPORAL__
               hi & 0xff,
               (hi >>> 8) & 0xff,
               (hi >>> 16) & 0xff,
-              hi >>> 24,
+              hi >>> 24
             ]
           }
           /**
@@ -7517,7 +7516,7 @@ var __TEMPORAL__
               lo >>> 24,
               (lo >>> 16) & 0xff,
               (lo >>> 8) & 0xff,
-              lo & 0xff,
+              lo & 0xff
             ]
           }
           /**
@@ -7590,7 +7589,7 @@ var __TEMPORAL__
         )
 
         /***/
-      },
+      }
 
     /******/
   }
@@ -7610,7 +7609,7 @@ var __TEMPORAL__
     /******/ var module = (__webpack_module_cache__[moduleId] = {
       /******/ // no module.id needed
       /******/ // no module.loaded needed
-      /******/ exports: {},
+      /******/ exports: {}
       /******/
     })
     /******/
@@ -7639,7 +7638,7 @@ var __TEMPORAL__
         ) {
           /******/ Object.defineProperty(exports, key, {
             enumerable: true,
-            get: definition[key],
+            get: definition[key]
           })
           /******/
         }
@@ -7648,22 +7647,24 @@ var __TEMPORAL__
       /******/
     }
     /******/
-  })()
+  })() /* webpack/runtime/hasOwnProperty shorthand */
   /******/
-  /******/ /* webpack/runtime/hasOwnProperty shorthand */
-  /******/ ;(() => {
+  /******/
+  /******/
+  ;(() => {
     /******/ __webpack_require__.o = (obj, prop) =>
       Object.prototype.hasOwnProperty.call(obj, prop)
     /******/
-  })()
+  })() /* webpack/runtime/make namespace object */
   /******/
-  /******/ /* webpack/runtime/make namespace object */
-  /******/ ;(() => {
+  /******/
+  /******/
+  ;(() => {
     /******/ // define __esModule on exports
     /******/ __webpack_require__.r = (exports) => {
       /******/ if (typeof Symbol !== 'undefined' && Symbol.toStringTag) {
         /******/ Object.defineProperty(exports, Symbol.toStringTag, {
-          value: 'Module',
+          value: 'Module'
         })
         /******/
       }
@@ -7700,7 +7701,7 @@ var __TEMPORAL__
       return [
         __webpack_require__(
           /* webpackMode: "eager" */ /*! ./node_modules/@temporalio/worker/lib/workflow-log-interceptor.js */ './node_modules/@temporalio/worker/lib/workflow-log-interceptor.js'
-        ),
+        )
       ]
     }
   })()

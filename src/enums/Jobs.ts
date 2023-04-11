@@ -1,10 +1,10 @@
 enum AllowedTenantsEnum {
   COINSHIFT_CORE = 'COINSHIFT_CORE',
-  DEFAULT = 'DEFAULT',
+  DEFAULT = 'DEFAULT'
 }
 
 enum AllowedCurrenciesEnum {
-  USD = 'USD',
+  USD = 'USD'
   // EUR = 'EUR',
   // GBP = 'GBP',
   // JPY = 'JPY',
@@ -18,7 +18,7 @@ enum JobStatusEnum {
   COMPLETED = 'COMPLETED',
   SUCCESS = 'SUCCESS',
   FAILED = 'FAILED',
-  CANCELLED = 'CANCELLED',
+  CANCELLED = 'CANCELLED'
 }
 
 enum JobIntervalEnum {
@@ -26,7 +26,7 @@ enum JobIntervalEnum {
   QUARTERLY = 'QUARTERLY',
   MONTHLY = 'MONTHLY',
   WEEKLY = 'WEEKLY',
-  DAILY = 'DAILY',
+  DAILY = 'DAILY'
 }
 
 export {

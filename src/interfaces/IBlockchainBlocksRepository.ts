@@ -5,6 +5,4 @@ interface IBlockchainBlocksRepository {
   addBlockToCache: (block: Blocks) => Promise<void>
 }
 
-export type {
-  IBlockchainBlocksRepository
-}
+export type { IBlockchainBlocksRepository }

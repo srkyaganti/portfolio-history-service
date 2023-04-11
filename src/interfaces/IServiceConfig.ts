@@ -1,6 +1,6 @@
 import { type CloudEnvironmentsEnum } from '../enums/CloudEnvironments'
 import { type EthereumNetworksEnum } from '../enums/EthereumNetworks'
-import type IEthereumNetworkConfig from '../interfaces/IEvmNetworkConfig'
+import type IEthereumNetworkConfig from './IEvmNetworkConfig'
 
 interface ITemporalConfig {
   readonly clusterAddress: string
@@ -10,12 +10,14 @@ interface ITemporalConfig {
 }
 
 interface IServiceConfig {
-
   readonly port: number
   readonly env: CloudEnvironmentsEnum
   readonly allowedCloudEnvs: CloudEnvironmentsEnum[]
   readonly temporalConfig: ITemporalConfig
-  readonly evmNetworkConfig: Record<EthereumNetworksEnum, IEthereumNetworkConfig>
+  readonly evmNetworkConfig: Record<
+    EthereumNetworksEnum,
+    IEthereumNetworkConfig
+  >
   readonly multicallContractMap: Record<EthereumNetworksEnum, string>
   readonly coinshiftPricingAPIBaseUrl: string
 
@@ -30,7 +32,4 @@ interface IServiceConfig {
   getNetworkEnumFromId: (networkId: string) => EthereumNetworksEnum
 }
 
-export {
-  type IServiceConfig,
-  type ITemporalConfig
-}
+export { type IServiceConfig, type ITemporalConfig }

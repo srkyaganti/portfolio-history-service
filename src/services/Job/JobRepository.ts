@@ -9,15 +9,15 @@ import { type IJobRepository } from '../../interfaces/IJobRepository'
 class JobRepository implements IJobRepository {
   private readonly ormInstance
 
-  constructor (@inject('CSPrismaClient') private readonly ORM: CSPrismaClient) {
+  constructor(@inject('CSPrismaClient') private readonly ORM: CSPrismaClient) {
     this.ormInstance = ORM.instance
   }
 
-  async findAll (args?: Prisma.JobsFindManyArgs): Promise<Jobs[]> {
+  async findAll(args?: Prisma.JobsFindManyArgs): Promise<Jobs[]> {
     return await this.ormInstance.jobs.findMany(args)
   }
 
-  async findById (id: string): Promise<Jobs | null> {
+  async findById(id: string): Promise<Jobs | null> {
     return await this.ormInstance.jobs.findUnique({
       where: { id }
     })
@@ -27,24 +27,24 @@ class JobRepository implements IJobRepository {
   //   return await this.ormInstance.jobs.findUnique({ where: { configHash } })
   // }
 
-  async create (job: Prisma.JobsCreateInput): Promise<Jobs> {
+  async create(job: Prisma.JobsCreateInput): Promise<Jobs> {
     return await this.ormInstance.jobs.create({
       data: job
     })
   }
 
-  async update (job: Prisma.JobsUpsertArgs): Promise<Jobs> {
+  async update(job: Prisma.JobsUpsertArgs): Promise<Jobs> {
     return await this.ormInstance.jobs.upsert(job)
   }
 
-  async updateFileId (fileId: string, id: string): Promise<Jobs> {
+  async updateFileId(fileId: string, id: string): Promise<Jobs> {
     return await this.ormInstance.jobs.update({
       where: { id },
       data: { s3FileID: fileId }
     })
   }
 
-  async updateStatus (status: JobStatusEnum, id: string): Promise<Jobs> {
+  async updateStatus(status: JobStatusEnum, id: string): Promise<Jobs> {
     return await this.ormInstance.jobs.update({
       where: { id },
       data: { status }
@@ -52,6 +52,4 @@ class JobRepository implements IJobRepository {
   }
 }
 
-export {
-  JobRepository
-}
+export { JobRepository }

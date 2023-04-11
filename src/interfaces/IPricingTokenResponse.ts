@@ -7,6 +7,4 @@ interface IPricingTokenResponse {
   decimals: number
   token_type: string
 }
-export type {
-  IPricingTokenResponse
-}
+export type { IPricingTokenResponse }

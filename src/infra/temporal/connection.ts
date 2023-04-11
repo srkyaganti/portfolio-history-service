@@ -1,17 +1,22 @@
 import { Connection, type ConnectionOptions } from '@temporalio/client'
-import { NativeConnection, type NativeConnectionOptions } from '@temporalio/worker'
+import {
+  NativeConnection,
+  type NativeConnectionOptions
+} from '@temporalio/worker'
 import { inject, singleton } from 'tsyringe'
-import { IServiceConfig } from '../../config/IServiceConfig'
 import TemporalConnectionTypes from '../../enums/TemporalConnectionTypes'
 import ErrorCodes from '../../errors/ErrorCodes'
 import PortfolioHistoryServiceNonRetryableError from '../../errors/PortfolioHistoryServiceNonRetryableError'
+import { IServiceConfig } from '../../interfaces/IServiceConfig'
 import { type ITemporalConnectionManager } from '../../interfaces/ITemporalConnectionManager'
 
 @singleton()
 class TemporalConnectionManager implements ITemporalConnectionManager {
   private readonly connectionOptions: any
 
-  public constructor (@inject('IServiceConfig') private readonly config: IServiceConfig) {
+  public constructor(
+    @inject('IServiceConfig') private readonly config: IServiceConfig
+  ) {
     const { temporalConfig } = config
     // const clientCrt: Buffer = Buffer.from(temporalConfig.clientCrt, 'utf8')
     // const clientKey: Buffer = Buffer.from(temporalConfig.clientKey, 'utf8')
@@ -29,14 +34,23 @@ class TemporalConnectionManager implements ITemporalConnectionManager {
     }
   }
 
-  public async getConnection (input: TemporalConnectionTypes): Promise<NativeConnection | Connection> {
+  public async getConnection(
+    input: TemporalConnectionTypes
+  ): Promise<NativeConnection | Connection> {
     switch (input) {
       case TemporalConnectionTypes.NATIVE:
-        return await NativeConnection.connect(this.connectionOptions as NativeConnectionOptions)
+        return await NativeConnection.connect(
+          this.connectionOptions as NativeConnectionOptions
+        )
       case TemporalConnectionTypes.DEFAULT:
-        return await Connection.connect(this.connectionOptions as ConnectionOptions)
+        return await Connection.connect(
+          this.connectionOptions as ConnectionOptions
+        )
       default:
-        throw new PortfolioHistoryServiceNonRetryableError('Invalid connection type', ErrorCodes.INVALID_TEMPORAL_CONNECTION_TYPE)
+        throw new PortfolioHistoryServiceNonRetryableError(
+          'Invalid connection type',
+          ErrorCodes.INVALID_TEMPORAL_CONNECTION_TYPE
+        )
     }
   }
 }

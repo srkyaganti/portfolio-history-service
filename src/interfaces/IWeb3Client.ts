@@ -8,7 +8,10 @@ interface IWeb3Client {
   getWsInstance: (network: EthereumNetworksEnum) => Web3
   toChecksum: (address: string) => string | false
   isValidChecksum: (address: string) => boolean
-  getBlockAtTimestamp: (network: EthereumNetworksEnum, timestamp: number) => Promise<EthDater.BlockResult>
+  getBlockAtTimestamp: (
+    network: EthereumNetworksEnum,
+    timestamp: number
+  ) => Promise<EthDater.BlockResult>
   contract: (abi: AbiItem[], address: string) => Contract
 }
 

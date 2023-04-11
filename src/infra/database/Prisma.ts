@@ -5,7 +5,7 @@ import { singleton } from 'tsyringe'
 class PrismaFactory {
   readonly instance: PrismaClient
 
-  constructor () {
+  constructor() {
     this.instance = new PrismaClient()
   }
 

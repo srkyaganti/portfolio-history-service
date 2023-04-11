@@ -43,7 +43,7 @@ class BalanceSnapshotDTO {
       jobsId: this.jobsId,
       networkId: this.networkId,
       tokenAddress: this.tokenAddress,
-      tokenBalance: this.tokenBalance,
+      tokenBalance: this.tokenBalance
     }
   }
 }

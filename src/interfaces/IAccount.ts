@@ -2,16 +2,14 @@ import { IsOptional, IsString } from 'class-validator'
 
 class IAccount {
   @IsString()
-    networkId: string
+  networkId: string
 
   @IsString()
-    address: string
+  address: string
 
   @IsOptional()
   @IsString()
-    accountRefId?: string
+  accountRefId?: string
 }
 
-export {
-  type IAccount
-}
+export { type IAccount }

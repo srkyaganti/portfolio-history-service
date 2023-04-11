@@ -7,7 +7,7 @@ export enum HttpMethod {
   POST = 'POST',
   PUT = 'PUT',
   DELETE = 'DELETE',
-  PATCH = 'PATCH',
+  PATCH = 'PATCH'
 }
 
 export interface IHttpRetryConfig {
@@ -60,12 +60,10 @@ export class HttpClient implements IHttpClient {
     // TODO: inject default config, headers
     axiosRetry(axios, {
       onRetry: (retryCount, _, config) => {
-        const {
-          data
-        } = config
+        const { data } = config
         console.log(`:: Retry attempt #${retryCount} :: `, data)
       },
-      retries: (config?.retryConfig?.retries ?? this.defaultRetries),
+      retries: config?.retryConfig?.retries ?? this.defaultRetries,
       retryCondition: (error) => {
         // if (axiosRetry.isRetryableError(error)) {
         //   return true
@@ -77,7 +75,8 @@ export class HttpClient implements IHttpClient {
         // TODO: build better retry delay strategy based on error @rakhi2104
         // for example, if error is 429, we should wait for the time specified in the Retry-After header
         return (
-          (config?.retryConfig?.backoffCoefficient ?? this.defaultBackoffCoefficient) *
+          (config?.retryConfig?.backoffCoefficient ??
+            this.defaultBackoffCoefficient) *
           Math.pow(2, retryCount) *
           1000
         )

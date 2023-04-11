@@ -11,7 +11,7 @@ class TokenPriceDTO {
   timestamp: number
   tokenDetails: IPricingTokenResponse
 
-  constructor (data?: any) {
+  constructor(data?: any) {
     this.currency = data?.currency
     this.price = data?.price
     this.provider = data?.provider

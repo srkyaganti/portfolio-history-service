@@ -12,20 +12,19 @@ import WorkflowController from './WorkflowController'
 @injectable()
 @singleton()
 class RouteController {
-  public constructor (
+  public constructor(
     // Inject more controllers here as needed
     @inject('IJobController') private readonly jobController: JobController,
-    @inject('IWorkflowController') private readonly workflowController: WorkflowController
+    @inject('IWorkflowController')
+    private readonly workflowController: WorkflowController
   ) {
     this.jobController = jobController
   }
 
-  async setupRoutes (server: FastifyInstance): Promise<void> {
+  async setupRoutes(server: FastifyInstance): Promise<void> {
     await this.jobController.setupRoutes(server, '/api/v1/jobs')
     await this.workflowController.setupRoutes(server, '/api/v1/workflows')
   }
 }
 
-export {
-  RouteController
-}
+export { RouteController }

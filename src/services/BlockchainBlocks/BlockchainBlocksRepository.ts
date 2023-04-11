@@ -7,11 +7,14 @@ import { type IBlockchainBlocksRepository } from '../../interfaces/IBlockchainBl
 @singleton()
 class BlockchainBlocksRepository implements IBlockchainBlocksRepository {
   private readonly ormInstance
-  constructor (@inject('CSPrismaClient') private readonly ORM: CSPrismaClient) {
+  constructor(@inject('CSPrismaClient') private readonly ORM: CSPrismaClient) {
     this.ormInstance = ORM.instance
   }
 
-  async findInCache (networkId: string, timestamp: number): Promise<Blocks | null> {
+  async findInCache(
+    networkId: string,
+    timestamp: number
+  ): Promise<Blocks | null> {
     return await this.ormInstance.blocks.findFirst({
       where: {
         networkId
@@ -20,13 +23,11 @@ class BlockchainBlocksRepository implements IBlockchainBlocksRepository {
     })
   }
 
-  async addBlockToCache (block: Blocks): Promise<void> {
+  async addBlockToCache(block: Blocks): Promise<void> {
     await this.ormInstance.blocks.create({
       data: block
     })
   }
 }
 
-export {
-  BlockchainBlocksRepository
-}
+export { BlockchainBlocksRepository }

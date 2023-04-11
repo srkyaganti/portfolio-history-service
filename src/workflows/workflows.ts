@@ -6,5 +6,5 @@ const TestInstance = new Test().execute
 
 export {
   GenerateReportWorkflowInstance as GenerateReportWorkflow,
-  TestInstance as Test,
+  TestInstance as Test
 }

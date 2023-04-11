@@ -4,6 +4,4 @@ interface IBlockchainBlock {
   networkId: string
 }
 
-export type {
-  IBlockchainBlock
-}
+export type { IBlockchainBlock }

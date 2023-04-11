@@ -6,16 +6,26 @@ import { type IBalanceSnapshotRepository } from '../../interfaces/IBalanceSnapsh
 @injectable()
 class BalanceSnapshotRepository implements IBalanceSnapshotRepository {
   private readonly ormInstance
-  constructor (@inject('CSPrismaClient') private readonly ORM: CSPrismaClient) {
+  constructor(@inject('CSPrismaClient') private readonly ORM: CSPrismaClient) {
     this.ormInstance = ORM.instance
   }
 
-  public async createMany (balanceSnapshots: Prisma.BalanceSnapshotsCreateManyInput): Promise<Prisma.BatchPayload> {
+  public async createMany(
+    balanceSnapshots: Prisma.BalanceSnapshotsCreateManyInput
+  ): Promise<Prisma.BatchPayload> {
     // TODO: change skipDuplicates: false
-    return await this.ormInstance.balanceSnapshots.createMany({ data: balanceSnapshots, skipDuplicates: true })
+    return await this.ormInstance.balanceSnapshots.createMany({
+      data: balanceSnapshots,
+      skipDuplicates: true
+    })
   }
 
-  public async getBalanceSnapshot (networkId: string, address: string, tokenAddress: string, blockNumber: number): Promise<BalanceSnapshots | null> {
+  public async getBalanceSnapshot(
+    networkId: string,
+    address: string,
+    tokenAddress: string,
+    blockNumber: number
+  ): Promise<BalanceSnapshots | null> {
     return await this.ormInstance.balanceSnapshots.findFirst({
       where: {
         networkId,
@@ -26,11 +36,13 @@ class BalanceSnapshotRepository implements IBalanceSnapshotRepository {
     })
   }
 
-  public async getMatchingBalanceSnapshotsByHashKey (hashKey: string | string[]): Promise<Array<Pick<BalanceSnapshots, 'hashKey'>>> {
+  public async getMatchingBalanceSnapshotsByHashKey(
+    hashKey: string | string[]
+  ): Promise<Array<Pick<BalanceSnapshots, 'hashKey'>>> {
     return await this.ormInstance.balanceSnapshots.findMany({
       where: {
         hashKey: {
-          in: Array.isArray(hashKey) ? (hashKey) : [hashKey]
+          in: Array.isArray(hashKey) ? hashKey : [hashKey]
         }
       },
       select: {
@@ -40,6 +52,4 @@ class BalanceSnapshotRepository implements IBalanceSnapshotRepository {
   }
 }
 
-export {
-  BalanceSnapshotRepository
-}
+export { BalanceSnapshotRepository }

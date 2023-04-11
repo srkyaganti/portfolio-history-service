@@ -41,7 +41,7 @@ class GetTokenBalancesActivity
 
     return {
       success: false,
-      errorCode: ErrorCodes.ACTIVITY_NOT_IMPLEMENTED,
+      errorCode: ErrorCodes.ACTIVITY_NOT_IMPLEMENTED
     }
   }
 }

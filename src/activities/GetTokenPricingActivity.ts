@@ -3,9 +3,11 @@ import { type INetworkTokenPricingService } from '../interfaces/INetworkTokenPri
 
 @injectable()
 class GetTokenPricingActivity {
-  constructor (private readonly tokenPricingService: INetworkTokenPricingService) {}
+  constructor(
+    private readonly tokenPricingService: INetworkTokenPricingService
+  ) {}
 
-  async execute (token: string): Promise<number> {
+  async execute(token: string): Promise<number> {
     /**
      * 1. query by JobId
      * 2. call pricing service
@@ -17,6 +19,4 @@ class GetTokenPricingActivity {
   }
 }
 
-export {
-  GetTokenPricingActivity
-}
+export { GetTokenPricingActivity }

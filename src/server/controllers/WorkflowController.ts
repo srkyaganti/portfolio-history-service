@@ -1,4 +1,8 @@
-import { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify'
+import {
+  type FastifyInstance,
+  type FastifyReply,
+  type FastifyRequest
+} from 'fastify'
 import { container, injectable, singleton } from 'tsyringe'
 import { type IRoute } from '../../interfaces/IRoute'
 import { type GetBalanceWorkflow } from '../../workflows_/GetBalanceWorkflow'
@@ -24,34 +28,45 @@ class WorkflowController {
   //   this.workflowService = WorkflowService
   // }
 
-  private readonly routes = [{
-    method: 'POST',
-    url: '/:jobId',
-    schema: {},
-    handler: async (request: FastifyRequest<{ Params: { jobId: string } }>, reply: FastifyReply) => {
-      const { jobId } = request.params
-      const wfs = container.resolve<GetBalanceWorkflow>('IGetBalanceWorkflow')
+  private readonly routes = [
+    {
+      method: 'POST',
+      url: '/:jobId',
+      schema: {},
+      handler: async (
+        request: FastifyRequest<{ Params: { jobId: string } }>,
+        reply: FastifyReply
+      ) => {
+        const { jobId } = request.params
+        const wfs = container.resolve<GetBalanceWorkflow>('IGetBalanceWorkflow')
 
-      // TODO: Move this to Temporal Activity
-      const response = await wfs.executeJob(jobId)
+        // TODO: Move this to Temporal Activity
+        const response = await wfs.executeJob(jobId)
 
-      return await reply.code(200).send(response)
+        return await reply.code(200).send(response)
+      }
     }
-  }] as IRoute[]
+  ] as IRoute[]
 
-  public async setupRoutes (server: FastifyInstance, prefix: string): Promise<void> {
-    await server.register((_server, _, done) => {
-      this.routes.forEach((route) => {
-        _server.route({
-          method: route.method,
-          url: route.url,
-          schema: route.schema,
-          handler: route.handler
+  public async setupRoutes(
+    server: FastifyInstance,
+    prefix: string
+  ): Promise<void> {
+    await server.register(
+      (_server, _, done) => {
+        this.routes.forEach((route) => {
+          _server.route({
+            method: route.method,
+            url: route.url,
+            schema: route.schema,
+            handler: route.handler
+          })
         })
-      })
 
-      done()
-    }, { prefix })
+        done()
+      },
+      { prefix }
+    )
   }
 }
 

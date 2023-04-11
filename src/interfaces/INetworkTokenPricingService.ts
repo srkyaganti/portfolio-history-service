@@ -35,5 +35,5 @@ interface INetworkTokenPricingResponse {
 export type {
   INetworkTokenPricingService,
   INetworkTokenPricingResponse,
-  INetworkTokenPricingRequest,
+  INetworkTokenPricingRequest
 }

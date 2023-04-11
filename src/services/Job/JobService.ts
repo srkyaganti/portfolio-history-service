@@ -12,12 +12,11 @@ import type JobRequestDTO from './JobRequestDTO'
 @injectable()
 @singleton()
 class JobService implements IJobService {
-  public constructor (
+  public constructor(
     @inject('IJobRepository')
     private readonly jobRepository: IJobRepository,
     @inject('IFileService')
     private readonly fileService: IFileService
-
   ) {}
 
   // private async validateHashIsUnique (hash: string): Promise<boolean> {
@@ -28,7 +27,7 @@ class JobService implements IJobService {
   //   return true
   // }
 
-  public async createJob (job: JobRequestDTO): Promise<Jobs | null> {
+  public async createJob(job: JobRequestDTO): Promise<Jobs | null> {
     try {
       // ✅                                   # ❌
       // create temporal workflow             # enter request to db
@@ -54,43 +53,55 @@ class JobService implements IJobService {
       }
       const workflowId = await getWorkflowJobId()
 
-      const jobModel = job.toModel({ workflowId, status: JobStatusEnum.CREATED })
+      const jobModel = job.toModel({
+        workflowId,
+        status: JobStatusEnum.CREATED
+      })
 
       const createJobResponse = await this.jobRepository.create(jobModel)
       return createJobResponse
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError) {
         if (e.code === 'P2002') {
-          throw new InternalError('Report with the same configuration already exists', ErrorCodes.DUPLICATE_REQUEST)
+          throw new InternalError(
+            'Report with the same configuration already exists',
+            ErrorCodes.DUPLICATE_REQUEST
+          )
         }
-        throw new InternalError('Error creating job. Please try again later.', ErrorCodes.INTERNAL_ERROR)
+        throw new InternalError(
+          'Error creating job. Please try again later.',
+          ErrorCodes.INTERNAL_ERROR
+        )
       }
       return await Promise.reject(e)
     }
   }
 
-  public async getJobById (id: string): Promise<Jobs | null> {
+  public async getJobById(id: string): Promise<Jobs | null> {
     return await this.jobRepository.findById(id)
   }
 
-  public async getJobDataById (id: string): Promise<string> {
+  public async getJobDataById(id: string): Promise<string> {
     const jobDetails = await this.getJobById(id)
     if (jobDetails === null) {
       throw new InternalError('Job not found', ErrorCodes.JOB_NOT_FOUND)
     }
 
-    if (jobDetails.status !== JobStatusEnum.COMPLETED || jobDetails.s3FileID === null) {
+    if (
+      jobDetails.status !== JobStatusEnum.COMPLETED ||
+      jobDetails.s3FileID === null
+    ) {
       throw new InternalError('Job not ready', ErrorCodes.JOB_NOT_READY)
     }
 
     return await this.fileService.getSignedFileUrl(jobDetails.s3FileID)
   }
 
-  public async getAllJobs (): Promise<Jobs[]> {
+  public async getAllJobs(): Promise<Jobs[]> {
     return await this.jobRepository.findAll()
   }
 
-  public async getAllJobsByTenantId (tenantId: string): Promise<Jobs[]> {
+  public async getAllJobsByTenantId(tenantId: string): Promise<Jobs[]> {
     return await this.jobRepository.findAll({
       where: {
         subTenantId: tenantId
@@ -98,7 +109,7 @@ class JobService implements IJobService {
     })
   }
 
-  public async getAllPendingJobs (): Promise<Jobs[]> {
+  public async getAllPendingJobs(): Promise<Jobs[]> {
     return await this.jobRepository.findAll({
       where: {
         status: JobStatusEnum.PENDING
@@ -106,11 +117,14 @@ class JobService implements IJobService {
     })
   }
 
-  public async updateJobFileId (fileId: string, id: string): Promise<Jobs> {
+  public async updateJobFileId(fileId: string, id: string): Promise<Jobs> {
     return await this.jobRepository.updateFileId(fileId, id)
   }
 
-  public async updateJobStatus (status: JobStatusEnum, id: string): Promise<Jobs> {
+  public async updateJobStatus(
+    status: JobStatusEnum,
+    id: string
+  ): Promise<Jobs> {
     return await this.jobRepository.updateStatus(status, id)
   }
 }

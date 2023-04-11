@@ -7,6 +7,4 @@ interface IWorkflowConfig {
   cronExpression?: string
 }
 
-export {
-  type IWorkflowConfig
-}
+export { type IWorkflowConfig }

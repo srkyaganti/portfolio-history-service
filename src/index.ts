@@ -14,6 +14,8 @@ import TemporalWorkerLifecycleHandler from './infra/temporal/workers/TemporalWor
 import { TemporalWorkerBundler } from './infra/temporal/workers/utils'
 import { type ITemporalUtils } from './interfaces/ITemporalUtils'
 import { type ITemporalWorkers } from './interfaces/ITemporalWorkers'
+import { type ILogger } from './logger/ILogger'
+import Logger from './logger/Logger'
 import JobController from './server/controllers/JobController'
 import { RouteController } from './server/controllers/RouteController'
 import WorkflowController from './server/controllers/WorkflowController'
@@ -40,10 +42,10 @@ const server = Fastify({
       target: 'pino-pretty',
       options: {
         translateTime: 'HH:MM:ss Z',
-        ignore: 'pid,hostname',
-      },
-    },
-  },
+        ignore: 'pid,hostname'
+      }
+    }
+  }
 })
 
 /**
@@ -59,14 +61,14 @@ container.register('IAWSClient', { useClass: AWSClient })
 
 /** Services */
 container.register('IBalanceSnapshotService', {
-  useClass: BalanceSnapshotService,
+  useClass: BalanceSnapshotService
 })
 container.register('IBlockDaterService', { useClass: BlockDaterService })
 container.register('IFileService', { useClass: FileService })
 container.register('IJobService', { useClass: JobService })
 container.register('IMultiCallService', { useClass: MultiCallService })
 container.register('INetworkTokenPricingService', {
-  useClass: NetworkTokenPricingService,
+  useClass: NetworkTokenPricingService
 })
 container.register('INetworkTokenService', { useClass: NetworkTokenService })
 
@@ -75,18 +77,18 @@ container.register('IGetBalanceWorkflow', { useClass: GetBalanceWorkflow })
 
 /** Repositories */
 container.register('IBalanceSnapshotRepository', {
-  useClass: BalanceSnapshotRepository,
+  useClass: BalanceSnapshotRepository
 })
 container.register('IBlockchainBlocksRepository', {
-  useClass: BlockchainBlocksRepository,
+  useClass: BlockchainBlocksRepository
 })
 container.register('IFileRepository', { useClass: FileRepository })
 container.register('IJobRepository', { useClass: JobRepository })
 container.register('INetworkTokenPricingRepository', {
-  useClass: NetworkTokenPricingRepository,
+  useClass: NetworkTokenPricingRepository
 })
 container.register('INetworkTokenRepository', {
-  useClass: NetworkTokenRepository,
+  useClass: NetworkTokenRepository
 })
 
 /** Controllers */
@@ -96,32 +98,35 @@ container.register('IWorkflowController', { useClass: WorkflowController })
 
 /** Utils */
 container.register('IBigNumberUtils', { useClass: BigNumberUtils })
+container.register('ILogger', { useClass: Logger })
 
 /** Temporal Utils */
 container.register('ITemporalConnectionManager', {
-  useClass: TemporalConnectionManager,
+  useClass: TemporalConnectionManager
 })
 container.register('ITemporalWorkflow', { useClass: Workflows })
 container.register('ITemporalWorkers', {
-  useClass: TemporalWorkerLifecycleHandler,
+  useClass: TemporalWorkerLifecycleHandler
 })
 container.register('ITemporalUtils', { useClass: TemporalWorkerBundler })
 
 /** Temporal Activities */
 container.register('IPrepareReportInputDataActivity', {
-  useClass: PrepareReportInputDataActivity,
+  useClass: PrepareReportInputDataActivity
 })
 
 /**
  * Run the server!
  */
 ;(async (): Promise<void> => {
+  const Logger = container.resolve<ILogger>('ILogger')
+
   try {
     /** Build Temporal Bundle */
     const temporalUtils = container.resolve<ITemporalUtils>('ITemporalUtils')
     const temporalWorkerHandler =
       container.resolve<ITemporalWorkers>('ITemporalWorkers')
-    console.log({ temporalUtils, temporalWorkerHandler })
+    Logger.info({ temporalUtils, temporalWorkerHandler })
     // await temporalUtils.bundle()
     // await temporalWorkerHandler.initWorkers()
 
@@ -155,8 +160,8 @@ container.register('IPrepareReportInputDataActivity', {
     await PrepareReportInputDataActivityInstance.run({
       data: {
         jobId: '30196a09-9519-4108-b1f4-0ba96de59fb4',
-        workflowId: '30196a09-9519-4108-b1f4-0ba96de59fb4',
-      },
+        workflowId: '30196a09-9519-4108-b1f4-0ba96de59fb4'
+      }
     })
   } catch (err) {
     server.log.error(err)

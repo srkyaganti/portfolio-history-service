@@ -1,24 +1,35 @@
 import { formatISO } from 'date-fns'
 import { inject, injectable, singleton } from 'tsyringe'
 import { HttpMethod, IHttpClient } from '../../clients/HttpClient'
-import { IServiceConfig } from '../../config/IServiceConfig'
 import { type CurrencyEnum } from '../../enums/Currency'
 import { type INetworkTokenPricingRepository } from '../../interfaces/INetworkTokenPricingRepository'
-import { type INetworkTokenPricingRequest, type INetworkTokenPricingResponse } from '../../interfaces/INetworkTokenPricingService'
+import {
+  type INetworkTokenPricingRequest,
+  type INetworkTokenPricingResponse
+} from '../../interfaces/INetworkTokenPricingService'
+import { IServiceConfig } from '../../interfaces/IServiceConfig'
 import TokenPriceDTO from './TokenPriceDTO'
 
 @singleton()
 @injectable()
 class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
-  constructor (
+  constructor(
     @inject('IHttpClient')
     private readonly httpClient: IHttpClient,
     @inject('IServiceConfig')
     private readonly config: IServiceConfig
   ) {}
 
-  async getPricingByNetworkIdTokenAddressTimestamp (networkId: string, tokenAddress: string, timestamp: number, currency: CurrencyEnum): Promise<TokenPriceDTO> {
-    const price = await this.httpClient.call<INetworkTokenPricingRequest, INetworkTokenPricingResponse>({
+  async getPricingByNetworkIdTokenAddressTimestamp(
+    networkId: string,
+    tokenAddress: string,
+    timestamp: number,
+    currency: CurrencyEnum
+  ): Promise<TokenPriceDTO> {
+    const price = await this.httpClient.call<
+      INetworkTokenPricingRequest,
+      INetworkTokenPricingResponse
+    >({
       method: HttpMethod.POST,
       url: `${this.config.coinshiftPricingAPIBaseUrl}/convert/`,
       headers: {
@@ -35,13 +46,14 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
     })
 
     if (price.statusCode === 200) {
-      return new TokenPriceDTO({ ...price.data.price_data, token: price.data.token })
+      return new TokenPriceDTO({
+        ...price.data.price_data,
+        token: price.data.token
+      })
     }
 
     throw new Error('No price found')
   }
 }
 
-export {
-  NetworkTokenPricingRepository
-}
+export { NetworkTokenPricingRepository }

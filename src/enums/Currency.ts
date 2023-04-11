@@ -2,6 +2,4 @@ enum CurrencyEnum {
   USD = 'USD'
 }
 
-export {
-  CurrencyEnum
-}
+export { CurrencyEnum }

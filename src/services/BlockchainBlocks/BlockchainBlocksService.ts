@@ -6,8 +6,13 @@ import { type IBlockchainBlocksService } from '../../interfaces/IBlockchainBlock
 
 @injectable()
 class BlockchainBlocksService implements IBlockchainBlocksService {
-  constructor (@inject('IBlockchainBlocksRepository') private readonly blockchainBlocksRepository: IBlockchainBlocksRepository) {}
-  public findBlockInCache = async (timestamp: number): Promise<IBlockchainBlock | null> => {
+  constructor(
+    @inject('IBlockchainBlocksRepository')
+    private readonly blockchainBlocksRepository: IBlockchainBlocksRepository
+  ) {}
+  public findBlockInCache = async (
+    timestamp: number
+  ): Promise<IBlockchainBlock | null> => {
     return null
   }
 
@@ -16,6 +21,4 @@ class BlockchainBlocksService implements IBlockchainBlocksService {
   }
 }
 
-export {
-  BlockchainBlocksService
-}
+export { BlockchainBlocksService }

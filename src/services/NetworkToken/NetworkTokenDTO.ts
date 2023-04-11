@@ -5,7 +5,7 @@ class NetworkTokenDTO {
   symbol: string
   decimals: number
 
-  constructor (data: any) {
+  constructor(data: any) {
     this.networkId = data.networkId
     this.address = data.address
     this.name = data.name

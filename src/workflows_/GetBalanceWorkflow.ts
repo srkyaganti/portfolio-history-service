@@ -32,7 +32,7 @@ const tempAllowedNetworks = [
   '43114',
   '42161',
   '100',
-  '5',
+  '5'
 ]
 
 @injectable()
@@ -218,7 +218,7 @@ class GetBalanceWorkflow {
           price,
           provider,
           providerLastUpdatedAt,
-          requestedTimestamp,
+          requestedTimestamp
         } = tokenPriceData
 
         const decimals = tokenDetails.decimals ?? 18
@@ -252,16 +252,16 @@ class GetBalanceWorkflow {
               price,
               provider,
               providerLastUpdatedAt,
-              requestedTimestamp,
+              requestedTimestamp
             },
             tokenDetails: {
               symbol,
               tokenAddress,
-              decimals,
-            },
+              decimals
+            }
           },
           {
-            excludeExtraneousValues: true,
+            excludeExtraneousValues: true
           }
         )
 
@@ -285,7 +285,7 @@ class GetBalanceWorkflow {
         clientRefId: jobDetails.clientRefId,
         data: snapshots,
         jobId: jobDetails.id,
-        metadata: jobDetails.metadata,
+        metadata: jobDetails.metadata
       }
 
       return reportData

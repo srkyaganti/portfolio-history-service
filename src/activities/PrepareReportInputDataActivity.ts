@@ -19,7 +19,7 @@ import { type IActivityResponse } from './interfaces/IActivityResponse'
 import {
   type IPrepareReportInputDataActivity,
   type IPrepareReportInputDataRequest,
-  type IPrepareReportInputDataResponse,
+  type IPrepareReportInputDataResponse
 } from './interfaces/IPrepareReportInputDataActivity'
 
 /**
@@ -149,7 +149,7 @@ class PrepareReportInputDataActivity
       jobId,
       endDate,
       startDate,
-      tokens: Object.fromEntries(finalTokensMap.entries()),
+      tokens: Object.fromEntries(finalTokensMap.entries())
     })
 
     const savedFileId = await this.fileService.saveFile(
@@ -162,8 +162,8 @@ class PrepareReportInputDataActivity
       errorCode: ErrorCodes.ACTIVITY_NOT_IMPLEMENTED,
       output: {
         fileId: savedFileId,
-        fileType: InterActivityFileTypes.REPORT_INPUT_SNAPSHOT,
-      },
+        fileType: InterActivityFileTypes.REPORT_INPUT_SNAPSHOT
+      }
     }
   }
 }

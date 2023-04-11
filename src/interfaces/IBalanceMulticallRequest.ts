@@ -3,6 +3,4 @@ interface IBalanceMulticallRequest {
   key: string
 }
 
-export {
-  type IBalanceMulticallRequest
-}
+export { type IBalanceMulticallRequest }

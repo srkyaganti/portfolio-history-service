@@ -6,6 +6,4 @@ interface IBlockchainBlocksService {
   addBlockToCache: (block: Blocks) => Promise<void>
 }
 
-export type {
-  IBlockchainBlocksService
-}
+export type { IBlockchainBlocksService }

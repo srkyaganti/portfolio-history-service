@@ -4,6 +4,4 @@ interface IAWSClient {
   s3: S3Client
 }
 
-export {
-  type IAWSClient
-}
+export { type IAWSClient }

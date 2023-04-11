@@ -1,15 +1,15 @@
 import { differenceInCalendarMonths, startOfMonth } from 'date-fns'
 
 class DateUtils {
-  getToday (): Date {
+  getToday(): Date {
     return new Date()
   }
 
-  getStartOfMonthTimestamp (timestamp: number | Date): Date {
+  getStartOfMonthTimestamp(timestamp: number | Date): Date {
     return startOfMonth(new Date(timestamp).getTime())
   }
 
-  getStartOfMonthDateList (startDate: number, endDate: number): number[] {
+  getStartOfMonthDateList(startDate: number, endDate: number): number[] {
     const dateList = []
     const firstStartOfMonth = this.getStartOfMonthTimestamp(startDate)
     const lastStartOfMonth = this.getStartOfMonthTimestamp(endDate)
@@ -17,7 +17,9 @@ class DateUtils {
 
     // eslint-disable-next-line no-loops/no-loops
     for (let i = 0; i <= diff; i++) {
-      const pickedDate = this.getStartOfMonthTimestamp(startDate).setMonth(firstStartOfMonth.getMonth() + i)
+      const pickedDate = this.getStartOfMonthTimestamp(startDate).setMonth(
+        firstStartOfMonth.getMonth() + i
+      )
       dateList.push(pickedDate)
     }
 

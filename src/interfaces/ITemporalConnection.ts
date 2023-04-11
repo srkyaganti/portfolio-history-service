@@ -6,6 +6,4 @@ interface ITemporalConnection {
   getNativeConnection: () => Promise<NativeConnection>
 }
 
-export type {
-  ITemporalConnection
-}
+export type { ITemporalConnection }

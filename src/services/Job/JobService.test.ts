@@ -24,7 +24,9 @@ describe('JobService', () => {
     await Prisma.instance.jobs.deleteMany({})
   })
 
-  after(async () => { await Prisma.instance.$disconnect() })
+  after(async () => {
+    await Prisma.instance.$disconnect()
+  })
 
   describe('- should create Job', () => {
     const startDate = Date.now()
@@ -61,7 +63,10 @@ describe('JobService', () => {
     })
 
     it('- should throw error while job creation when required config is not passed', async () => {
-      const jobData = plainToClass(JobRequestDTO, { ...data, startDate: undefined })
+      const jobData = plainToClass(JobRequestDTO, {
+        ...data,
+        startDate: undefined
+      })
       expect(() => jobData.toModel()).to.throw(Error)
     })
   })

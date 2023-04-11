@@ -2,9 +2,9 @@ import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { type File } from 'buffer'
 import { inject, injectable } from 'tsyringe'
-import { IServiceConfig } from '../../config/IServiceConfig'
 import { IAWSClient } from '../../interfaces/IAWSClient'
 import { type IFileRepository } from '../../interfaces/IFileRepository'
+import { IServiceConfig } from '../../interfaces/IServiceConfig'
 
 @injectable()
 class FileRepository implements IFileRepository {
@@ -28,7 +28,7 @@ class FileRepository implements IFileRepository {
       Key: fileKey,
       Body: file,
       ContentEncoding: 'base64',
-      ContentType: 'application/json',
+      ContentType: 'application/json'
     })
 
     try {
@@ -45,13 +45,13 @@ class FileRepository implements IFileRepository {
     const bucketName = this.config.AWS_PORTFOLIO_HISTORY_BUCKET_NAME
     const params = {
       Bucket: bucketName,
-      Key: filePath,
+      Key: filePath
     }
 
     const command = new GetObjectCommand(params)
 
     return await getSignedUrl(this.awsClient.s3 as any, command as any, {
-      expiresIn: 3600,
+      expiresIn: 3600
     })
   }
 

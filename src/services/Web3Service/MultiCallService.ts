@@ -81,7 +81,7 @@ class MultiCallService implements IMultiCallService {
 
           requests.push({
             tokenBalance: erc20Contract.methods.balanceOf(accountAddress),
-            key,
+            key
           })
         })
       } catch (e) {
@@ -100,7 +100,7 @@ class MultiCallService implements IMultiCallService {
         }/${totalChunks} for blocknumber: ${blockNumber}`
       )
       return await multiCall.all([requestChunk as any], {
-        blockHeight: blockNumber,
+        blockHeight: blockNumber
       })
     })
 
