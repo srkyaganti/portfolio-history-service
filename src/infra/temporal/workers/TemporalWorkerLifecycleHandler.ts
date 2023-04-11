@@ -1,4 +1,4 @@
-import { type NativeConnection, type Worker } from '@temporalio/worker'
+import { Worker, type NativeConnection } from '@temporalio/worker'
 import { inject, injectable, singleton } from 'tsyringe'
 import TemporalConnectionTypes from '../../../enums/TemporalConnectionTypes'
 import { WorkflowTaskQueue } from '../../../enums/Workflow'
@@ -9,53 +9,42 @@ import TemporalConnectionManager from '../connection'
 @injectable()
 class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
   private readonly workers: Worker[]
-  public constructor (
+  public constructor(
     // @inject('Logger') private readonly logger: Logger,
-    @inject('ITemporalConnectionManager') private readonly temporalConnectionManager: TemporalConnectionManager
+    @inject('ITemporalConnectionManager')
+    private readonly temporalConnectionManager: TemporalConnectionManager
   ) {
     this.workers = []
   }
 
-  public async initWorkers (): Promise<void> {
-    const connection = await this.temporalConnectionManager.getConnection(TemporalConnectionTypes.NATIVE) as NativeConnection
+  public async initWorkers(): Promise<void> {
+    const connection = (await this.temporalConnectionManager.getConnection(
+      TemporalConnectionTypes.NATIVE
+    )) as NativeConnection
 
     // Step 1: Register Workflows and Activities with the Worker and connect to
     // the Temporal server.
 
-    const workersList = [{
-      connection,
-      workflowBundle: {
-        codePath: require.resolve('./workflow-bundle.js')
+    const workersList = [
+      {
+        connection,
+        workflowBundle: {
+          codePath: require.resolve('./workflow-bundle.js'),
+        },
+        activities: [],
+        namespace: WorkflowTaskQueue.DEFAULT,
+        taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
       },
-      activities: [],
-      namespace: WorkflowTaskQueue.DEFAULT,
-      taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY
-    },
-    {
-      connection,
-      workflowBundle: {
-        codePath: require.resolve('./workflow-bundle.js')
+      {
+        connection,
+        workflowBundle: {
+          codePath: require.resolve('./workflow-bundle.js'),
+        },
+        activities: [],
+        namespace: WorkflowTaskQueue.DEFAULT,
+        taskQueue: WorkflowTaskQueue.DEFAULT,
       },
-      activities: [],
-      namespace: WorkflowTaskQueue.DEFAULT,
-      taskQueue: WorkflowTaskQueue.DEFAULT
-    }]
-    workersList.forEach((worker) => {
-      // TODO
-      // (async () => {
-      //   const createdWorker = await Worker.create(worker)
-      //   this.workers.push(createdWorker)
-      // })()
-    })
-    // await Worker.create({
-    //   connection,
-    //   workflowBundle: {
-    //     codePath: require.resolve('./workflow-bundle.js')
-    //   },
-    //   activities,
-    //   namespace: WorkflowTaskQueue.PORTFOLIO_HISTORY,
-    //   taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY
-    // })
+    ]
 
     // Worker connects to localhost by default and uses console.error for logging.
     // Customize the Worker by passing more options to create():
@@ -65,15 +54,20 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
 
     // Step 2: Start accepting tasks on the `default` queue
     console.info('Starting workers')
-    await Promise.all(workersList.map(async (worker) => {
-      await worker.run()
-    }))
+    await Promise.all(
+      workersList.map(async (worker) => {
+        const workerInstance = await Worker.create(worker)
+        await workerInstance.run()
+      })
+    )
     console.info('Workers started successfully')
   }
 
-  public async shutdownWorkers (): Promise<void> {
+  public async shutdownWorkers(): Promise<void> {
     console.info('Shutting down workers')
-    this.workers.forEach((worker) => { worker.shutdown() })
+    this.workers.forEach((worker) => {
+      worker.shutdown()
+    })
     console.info('Workers shutdown successfully')
   }
 }

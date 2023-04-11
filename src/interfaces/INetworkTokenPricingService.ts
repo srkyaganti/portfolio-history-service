@@ -3,7 +3,12 @@ import type TokenPriceDTO from '../services/NetworkTokenPricing/TokenPriceDTO'
 import { type IPricingTokenResponse } from './IPricingTokenResponse'
 
 interface INetworkTokenPricingService {
-  getTokenPriceAtNearestTimestamp: (networkId: string, tokenAddress: string, timestamp: number, symbol: string, currency?: CurrencyEnum,) => Promise<TokenPriceDTO>
+  getTokenPriceAtNearestTimestamp: (
+    networkId: string,
+    tokenAddress: string,
+    timestamp: number,
+    currency?: CurrencyEnum
+  ) => Promise<TokenPriceDTO>
 }
 
 interface INetworkTokenPricingRequest {
@@ -30,5 +35,5 @@ interface INetworkTokenPricingResponse {
 export type {
   INetworkTokenPricingService,
   INetworkTokenPricingResponse,
-  INetworkTokenPricingRequest
+  INetworkTokenPricingRequest,
 }

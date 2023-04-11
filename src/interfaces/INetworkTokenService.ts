@@ -1,6 +1,4 @@
-import type NetworkTokenDTO from '../services/NetworkToken/NetworkTokenDTO'
-
 interface INetworkTokenService {
-  fetchTokensList: (tenantId?: string) => Promise<NetworkTokenDTO[]>
+  fetchTokensList: (networkId: string, tenantId?: string) => Promise<string[]>
 }
 export { type INetworkTokenService }

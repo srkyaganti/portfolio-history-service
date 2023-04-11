@@ -8,33 +8,46 @@ import { type IBalanceMulticallRequest } from '../../interfaces/IBalanceMultical
 import { IBalanceSnapshotService } from '../../interfaces/IBalanceSnapshotService'
 import { type IMultiCallService } from '../../interfaces/IMultiCallService'
 import { type IWeb3Client } from '../../interfaces/IWeb3Client'
-import type NetworkTokenDTO from '../NetworkToken/NetworkTokenDTO'
 
 @injectable()
 @singleton()
 class MultiCallService implements IMultiCallService {
-  constructor (
+  constructor(
     @inject('IServiceConfig') private readonly config: Config,
     @inject('IWeb3JS') private readonly web3Js: IWeb3Client,
-    @inject('IBalanceSnapshotService') private readonly balanceSnapshotService: IBalanceSnapshotService
-  ) {
-  }
+    @inject('IBalanceSnapshotService')
+    private readonly balanceSnapshotService: IBalanceSnapshotService
+  ) {}
 
-  private readonly getHashKey = (networkId: string, tokenAddress: string, accountAddress: string, blockNumber: number): string => {
+  private readonly getHashKey = (
+    networkId: string,
+    tokenAddress: string,
+    accountAddress: string,
+    blockNumber: number
+  ): string => {
     const lowerTokenAddress = tokenAddress.toLowerCase()
     const lowerAccountAddress = accountAddress.toLowerCase()
 
     return `${networkId}#${lowerTokenAddress}#${lowerAccountAddress}#${blockNumber}`
   }
 
-  private readonly getMultiCallContractAddress = (networkId: string): string => {
+  private readonly getMultiCallContractAddress = (
+    networkId: string
+  ): string => {
     const networkEnumFromId = this.config.getNetworkEnumFromId(networkId)
     return this.config.multicallContractMap[networkEnumFromId]
   }
 
-  public getBalanceAtBlockForAccountsAndTokens = async (networkId: string, accounts: string[], tokens: NetworkTokenDTO[], blockNumber: number): Promise<IBalanceMulticallRequest[]> => {
+  public getBalanceAtBlockForAccountsAndTokens = async (
+    networkId: string,
+    accounts: string[],
+    tokens: string[],
+    blockNumber: number
+  ): Promise<IBalanceMulticallRequest[]> => {
     const mutliCallContractAddress = this.getMultiCallContractAddress(networkId)
-    const rpcInstance = this.web3Js.getRpcInstance(this.config.getNetworkEnumFromId(networkId))
+    const rpcInstance = this.web3Js.getRpcInstance(
+      this.config.getNetworkEnumFromId(networkId)
+    )
     const multiCall = new MultiCall(rpcInstance, mutliCallContractAddress)
 
     // const existingSnapshotsFilter = tokens.map(({ address: tokenAddress }) => {
@@ -47,20 +60,28 @@ class MultiCallService implements IMultiCallService {
     const requests: IBalanceMulticallRequest[] = []
 
     tokens.forEach((token) => {
-      const tokenAddress = this.web3Js.toChecksum(token.address)
+      const tokenAddress = this.web3Js.toChecksum(token)
 
       if (tokenAddress === false) return
 
       try {
-        const erc20Contract = this.web3Js.contract(erc20ABI as AbiItem[], tokenAddress)
+        const erc20Contract = this.web3Js.contract(
+          erc20ABI as AbiItem[],
+          tokenAddress
+        )
         accounts.forEach((accountAddress) => {
-          const key = this.getHashKey(networkId, tokenAddress, accountAddress, blockNumber)
+          const key = this.getHashKey(
+            networkId,
+            tokenAddress,
+            accountAddress,
+            blockNumber
+          )
           // TODO: filter out existing snapshots
           // if (existingSnapshotHashes.includes(key)) return
 
           requests.push({
             tokenBalance: erc20Contract.methods.balanceOf(accountAddress),
-            key
+            key,
           })
         })
       } catch (e) {
@@ -73,8 +94,14 @@ class MultiCallService implements IMultiCallService {
     const chunks = chunk(requests, 300)
     const totalChunks = chunks.length
     const asyncChunkRequest = chunks.map(async (requestChunk, idx) => {
-      console.log(`adding chunk: ${idx + 1}/${totalChunks} for blocknumber: ${blockNumber}`)
-      return await multiCall.all([requestChunk as any], { blockHeight: blockNumber })
+      console.log(
+        `adding chunk: ${
+          idx + 1
+        }/${totalChunks} for blocknumber: ${blockNumber}`
+      )
+      return await multiCall.all([requestChunk as any], {
+        blockHeight: blockNumber,
+      })
     })
 
     // TODO: prepare chunked requests
@@ -85,6 +112,4 @@ class MultiCallService implements IMultiCallService {
   }
 }
 
-export {
-  MultiCallService
-}
+export { MultiCallService }

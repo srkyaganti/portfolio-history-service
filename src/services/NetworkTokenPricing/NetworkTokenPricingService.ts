@@ -6,14 +6,24 @@ import type TokenPriceDTO from './TokenPriceDTO'
 
 @injectable()
 class NetworkTokenPricingService implements INetworkTokenPricingService {
-  constructor (
+  constructor(
     @inject('INetworkTokenPricingRepository')
     readonly networkTokenPricingRepository: INetworkTokenPricingRepository
   ) {}
 
-  async getTokenPriceAtNearestTimestamp (networkId: string, tokenAddress: string, timestamp: number, symbol: string, currency = CurrencyEnum.USD): Promise<TokenPriceDTO> {
-    console.log('fetching token price for: ', tokenAddress, timestamp, symbol)
-    return await this.networkTokenPricingRepository.getPricingByNetworkIdTokenAddressTimestamp(networkId, tokenAddress, timestamp, currency)
+  async getTokenPriceAtNearestTimestamp(
+    networkId: string,
+    tokenAddress: string,
+    timestamp: number,
+    currency = CurrencyEnum.USD
+  ): Promise<TokenPriceDTO> {
+    // console.log('fetching token price for: ', tokenAddress, timestamp, symbol)
+    return await this.networkTokenPricingRepository.getPricingByNetworkIdTokenAddressTimestamp(
+      networkId,
+      tokenAddress,
+      timestamp,
+      currency
+    )
   }
 }
 

@@ -2,21 +2,21 @@ import { inject, injectable, singleton } from 'tsyringe'
 import { type HttpClient } from '../../clients/HttpClient'
 import tokensList from '../../constants/TokensList.json'
 import { type INetworkTokenRepository } from '../../interfaces/INetworkTokenRepository'
-import NetworkTokenDTO from './NetworkTokenDTO'
 
 @singleton()
 @injectable()
 class NetworkTokenRepository implements INetworkTokenRepository {
   private readonly httpClient: HttpClient
 
-  constructor (@inject('IHttpClient') _httpClient: HttpClient) {
+  constructor(@inject('IHttpClient') _httpClient: HttpClient) {
     this.httpClient = _httpClient
   }
 
-  async fetchTokens (): Promise<NetworkTokenDTO[]> {
+  async fetchTokens(networkId: string): Promise<string[]> {
     // TODO: replace with real API call
-
-    return (tokensList).map((token) => new NetworkTokenDTO(token))
+    return tokensList
+      .filter(({ networkId: tokenNetworkId }) => tokenNetworkId === networkId)
+      .map(({ address }) => address)
   }
 }
 

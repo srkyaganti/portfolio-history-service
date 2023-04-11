@@ -3,3 +3,4 @@ interface IInterActivityFile<T> {
 
   unpack: (input: string | Buffer) => T
 }
+export type { IInterActivityFile }

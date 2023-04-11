@@ -1,20 +1,16 @@
 enum WorkflowTrigger {
   EVENT,
-  CRON
+  CRON,
 }
 
 enum WorkflowTaskQueue {
   DEFAULT = 'default',
-  PORTFOLIO_HISTORY = 'portfolio-history'
+  PORTFOLIO_HISTORY = 'portfolio-history',
 }
 
 enum WorkflowNames {
-  GENERATE_PORTFOLIO_HISTORY = 'generate-portfolio-history',
-  TEST = 'TEST'
+  GENERATE_PORTFOLIO_HISTORY = 'GenerateReportWorkflow',
+  TEST = 'Test',
 }
 
-export {
-  WorkflowTrigger,
-  WorkflowTaskQueue,
-  WorkflowNames
-}
+export { WorkflowTrigger, WorkflowTaskQueue, WorkflowNames }

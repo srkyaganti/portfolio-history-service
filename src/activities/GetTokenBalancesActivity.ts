@@ -1,25 +1,34 @@
 import { inject, injectable } from 'tsyringe'
+import { type InterActivityFileTypes } from '../enums/InterActivityFileTypes'
+import ErrorCodes from '../errors/ErrorCodes'
 import { IMultiCallService } from '../interfaces/IMultiCallService'
 import { type IActivity } from './interfaces/IActivity'
 import { type IActivityRequest } from './interfaces/IActivityRequest'
 import { type IActivityResponse } from './interfaces/IActivityResponse'
-import ErrorCodes from '../errors/ErrorCodes'
 
 interface IGetTokenBalancesActivityRequest {
   fileId: string
-
+  fileType: InterActivityFileTypes
 }
 
-interface IGetTokenBalancesActivityResponse {
-
-}
+interface IGetTokenBalancesActivityResponse {}
 
 @injectable()
-class GetTokenBalancesActivity implements IActivity<IGetTokenBalancesActivityRequest, IGetTokenBalancesActivityResponse> {
-  constructor (@inject('IMultiCallService') private readonly multiCallService: IMultiCallService) {
-  }
+class GetTokenBalancesActivity
+  implements
+    IActivity<
+      IGetTokenBalancesActivityRequest,
+      IGetTokenBalancesActivityResponse
+    >
+{
+  constructor(
+    @inject('IMultiCallService')
+    private readonly multiCallService: IMultiCallService
+  ) {}
 
-  public async run (i: IActivityRequest<IGetTokenBalancesActivityRequest>): Promise<IActivityResponse<IGetTokenBalancesActivityResponse>> {
+  public async run(
+    i: IActivityRequest<IGetTokenBalancesActivityRequest>
+  ): Promise<IActivityResponse<IGetTokenBalancesActivityResponse>> {
     /**
      * for each network
      * - perform tokens x accounts per blockNumber -> Record<blockNumber, [{ token, account }]>
@@ -32,7 +41,7 @@ class GetTokenBalancesActivity implements IActivity<IGetTokenBalancesActivityReq
 
     return {
       success: false,
-      errorCode: ErrorCodes.ACTIVITY_NOT_IMPLEMENTED
+      errorCode: ErrorCodes.ACTIVITY_NOT_IMPLEMENTED,
     }
   }
 }

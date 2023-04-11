@@ -1,11 +1,6 @@
-
 interface IFileRepository {
-
-  saveFile: (jobId: string, file: Buffer) => Promise<string>
+  saveFile: (fileId: string, file: Buffer) => Promise<string>
   getSignedFileUrl: (path: string) => Promise<string>
-
 }
 
-export {
-  type IFileRepository
-}
+export { type IFileRepository }

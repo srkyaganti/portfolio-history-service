@@ -1,6 +1,5 @@
-import type NetworkTokenDTO from '../services/NetworkToken/NetworkTokenDTO'
 interface INetworkTokenRepository {
-  fetchTokens: () => Promise<NetworkTokenDTO[]>
+  fetchTokens: (networkId: string) => Promise<string[]>
 }
 
 interface IRequestToken {
@@ -14,8 +13,4 @@ interface INetworkToken {
   symbol: string
 }
 
-export type {
-  INetworkTokenRepository,
-  INetworkToken,
-  IRequestToken
-}
+export type { INetworkTokenRepository, INetworkToken, IRequestToken }

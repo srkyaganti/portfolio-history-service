@@ -2,6 +2,7 @@ import { type Prisma } from '@prisma/client'
 import { Expose } from 'class-transformer'
 import { IsNotEmpty, IsNumber, ValidateNested } from 'class-validator'
 import { v4 as uuid4 } from 'uuid'
+import { type CurrencyEnum } from '../../enums/Currency'
 import { JobStatusEnum, type JobIntervalEnum } from '../../enums/Jobs'
 import { type IAccount } from '../../interfaces/IAccount'
 import { type IRequestToken } from '../../interfaces/INetworkTokenRepository'
@@ -10,35 +11,38 @@ class JobRequestDTO {
   @Expose()
   @ValidateNested()
   @IsNotEmpty()
-    accounts: IAccount[]
+  accounts: IAccount[]
 
   @Expose()
   @IsNumber()
   @IsNotEmpty()
-    startDate: number
+  startDate: number
 
   @Expose()
   @IsNumber()
   @IsNotEmpty()
-    endDate: number
+  endDate: number
 
   @Expose()
-    interval: JobIntervalEnum
+  currencies: CurrencyEnum[]
 
   @Expose()
-    tokens: { includes: IRequestToken[] }
+  interval: JobIntervalEnum
 
   @Expose()
-    tenant: string
+  tokens: { includes: IRequestToken[] }
 
   @Expose()
-    subTenantId: string
+  tenant: string
 
   @Expose()
-    clientRefId: string
+  subTenantId: string
 
   @Expose()
-    metadata: any
+  clientRefId: string
+
+  @Expose()
+  metadata: any
 
   // constructor (
   //   accounts: IAccount[],
@@ -65,14 +69,18 @@ class JobRequestDTO {
   //   }))
   // }
 
-  toModel (params?: Partial<{ workflowId: string, status: JobStatusEnum }>): Prisma.JobsCreateInput {
+  toModel(
+    params?: Partial<{ workflowId: string; status: JobStatusEnum }>
+  ): Prisma.JobsCreateInput {
     const workflowId = params?.workflowId ?? uuid4()
     const status = params?.status ?? JobStatusEnum.CREATED
     const orderedConfig = {
       accounts: this.accounts,
       tokens: this.tokens.includes,
       startDate: this.startDate,
-      endDate: this.endDate
+      endDate: this.endDate,
+      interval: this.interval,
+      currencies: this.currencies,
     }
     // const configHash = this.generateHashForConfig()
     return {
@@ -83,7 +91,7 @@ class JobRequestDTO {
       clientRefId: this.clientRefId,
       subTenantId: this.subTenantId,
       tenant: this.tenant,
-      metadata: this.metadata
+      metadata: this.metadata,
     }
   }
 }

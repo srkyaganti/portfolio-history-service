@@ -3,63 +3,49 @@ import { Expose } from 'class-transformer'
 
 class BalanceSnapshotDTO {
   @Expose()
-    accountAddress: string
+  accountAddress: string
 
   @Expose()
-    blockNumber: number
+  blockNumber: number
 
   @Expose()
-    accountRefId: string
+  accountRefId: string
 
   @Expose()
-    blockTimestamp: number
+  blockTimestamp: number
 
   @Expose()
-    endOfDayTimestamp: number
+  endOfDayTimestamp: number
 
   @Expose()
-    fiatBalance: string
+  hashKey: string
 
   @Expose()
-    hashKey: string
+  jobsId: string
 
   @Expose()
-    jobsId: string
+  networkId: string
 
   @Expose()
-    networkId: string
+  tokenAddress: string
 
   @Expose()
-    priceSnapshot: string
+  tokenBalance: string
 
-  @Expose()
-    tokenAddress: string
-
-  @Expose()
-    tokenBalance: string
-
-  @Expose()
-    tokenDetails: string
-
-  toModel (): Prisma.BalanceSnapshotsCreateManyInput {
+  toModel(): Prisma.BalanceSnapshotsCreateManyInput {
     return {
       accountAddress: this.accountAddress,
       accountRefId: this.accountRefId,
       blockNumber: this.blockNumber,
       blockTimestamp: this.blockTimestamp,
       endOfDayTimestamp: this.endOfDayTimestamp,
-      fiatBalance: this.fiatBalance,
       hashKey: this.hashKey,
       jobsId: this.jobsId,
       networkId: this.networkId,
-      priceSnapshot: this.priceSnapshot,
       tokenAddress: this.tokenAddress,
       tokenBalance: this.tokenBalance,
-      tokenDetails: this.tokenDetails
     }
   }
 }
 
-export {
-  BalanceSnapshotDTO
-}
+export { BalanceSnapshotDTO }

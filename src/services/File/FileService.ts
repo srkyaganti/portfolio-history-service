@@ -4,21 +4,19 @@ import { type IFileService } from '../../interfaces/IFileService'
 
 @injectable()
 class FileService implements IFileService {
-  constructor (
+  constructor(
     @inject('IFileRepository')
     private readonly fileRepository: IFileRepository
   ) {}
 
-  async saveFile (jobId: string, data: any): Promise<string> {
+  async saveFile(fileId: string, data: any): Promise<string> {
     const dataBuffer = Buffer.from(JSON.stringify(data))
-    return await this.fileRepository.saveFile(jobId, dataBuffer)
+    return await this.fileRepository.saveFile(fileId, dataBuffer)
   }
 
-  async getSignedFileUrl (fileId: string): Promise<string> {
+  async getSignedFileUrl(fileId: string): Promise<string> {
     return await this.fileRepository.getSignedFileUrl(fileId)
   }
 }
 
-export {
-  FileService
-}
+export { FileService }

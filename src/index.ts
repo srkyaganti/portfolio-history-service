@@ -1,20 +1,19 @@
 import 'reflect-metadata'
 
-import { uuid4 } from '@temporalio/workflow'
 import Fastify from 'fastify'
 import { container } from 'tsyringe'
+import { type IPrepareReportInputDataActivity } from './activities/interfaces/IPrepareReportInputDataActivity'
+import { PrepareReportInputDataActivity } from './activities/PrepareReportInputDataActivity'
 import { AWSClient } from './clients/AWSClient'
 import { HttpClient } from './clients/HttpClient'
 import Web3Client from './clients/Web3Client'
 import Config from './config'
-import { WorkflowNames } from './enums/Workflow'
 import PrismaFactory from './infra/database/Prisma'
 import TemporalConnectionManager from './infra/temporal/connection'
 import TemporalWorkerLifecycleHandler from './infra/temporal/workers/TemporalWorkerLifecycleHandler'
 import { TemporalWorkerBundler } from './infra/temporal/workers/utils'
 import { type ITemporalUtils } from './interfaces/ITemporalUtils'
 import { type ITemporalWorkers } from './interfaces/ITemporalWorkers'
-import { type ITemporalWorkflow } from './interfaces/ITemporalWorkflow'
 import JobController from './server/controllers/JobController'
 import { RouteController } from './server/controllers/RouteController'
 import WorkflowController from './server/controllers/WorkflowController'
@@ -41,10 +40,10 @@ const server = Fastify({
       target: 'pino-pretty',
       options: {
         translateTime: 'HH:MM:ss Z',
-        ignore: 'pid,hostname'
-      }
-    }
-  }
+        ignore: 'pid,hostname',
+      },
+    },
+  },
 })
 
 /**
@@ -59,24 +58,36 @@ container.register('IWeb3JS', { useClass: Web3Client })
 container.register('IAWSClient', { useClass: AWSClient })
 
 /** Services */
-container.register('IBalanceSnapshotService', { useClass: BalanceSnapshotService })
+container.register('IBalanceSnapshotService', {
+  useClass: BalanceSnapshotService,
+})
 container.register('IBlockDaterService', { useClass: BlockDaterService })
 container.register('IFileService', { useClass: FileService })
 container.register('IJobService', { useClass: JobService })
 container.register('IMultiCallService', { useClass: MultiCallService })
-container.register('INetworkTokenPricingService', { useClass: NetworkTokenPricingService })
+container.register('INetworkTokenPricingService', {
+  useClass: NetworkTokenPricingService,
+})
 container.register('INetworkTokenService', { useClass: NetworkTokenService })
 
 /** Workflows */
 container.register('IGetBalanceWorkflow', { useClass: GetBalanceWorkflow })
 
 /** Repositories */
-container.register('IBalanceSnapshotRepository', { useClass: BalanceSnapshotRepository })
-container.register('IBlockchainBlocksRepository', { useClass: BlockchainBlocksRepository })
+container.register('IBalanceSnapshotRepository', {
+  useClass: BalanceSnapshotRepository,
+})
+container.register('IBlockchainBlocksRepository', {
+  useClass: BlockchainBlocksRepository,
+})
 container.register('IFileRepository', { useClass: FileRepository })
 container.register('IJobRepository', { useClass: JobRepository })
-container.register('INetworkTokenPricingRepository', { useClass: NetworkTokenPricingRepository })
-container.register('INetworkTokenRepository', { useClass: NetworkTokenRepository })
+container.register('INetworkTokenPricingRepository', {
+  useClass: NetworkTokenPricingRepository,
+})
+container.register('INetworkTokenRepository', {
+  useClass: NetworkTokenRepository,
+})
 
 /** Controllers */
 container.register('IJobController', { useClass: JobController })
@@ -87,22 +98,32 @@ container.register('IWorkflowController', { useClass: WorkflowController })
 container.register('IBigNumberUtils', { useClass: BigNumberUtils })
 
 /** Temporal Utils */
-container.register('ITemporalConnectionManager', { useClass: TemporalConnectionManager })
+container.register('ITemporalConnectionManager', {
+  useClass: TemporalConnectionManager,
+})
 container.register('ITemporalWorkflow', { useClass: Workflows })
-container.register('ITemporalWorkers', { useClass: TemporalWorkerLifecycleHandler })
+container.register('ITemporalWorkers', {
+  useClass: TemporalWorkerLifecycleHandler,
+})
 container.register('ITemporalUtils', { useClass: TemporalWorkerBundler })
+
+/** Temporal Activities */
+container.register('IPrepareReportInputDataActivity', {
+  useClass: PrepareReportInputDataActivity,
+})
 
 /**
  * Run the server!
-*/
+ */
 ;(async (): Promise<void> => {
   try {
     /** Build Temporal Bundle */
     const temporalUtils = container.resolve<ITemporalUtils>('ITemporalUtils')
-    const temporalWorkerHandler = container.resolve<ITemporalWorkers>('ITemporalWorkers')
-
-    await temporalUtils.bundle()
-    await temporalWorkerHandler.initWorkers()
+    const temporalWorkerHandler =
+      container.resolve<ITemporalWorkers>('ITemporalWorkers')
+    console.log({ temporalUtils, temporalWorkerHandler })
+    // await temporalUtils.bundle()
+    // await temporalWorkerHandler.initWorkers()
 
     server.get('/health', async (request, reply) => {
       return { hello: 'world' }
@@ -116,20 +137,34 @@ container.register('ITemporalUtils', { useClass: TemporalWorkerBundler })
 
     // await server.register(jobRoutes, { prefix: '/api/v1/jobs' })
 
-    const routeController = container.resolve<RouteController>('IRouteController')
+    const routeController =
+      container.resolve<RouteController>('IRouteController')
     await routeController.setupRoutes(server)
 
     await server.listen({ port: 3030 })
 
     // trigger workflow
-    const WorkflowManager = container.resolve<ITemporalWorkflow>('ITemporalWorkflow')
+    // const WorkflowManager = container.resolve<ITemporalWorkflow>('ITemporalWorkflow')
+    // await WorkflowManager.pushToQueue(WorkflowNames.GENERATE_PORTFOLIO_HISTORY
+    //   , [uuid4(), { name: 'test' }])
 
-    await WorkflowManager.pushToQueue(WorkflowNames.TEST, [uuid4(), { name: 'test' }])
+    const PrepareReportInputDataActivityInstance =
+      container.resolve<IPrepareReportInputDataActivity>(
+        'IPrepareReportInputDataActivity'
+      )
+    await PrepareReportInputDataActivityInstance.run({
+      data: {
+        jobId: '30196a09-9519-4108-b1f4-0ba96de59fb4',
+        workflowId: '30196a09-9519-4108-b1f4-0ba96de59fb4',
+      },
+    })
   } catch (err) {
     server.log.error(err)
     process.exit(1)
   }
-})().catch(err => { console.log({ err }) })
+})().catch((err) => {
+  console.log({ err })
+})
 
 declare module 'fastify' {
   interface FastifyReply {
