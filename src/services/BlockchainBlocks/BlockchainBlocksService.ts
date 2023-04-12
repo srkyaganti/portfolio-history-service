@@ -10,6 +10,7 @@ class BlockchainBlocksService implements IBlockchainBlocksService {
     @inject('IBlockchainBlocksRepository')
     private readonly blockchainBlocksRepository: IBlockchainBlocksRepository
   ) {}
+
   public findBlockInCache = async (
     timestamp: number
   ): Promise<IBlockchainBlock | null> => {

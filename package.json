@@ -13,7 +13,10 @@
     "test": "tsc --build && mocha --require ts-node/register --require src/utils/testHooks.ts --watch-extensions ts 'src/**/*.test.ts'",
     "test:coverage": "nyc yarn test",
     "ci": "echo \"Error: no CI steps specified\" && exit 1",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "postinstall": "husky install",
+    "prepack": "pinst --disable",
+    "postpack": "pinst --enable"
   },
   "engines": {
     "node": ">=18.0.0"
@@ -68,14 +71,15 @@
     "eslint-plugin-n": "^15.0.0",
     "eslint-plugin-no-loops": "^0.3.0",
     "eslint-plugin-promise": "^6.0.0",
-    "husky": "^8.0.3",
+    "husky": "^8.0.0",
     "jest-mock-extended": "^3.0.3",
     "lint-staged": "^13.2.1",
     "nodemon": "^2.0.21",
     "nyc": "^15.1.0",
     "prettier": "^2.8.7",
     "prisma": "^4.12.0",
-    "typescript": "^4.9.5"
+    "typescript": "^4.9.5",
+    "pinst": "^3.0.0"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.296.0",
