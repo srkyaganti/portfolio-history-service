@@ -4,6 +4,7 @@ import TemporalConnectionTypes from '../../../enums/TemporalConnectionTypes'
 import { WorkflowTaskQueue } from '../../../enums/Workflow'
 import { type ITemporalWorkers } from '../../../interfaces/ITemporalWorkers'
 import TemporalConnectionManager from '../connection'
+import {ActivitiesFactory} from "../../../activities/ActivitiesFactory";
 
 @singleton()
 @injectable()
@@ -12,7 +13,8 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
   public constructor(
     // @inject('Logger') private readonly logger: Logger,
     @inject('ITemporalConnectionManager')
-    private readonly temporalConnectionManager: TemporalConnectionManager
+    private readonly temporalConnectionManager: TemporalConnectionManager,
+    @inject("ActivitiesFactory") private readonly activitiesFactory: ActivitiesFactory
   ) {
     this.workers = []
   }
@@ -31,7 +33,7 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
         workflowBundle: {
           codePath: require.resolve('./workflow-bundle.js')
         },
-        activities: [],
+        activities: this.activitiesFactory.activities,
         namespace: WorkflowTaskQueue.DEFAULT,
         taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY
       },

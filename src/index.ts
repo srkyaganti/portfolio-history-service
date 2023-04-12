@@ -35,6 +35,7 @@ import { MultiCallService } from './services/Web3Service/MultiCallService'
 import { BigNumberUtils } from './utils/bigNumber'
 import Workflows from './workflows'
 import { GetBalanceWorkflow } from './workflows_/GetBalanceWorkflow'
+import {ActivitiesFactory} from "./activities/ActivitiesFactory";
 
 const server = Fastify({
   logger: {
@@ -115,6 +116,11 @@ container.register('IPrepareReportInputDataActivity', {
   useClass: PrepareReportInputDataActivity
 })
 
+/** Temporal activities factory */
+container.register('ActivitiesFactory', {
+  useClass: ActivitiesFactory
+})
+
 /**
  * Run the server!
  */
@@ -127,8 +133,8 @@ container.register('IPrepareReportInputDataActivity', {
     const temporalWorkerHandler =
       container.resolve<ITemporalWorkers>('ITemporalWorkers')
     Logger.info({ temporalUtils, temporalWorkerHandler })
-    // await temporalUtils.bundle()
-    // await temporalWorkerHandler.initWorkers()
+    await temporalUtils.bundle()
+    await temporalWorkerHandler.initWorkers()
 
     server.get('/health', async (request, reply) => {
       return { hello: 'world' }
