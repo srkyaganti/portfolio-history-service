@@ -2,6 +2,7 @@
  * NOTE: Here report refers to getting balances from chain and prices from pricing-service
  * for given accounts, token settings and time range with given granularity.
  */
+import { Context } from '@temporalio/activity'
 import { groupBy } from 'lodash'
 import { inject, injectable } from 'tsyringe'
 import { InterActivityFileTypes } from '../enums/InterActivityFileTypes'
@@ -110,8 +111,10 @@ class PrepareReportInputDataActivity
      * 4. package the file and store it in a file store
      * 5. return the file id and type
      */
+    const { taskToken, activityId } = Context.current().info
+    const { jobId } = input.data
 
-    const { jobId, workflowId } = input.data
+    console.log({ jobId, activityId, taskToken })
 
     const jobData = await this.jobService.getJobById(jobId)
     if (jobData == null) {
@@ -153,7 +156,7 @@ class PrepareReportInputDataActivity
     })
 
     const savedFileId = await this.fileService.saveFile(
-      `${jobId}_${workflowId}`,
+      `${jobId}_${activityId}`,
       workflowDataSnapshot
     )
 

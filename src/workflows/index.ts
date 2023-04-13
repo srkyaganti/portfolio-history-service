@@ -27,10 +27,6 @@ class Workflows implements ITemporalWorkflow {
         taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
         trigger: WorkflowTrigger.EVENT
       },
-      [WorkflowNames.TEST]: {
-        taskQueue: WorkflowTaskQueue.DEFAULT,
-        trigger: WorkflowTrigger.EVENT
-      }
     }
   }
 
@@ -53,13 +49,13 @@ class Workflows implements ITemporalWorkflow {
   }
 
   // NOTE: This is a placeholder to create a workflow config registry to be inject workflows automatically
-  public registerWorkflow(name: string, config: IWorkflowConfig): void {
-    this.workflows[name] = config
-  }
+  // public registerWorkflow(name: string, config: IWorkflowConfig): void {
+  //   this.workflows[name] = config
+  // }
 
-  public getWorkflows(): Record<string, IWorkflowConfig> {
-    return this.workflows
-  }
+  // public getWorkflows(): Record<string, IWorkflowConfig> {
+  //   return this.workflows
+  // }
 
   public async pushToQueue(
     workflowName: string,
@@ -71,14 +67,7 @@ class Workflows implements ITemporalWorkflow {
         return await client.start(workflowName, {
           taskQueue: this.workflows[workflowName].taskQueue,
           // TODO: args[0] is not compile time/unit testable, we need to find a way to make it safe
-          workflowId: `${WorkflowNames.GENERATE_PORTFOLIO_HISTORY}_${args[0]}`,
-          args
-        })
-      }
-      case WorkflowNames.TEST: {
-        return await client.start(workflowName, {
-          taskQueue: this.workflows[workflowName].taskQueue,
-          workflowId: `${WorkflowNames.TEST}_${args[0]}`,
+          workflowId: args[0],
           args
         })
       }

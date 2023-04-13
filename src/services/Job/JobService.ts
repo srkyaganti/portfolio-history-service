@@ -2,11 +2,13 @@ import { Prisma, type Jobs } from '@prisma/client'
 import { uuid4 } from '@temporalio/workflow'
 import { inject, injectable, singleton } from 'tsyringe'
 import { JobStatusEnum } from '../../enums/Jobs'
+import { WorkflowNames } from '../../enums/Workflow'
 import ErrorCodes from '../../errors/ErrorCodes'
 import InternalError from '../../errors/InternalError'
 import { IFileService } from '../../interfaces/IFileService'
 import { type IJobRepository } from '../../interfaces/IJobRepository'
 import { type IJobService } from '../../interfaces/IJobService'
+import { ITemporalWorkflow } from '../../interfaces/ITemporalWorkflow'
 import type JobRequestDTO from './JobRequestDTO'
 
 @injectable()
@@ -16,7 +18,10 @@ class JobService implements IJobService {
     @inject('IJobRepository')
     private readonly jobRepository: IJobRepository,
     @inject('IFileService')
-    private readonly fileService: IFileService
+    private readonly fileService: IFileService,
+
+    @inject('ITemporalWorkflow')
+    private readonly WorkflowManager: ITemporalWorkflow
   ) {}
 
   // private async validateHashIsUnique (hash: string): Promise<boolean> {
@@ -45,12 +50,19 @@ class JobService implements IJobService {
 
       // TODO: replace with temporal workflow creation
       const getWorkflowJobId = async (): Promise<string> => {
+        const workflowCreateResponse = await this.WorkflowManager.pushToQueue(
+          WorkflowNames.GENERATE_PORTFOLIO_HISTORY,
+          [uuid4()]
+        )
+
+        console.log({workflowCreateResponse})
         return await new Promise((resolve) =>
           setTimeout(() => {
             resolve(uuid4())
           }, 1500)
         )
       }
+
       const workflowId = await getWorkflowJobId()
 
       const jobModel = job.toModel({

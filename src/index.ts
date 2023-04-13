@@ -2,7 +2,7 @@ import 'reflect-metadata'
 
 import Fastify from 'fastify'
 import { container } from 'tsyringe'
-import { type IPrepareReportInputDataActivity } from './activities/interfaces/IPrepareReportInputDataActivity'
+import { ActivitiesFactory } from './activities/ActivitiesFactory'
 import { PrepareReportInputDataActivity } from './activities/PrepareReportInputDataActivity'
 import { AWSClient } from './clients/AWSClient'
 import { HttpClient } from './clients/HttpClient'
@@ -34,8 +34,8 @@ import { NetworkTokenPricingService } from './services/NetworkTokenPricing/Netwo
 import { MultiCallService } from './services/Web3Service/MultiCallService'
 import { BigNumberUtils } from './utils/bigNumber'
 import Workflows from './workflows'
+import { GenerateReportWorkflow } from './workflows/GenerateReportWorkflow'
 import { GetBalanceWorkflow } from './workflows_/GetBalanceWorkflow'
-import {ActivitiesFactory} from "./activities/ActivitiesFactory";
 
 const server = Fastify({
   logger: {
@@ -73,8 +73,15 @@ container.register('INetworkTokenPricingService', {
 })
 container.register('INetworkTokenService', { useClass: NetworkTokenService })
 
-/** Workflows */
-container.register('IGetBalanceWorkflow', { useClass: GetBalanceWorkflow })
+/** Temporal Workflows */
+container.register('IGenerateReportWorkflow', {
+  useClass: GenerateReportWorkflow
+})
+
+/** Temporal Activities */
+container.register('IPrepareReportInputDataActivity', {
+  useClass: PrepareReportInputDataActivity
+})
 
 /** Repositories */
 container.register('IBalanceSnapshotRepository', {
@@ -111,14 +118,14 @@ container.register('ITemporalWorkers', {
 })
 container.register('ITemporalUtils', { useClass: TemporalWorkerBundler })
 
-/** Temporal Activities */
-container.register('IPrepareReportInputDataActivity', {
-  useClass: PrepareReportInputDataActivity
-})
-
 /** Temporal activities factory */
 container.register('ActivitiesFactory', {
   useClass: ActivitiesFactory
+})
+
+/** Dummy Workflows */
+container.register('IWorkflow<IGetBalanceWorkflow>', {
+  useClass: GetBalanceWorkflow
 })
 
 /**
@@ -129,12 +136,13 @@ container.register('ActivitiesFactory', {
 
   try {
     /** Build Temporal Bundle */
+    Logger.info('Started building Temporal bundle')
     const temporalUtils = container.resolve<ITemporalUtils>('ITemporalUtils')
     const temporalWorkerHandler =
       container.resolve<ITemporalWorkers>('ITemporalWorkers')
-    Logger.info({ temporalUtils, temporalWorkerHandler })
     await temporalUtils.bundle()
-    await temporalWorkerHandler.initWorkers()
+
+    Logger.info('Finished building Temporal bundle')
 
     server.get('/health', async (request, reply) => {
       return { hello: 'world' }
@@ -154,21 +162,7 @@ container.register('ActivitiesFactory', {
 
     await server.listen({ port: 3030 })
 
-    // trigger workflow
-    // const WorkflowManager = container.resolve<ITemporalWorkflow>('ITemporalWorkflow')
-    // await WorkflowManager.pushToQueue(WorkflowNames.GENERATE_PORTFOLIO_HISTORY
-    //   , [uuid4(), { name: 'test' }])
-
-    const PrepareReportInputDataActivityInstance =
-      container.resolve<IPrepareReportInputDataActivity>(
-        'IPrepareReportInputDataActivity'
-      )
-    await PrepareReportInputDataActivityInstance.run({
-      data: {
-        jobId: '30196a09-9519-4108-b1f4-0ba96de59fb4',
-        workflowId: '30196a09-9519-4108-b1f4-0ba96de59fb4'
-      }
-    })
+    await temporalWorkerHandler.initWorkers()
   } catch (err) {
     server.log.error(err)
     process.exit(1)

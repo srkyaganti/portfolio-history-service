@@ -1,10 +1,10 @@
-import { Worker, type NativeConnection } from '@temporalio/worker'
+import { Worker, type NativeConnection, type WorkerOptions } from '@temporalio/worker'
 import { inject, injectable, singleton } from 'tsyringe'
+import { ActivitiesFactory } from "../../../activities/ActivitiesFactory"
 import TemporalConnectionTypes from '../../../enums/TemporalConnectionTypes'
 import { WorkflowTaskQueue } from '../../../enums/Workflow'
 import { type ITemporalWorkers } from '../../../interfaces/ITemporalWorkers'
 import TemporalConnectionManager from '../connection'
-import {ActivitiesFactory} from "../../../activities/ActivitiesFactory";
 
 @singleton()
 @injectable()
@@ -27,25 +27,26 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
     // Step 1: Register Workflows and Activities with the Worker and connect to
     // the Temporal server.
 
-    const workersList = [
+    const workersList:WorkerOptions[] = [
       {
         connection,
         workflowBundle: {
           codePath: require.resolve('./workflow-bundle.js')
         },
+        // workflowsPath: require.resolve('../../../workflows/WorkflowFactory.ts'),
         activities: this.activitiesFactory.activities,
         namespace: WorkflowTaskQueue.DEFAULT,
         taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY
       },
-      {
-        connection,
-        workflowBundle: {
-          codePath: require.resolve('./workflow-bundle.js')
-        },
-        activities: [],
-        namespace: WorkflowTaskQueue.DEFAULT,
-        taskQueue: WorkflowTaskQueue.DEFAULT
-      }
+      // {
+      //   connection,
+      //   workflowBundle: {
+      //     codePath: require.resolve('./workflow-bundle.js')
+      //   },
+      //   activities: [],
+      //   namespace: WorkflowTaskQueue.DEFAULT,
+      //   taskQueue: WorkflowTaskQueue.DEFAULT
+      // }
     ]
 
     // Worker connects to localhost by default and uses console.error for logging.
