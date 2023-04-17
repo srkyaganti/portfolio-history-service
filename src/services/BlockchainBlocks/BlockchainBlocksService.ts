@@ -1,8 +1,8 @@
 import { type Blocks } from '@prisma/client'
 import { inject, injectable } from 'tsyringe'
-import { type IBlockchainBlock } from '../../interfaces/IBlockchainBlock'
-import { IBlockchainBlocksRepository } from '../../interfaces/IBlockchainBlocksRepository'
-import { type IBlockchainBlocksService } from '../../interfaces/IBlockchainBlocksService'
+import { type IBlockchainBlock } from './IBlockchainBlock'
+import { type IBlockchainBlocksRepository } from './IBlockchainBlocksRepository'
+import { type IBlockchainBlocksService } from './IBlockchainBlocksService'
 
 @injectable()
 class BlockchainBlocksService implements IBlockchainBlocksService {

@@ -1,7 +1,7 @@
 import { inject, injectable } from 'tsyringe'
 import { CurrencyEnum } from '../../enums/Currency'
-import { INetworkTokenPricingRepository } from '../../interfaces/INetworkTokenPricingRepository'
-import { type INetworkTokenPricingService } from '../../interfaces/INetworkTokenPricingService'
+import { INetworkTokenPricingRepository } from './INetworkTokenPricingRepository'
+import { type INetworkTokenPricingService } from './INetworkTokenPricingService'
 import type TokenPriceDTO from './TokenPriceDTO'
 
 @injectable()

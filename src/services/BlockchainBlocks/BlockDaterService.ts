@@ -2,11 +2,11 @@ import { plainToClass } from 'class-transformer'
 import { getTime } from 'date-fns'
 import EthDater from 'ethereum-block-by-date'
 import { container, inject, injectable, singleton } from 'tsyringe'
+import { type IWeb3Client } from '../../clients/IWeb3Client'
 import Config from '../../config'
-import { IBlockchainBlocksRepository } from '../../interfaces/IBlockchainBlocksRepository'
-import { type IBlockDaterService } from '../../interfaces/IBlockDaterService'
-import { type IWeb3Client } from '../../interfaces/IWeb3Client'
 import BlockDTO from './BlockDTO'
+import { IBlockchainBlocksRepository } from './IBlockchainBlocksRepository'
+import { type IBlockDaterService } from './IBlockDaterService'
 
 @injectable()
 @singleton()

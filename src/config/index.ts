@@ -3,11 +3,11 @@ import { CloudEnvironmentsEnum } from '../enums/CloudEnvironments'
 import { EthereumNetworksEnum } from '../enums/EthereumNetworks'
 import ErrorCodes from '../errors/ErrorCodes'
 import PortfolioHistoryServiceNonRetryableError from '../errors/PortfolioHistoryServiceNonRetryableError'
-import type IEthereumNetworkConfig from '../interfaces/IEvmNetworkConfig'
 import {
   type IServiceConfig,
   type ITemporalConfig
 } from '../interfaces/IServiceConfig'
+import { type IEthereumNetworkConfig } from './IEvmNetworkConfig'
 
 @singleton()
 class Config implements IServiceConfig {

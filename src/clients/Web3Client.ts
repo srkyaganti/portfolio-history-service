@@ -1,11 +1,10 @@
-import EthDater from 'ethereum-block-by-date'
 import { inject, injectable } from 'tsyringe'
 import Web3 from 'web3'
 import { type Contract } from 'web3-eth-contract'
 import { type AbiItem } from 'web3-utils'
 import Config from '../config'
 import { type EthereumNetworksEnum } from '../enums/EthereumNetworks'
-import { type IWeb3Client } from '../interfaces/IWeb3Client'
+import { type IWeb3Client } from './IWeb3Client'
 
 // @singleton()
 @injectable()
@@ -50,16 +49,6 @@ class Web3Client implements IWeb3Client {
       // TODO: throw error and maintian consistency in return type
       return false
     }
-  }
-
-  public getBlockAtTimestamp = async (
-    network: EthereumNetworksEnum,
-    timestamp: number
-  ): Promise<EthDater.BlockResult> => {
-    const rpcInstance = this.getRpcInstance(network)
-
-    const ethDater = new EthDater(rpcInstance)
-    return ethDater.getDate(timestamp, false)
   }
 
   public contract = (abi: AbiItem[], address: string): Contract =>

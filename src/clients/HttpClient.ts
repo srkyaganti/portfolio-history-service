@@ -46,7 +46,7 @@ export interface IHttpClient {
 @singleton()
 export class HttpClient implements IHttpClient {
   private readonly defaultTimeout = 100_000 // 100 seconds
-  private readonly defaultRetries = 3
+  private readonly defaultRetries = 5
   private readonly defaultBackoffCoefficient = 1
 
   private readonly defaultHeaders = {

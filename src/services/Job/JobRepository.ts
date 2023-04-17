@@ -2,7 +2,7 @@ import { type Jobs, type Prisma } from '@prisma/client'
 import { inject, injectable, singleton } from 'tsyringe'
 import { type JobStatusEnum } from '../../enums/Jobs'
 import CSPrismaClient from '../../infra/database/Prisma'
-import { type IJobRepository } from '../../interfaces/IJobRepository'
+import { type IJobRepository } from './IJobRepository'
 
 @injectable()
 @singleton()

@@ -4,8 +4,8 @@ import { IsNotEmpty, IsNumber, ValidateNested } from 'class-validator'
 import { v4 as uuid4 } from 'uuid'
 import { type CurrencyEnum } from '../../enums/Currency'
 import { JobStatusEnum, type JobIntervalEnum } from '../../enums/Jobs'
-import { type IAccount } from '../../interfaces/IAccount'
-import { type IRequestToken } from '../../interfaces/INetworkTokenRepository'
+import { type IRequestToken } from '../NetworkToken/INetworkTokenRepository'
+import { type IAccount } from './IAccount'
 
 class JobRequestDTO {
   @Expose()
@@ -44,31 +44,6 @@ class JobRequestDTO {
   @Expose()
   metadata: any
 
-  // constructor (
-  //   accounts: IAccount[],
-  //   tokens: IRequestToken[],
-  //   startDate: number,
-  //   endDate: number,
-  //   interval: JobIntervalEnum
-  // ) {
-  //   this.accounts = accounts
-  //   this.startDate = startDate
-  //   this.endDate = endDate
-  //   this.interval = interval
-  //   this.tokens = tokens ?? []
-  // }
-
-  // generateHashForConfig (): string {
-  //   // TODO: handle reordering of config or fields
-  //   return md5(JSON.stringify({
-  //     accounts: this.accounts,
-  //     tokens: this.tokens.includes.sort((a, b) => `${a.networkId}_${a.address}`.localeCompare(`${b.networkId}_${b.address}`)),
-  //     startDate: this.startDate,
-  //     endDate: this.endDate,
-  //     interval: this.interval
-  //   }))
-  // }
-
   toModel(
     params?: Partial<{ workflowId: string; status: JobStatusEnum }>
   ): Prisma.JobsCreateInput {
@@ -82,12 +57,10 @@ class JobRequestDTO {
       interval: this.interval,
       currencies: this.currencies
     }
-    // const configHash = this.generateHashForConfig()
     return {
       config: JSON.stringify(orderedConfig, null, 2),
       workflowId,
       status,
-      // configHash,
       clientRefId: this.clientRefId,
       subTenantId: this.subTenantId,
       tenant: this.tenant,

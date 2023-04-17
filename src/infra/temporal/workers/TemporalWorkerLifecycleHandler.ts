@@ -1,6 +1,10 @@
-import { Worker, type NativeConnection, type WorkerOptions } from '@temporalio/worker'
+import {
+  Worker,
+  type NativeConnection,
+  type WorkerOptions
+} from '@temporalio/worker'
 import { inject, injectable, singleton } from 'tsyringe'
-import { ActivitiesFactory } from "../../../activities/ActivitiesFactory"
+import { ActivitiesFactory } from '../../../activities/ActivitiesFactory'
 import TemporalConnectionTypes from '../../../enums/TemporalConnectionTypes'
 import { WorkflowTaskQueue } from '../../../enums/Workflow'
 import { type ITemporalWorkers } from '../../../interfaces/ITemporalWorkers'
@@ -14,7 +18,8 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
     // @inject('Logger') private readonly logger: Logger,
     @inject('ITemporalConnectionManager')
     private readonly temporalConnectionManager: TemporalConnectionManager,
-    @inject("ActivitiesFactory") private readonly activitiesFactory: ActivitiesFactory
+    @inject('ActivitiesFactory')
+    private readonly activitiesFactory: ActivitiesFactory
   ) {
     this.workers = []
   }
@@ -27,7 +32,7 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
     // Step 1: Register Workflows and Activities with the Worker and connect to
     // the Temporal server.
 
-    const workersList:WorkerOptions[] = [
+    const workersList: WorkerOptions[] = [
       {
         connection,
         workflowBundle: {
@@ -36,8 +41,9 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
         // workflowsPath: require.resolve('../../../workflows/WorkflowFactory.ts'),
         activities: this.activitiesFactory.activities,
         namespace: WorkflowTaskQueue.DEFAULT,
-        taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY
-      },
+        taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
+        reuseV8Context: true
+      }
       // {
       //   connection,
       //   workflowBundle: {

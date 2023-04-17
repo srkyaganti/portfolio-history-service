@@ -1,5 +1,5 @@
 import { inject, injectable } from 'tsyringe'
-import { type INetworkTokenService } from '../../interfaces/INetworkTokenService'
+import { type INetworkTokenService } from './INetworkTokenService'
 import { NetworkTokenRepository } from './NetworkTokensRepository'
 
 @injectable()

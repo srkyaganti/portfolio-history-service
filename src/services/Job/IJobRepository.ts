@@ -1,5 +1,5 @@
 import { type Jobs, type Prisma } from '@prisma/client'
-import { type JobStatusEnum } from '../enums/Jobs'
+import { type JobStatusEnum } from '../../enums/Jobs'
 
 interface IJobRepository {
   findAll: (args?: Prisma.JobsFindManyArgs) => Promise<Jobs[]>

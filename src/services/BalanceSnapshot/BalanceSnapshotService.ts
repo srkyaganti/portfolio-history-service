@@ -1,7 +1,7 @@
 import { type BalanceSnapshots, type Prisma } from '@prisma/client'
 import { inject, injectable, singleton } from 'tsyringe'
-import { IBalanceSnapshotRepository } from '../../interfaces/IBalanceSnapshotRepository'
-import { type IBalanceSnapshotService } from '../../interfaces/IBalanceSnapshotService'
+import { IBalanceSnapshotRepository } from './IBalanceSnapshotRepository'
+import { type IBalanceSnapshotService } from './IBalanceSnapshotService'
 
 @injectable()
 @singleton()
@@ -36,6 +36,14 @@ class BalanceSnapshotService implements IBalanceSnapshotService {
   ): Promise<Array<Pick<BalanceSnapshots, 'hashKey'>> | null> {
     return await this.balanceSnapshotRepository.getMatchingBalanceSnapshotsByHashKey(
       hashKey
+    )
+  }
+
+  async getBalanceSnapshotsByJobId(
+    jobId: string
+  ): Promise<BalanceSnapshots[] | null> {
+    return await this.balanceSnapshotRepository.getBalanceSnapshotsByJobId(
+      jobId
     )
   }
 }

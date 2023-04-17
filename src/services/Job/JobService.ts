@@ -5,10 +5,10 @@ import { JobStatusEnum } from '../../enums/Jobs'
 import { WorkflowNames } from '../../enums/Workflow'
 import ErrorCodes from '../../errors/ErrorCodes'
 import InternalError from '../../errors/InternalError'
-import { IFileService } from '../../interfaces/IFileService'
-import { type IJobRepository } from '../../interfaces/IJobRepository'
-import { type IJobService } from '../../interfaces/IJobService'
 import { ITemporalWorkflow } from '../../interfaces/ITemporalWorkflow'
+import { IFileService } from '../File/IFileService'
+import { type IJobRepository } from './IJobRepository'
+import { type IJobService } from './IJobService'
 import type JobRequestDTO from './JobRequestDTO'
 
 @injectable()
@@ -55,7 +55,7 @@ class JobService implements IJobService {
           [uuid4()]
         )
 
-        console.log({workflowCreateResponse})
+        console.log({ workflowCreateResponse })
         return await new Promise((resolve) =>
           setTimeout(() => {
             resolve(uuid4())

@@ -2,19 +2,19 @@
  * NOTE: Here report refers to getting balances from chain and prices from pricing-service
  * for given accounts, token settings and time range with given granularity.
  */
-import { Context } from '@temporalio/activity'
 import { groupBy } from 'lodash'
 import { inject, injectable } from 'tsyringe'
+import { type IConfig } from '../config/IConfig'
 import { InterActivityFileTypes } from '../enums/InterActivityFileTypes'
 import ErrorCodes from '../errors/ErrorCodes'
 import NonRetryableActivityError from '../errors/NonRetryableActivityError'
-import { IBlockDaterService } from '../interfaces/IBlockDaterService'
-import { type IConfig } from '../interfaces/IConfig'
-import { IFileService } from '../interfaces/IFileService'
-import { IJobService } from '../interfaces/IJobService'
-import { type IRequestToken } from '../interfaces/INetworkTokenRepository'
-import { INetworkTokenService } from '../interfaces/INetworkTokenService'
 import type BlockDTO from '../services/BlockchainBlocks/BlockDTO'
+import { IBlockDaterService } from '../services/BlockchainBlocks/IBlockDaterService'
+import { IFileService } from '../services/File/IFileService'
+import { IJobService } from '../services/Job/IJobService'
+import { type IRequestToken } from '../services/NetworkToken/INetworkTokenRepository'
+import { INetworkTokenService } from '../services/NetworkToken/INetworkTokenService'
+import { IDateUtils } from '../utils/IDateUtils'
 import { type IActivityRequest } from './interfaces/IActivityRequest'
 import { type IActivityResponse } from './interfaces/IActivityResponse'
 import {
@@ -22,6 +22,7 @@ import {
   type IPrepareReportInputDataRequest,
   type IPrepareReportInputDataResponse
 } from './interfaces/IPrepareReportInputDataActivity'
+import { PrepareReportInputDataActivityResponseDTO } from './PrepareReportInputDataActivityResponseDTO'
 
 /**
  * usable fields, others should not be used
@@ -51,7 +52,9 @@ class PrepareReportInputDataActivity
     private readonly networkTokenService: INetworkTokenService,
 
     @inject('IFileService')
-    private readonly fileService: IFileService
+    private readonly fileService: IFileService,
+    @inject('IDateUtils')
+    private readonly dateUtils: IDateUtils
   ) {}
 
   private async getFinalTokenMap(
@@ -70,8 +73,12 @@ class PrepareReportInputDataActivity
           tokenSet.add(tokenAddress)
         })
 
+        console.log({
+          includesTokensByNetwork: JSON.stringify(includesTokensByNetwork)
+        })
+
         // add tokens from custom includes
-        includesTokensByNetwork[networkId].forEach(({ address }) => {
+        ;(includesTokensByNetwork[networkId] ?? []).forEach(({ address }) => {
           tokenSet.add(address)
         })
 
@@ -111,12 +118,13 @@ class PrepareReportInputDataActivity
      * 4. package the file and store it in a file store
      * 5. return the file id and type
      */
-    const { taskToken, activityId } = Context.current().info
+    // const { taskToken, activityId } = Context.current().info
     const { jobId } = input.data
 
-    console.log({ jobId, activityId, taskToken })
+    // console.log({ jobId, activityId, taskToken })
 
     const jobData = await this.jobService.getJobById(jobId)
+
     if (jobData == null) {
       throw new NonRetryableActivityError(
         `Job ID ${jobId} not found`,
@@ -124,41 +132,66 @@ class PrepareReportInputDataActivity
       )
     }
 
-    const { accounts, tokens, currencies, interval, endDate, startDate } =
-      JSON.parse(jobData.config as string) as IConfig
+    // switch (jobData.status) {
+    //   case JobStatusEnum.CREATED:
+    //     await this.jobService.updateJobStatus(JobStatusEnum.RUNNING, jobId)
+    //     break
+    //   case JobStatusEnum.RUNNING:
+    //     throw new Error('Job is already running')
+    //   case JobStatusEnum.COMPLETED:
+    //     throw new Error('Job is already completed')
+    //   case JobStatusEnum.FAILED:
+    //     throw new Error('Job has failed')
+    //   default:
+    //     throw new Error('Job has an invalid status')
+    // }
+
+    const jobDataConfig = JSON.parse(jobData.config as string) as IConfig
 
     const uniqueNetworkList = new Set(
-      accounts.map(({ networkId }) => networkId)
+      jobDataConfig.accounts.map(({ networkId }) => networkId)
     )
 
     const uniqueNetworkListArray = Array.from(uniqueNetworkList)
 
     const finalTokensMap = await this.getFinalTokenMap(
-      tokens,
+      jobDataConfig.tokens,
       uniqueNetworkListArray
     )
+    const dateList = this.dateUtils.getStartOfMonthDateList(
+      jobDataConfig.startDate,
+      jobDataConfig.endDate
+    )
     const blocksRequestList = await this.getBlockRequests(
-      startDate,
-      endDate,
+      jobDataConfig.startDate,
+      jobDataConfig.endDate,
       uniqueNetworkListArray
     )
     const resolvedBlockNumbers = (await Promise.all(blocksRequestList)).flat(2)
 
-    const workflowDataSnapshot = JSON.stringify({
-      accounts,
+    const workflowDataSnapshot = new PrepareReportInputDataActivityResponseDTO({
+      accounts: jobDataConfig.accounts,
       blocks: resolvedBlockNumbers,
-      currencies,
-      interval,
+      currencies: jobDataConfig.currencies,
+      dateList,
+      endDate: jobDataConfig.endDate,
+      interval: jobDataConfig.interval,
       jobId,
-      endDate,
-      startDate,
+      startDate: jobDataConfig.startDate,
       tokens: Object.fromEntries(finalTokensMap.entries())
     })
 
     const savedFileId = await this.fileService.saveFile(
-      `${jobId}_${activityId}`,
+      `${jobId}_${Date.now()}`,
       workflowDataSnapshot
     )
+
+    if (savedFileId == null) {
+      return {
+        success: false,
+        errorCode: ErrorCodes.FAILED_TO_SAVE_FILE
+      }
+    }
 
     return {
       success: false,

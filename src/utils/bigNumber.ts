@@ -1,6 +1,6 @@
 import { BigNumber } from 'bignumber.js'
 import { type StringOrNumber } from '../index.types'
-import { type IBigNumberUtils } from '../interfaces/IBigNumberUtils'
+import { type IBigNumberUtils } from './IBigNumberUtils'
 
 class BigNumberUtils implements IBigNumberUtils {
   from(num: StringOrNumber): BigNumber {

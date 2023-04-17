@@ -12,8 +12,8 @@ import {
   type JobIntervalEnum,
   type JobStatusEnum
 } from '../../enums/Jobs'
-import { IJobService } from '../../interfaces/IJobService'
 import { type IRoute } from '../../interfaces/IRoute'
+import { IJobService } from '../../services/Job/IJobService'
 import JobRequestDTO from '../../services/Job/JobRequestDTO'
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires

@@ -3,11 +3,11 @@ import { chunk } from 'lodash'
 import { inject, injectable, singleton } from 'tsyringe'
 import { type AbiItem } from 'web3-utils'
 import erc20ABI from '../../abis/evm/erc20.json'
+import { type IWeb3Client } from '../../clients/IWeb3Client'
 import Config from '../../config'
-import { type IBalanceMulticallRequest } from '../../interfaces/IBalanceMulticallRequest'
-import { IBalanceSnapshotService } from '../../interfaces/IBalanceSnapshotService'
-import { type IMultiCallService } from '../../interfaces/IMultiCallService'
-import { type IWeb3Client } from '../../interfaces/IWeb3Client'
+import { IBalanceSnapshotService } from '../BalanceSnapshot/IBalanceSnapshotService'
+import { type IBalanceMulticallRequest } from './IBalanceMulticallRequest'
+import { type IMultiCallService } from './IMultiCallService'
 
 @injectable()
 @singleton()
@@ -49,13 +49,6 @@ class MultiCallService implements IMultiCallService {
       this.config.getNetworkEnumFromId(networkId)
     )
     const multiCall = new MultiCall(rpcInstance, mutliCallContractAddress)
-
-    // const existingSnapshotsFilter = tokens.map(({ address: tokenAddress }) => {
-    //   return accounts.map((accountAddress) => this.getHashKey(networkId, tokenAddress, accountAddress, blockNumber))
-    // }).flat(1)
-
-    // const existingSnapshotByHash = await this.balanceSnapshotService.getBalanceSnapshotsByHashKey(existingSnapshotsFilter)
-    // const existingSnapshotHashes = existingSnapshotByHash !== null ? existingSnapshotByHash.map(({ hashKey }) => hashKey) : []
 
     const requests: IBalanceMulticallRequest[] = []
 

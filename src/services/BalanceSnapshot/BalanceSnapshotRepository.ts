@@ -1,12 +1,15 @@
 import { type BalanceSnapshots, type Prisma } from '@prisma/client'
 import { inject, injectable } from 'tsyringe'
 import CSPrismaClient from '../../infra/database/Prisma'
-import { type IBalanceSnapshotRepository } from '../../interfaces/IBalanceSnapshotRepository'
+import { type IBalanceSnapshotRepository } from './IBalanceSnapshotRepository'
 
 @injectable()
 class BalanceSnapshotRepository implements IBalanceSnapshotRepository {
   private readonly ormInstance
-  constructor(@inject('CSPrismaClient') private readonly ORM: CSPrismaClient) {
+  constructor(
+    @inject('CSPrismaClient')
+    private readonly ORM: CSPrismaClient
+  ) {
     this.ormInstance = ORM.instance
   }
 
@@ -47,6 +50,16 @@ class BalanceSnapshotRepository implements IBalanceSnapshotRepository {
       },
       select: {
         hashKey: true
+      }
+    })
+  }
+
+  public async getBalanceSnapshotsByJobId(
+    jobId: string
+  ): Promise<BalanceSnapshots[] | null> {
+    return await this.ormInstance.balanceSnapshots.findMany({
+      where: {
+        jobsId: jobId
       }
     })
   }

@@ -1,5 +1,5 @@
-import { type CurrencyEnum } from '../enums/Currency'
-import type TokenPriceDTO from '../services/NetworkTokenPricing/TokenPriceDTO'
+import { type CurrencyEnum } from '../../enums/Currency'
+import type TokenPriceDTO from './TokenPriceDTO'
 
 interface INetworkTokenPricingRepository {
   getPricingByNetworkIdTokenAddressTimestamp: (

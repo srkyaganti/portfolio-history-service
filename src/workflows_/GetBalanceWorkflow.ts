@@ -3,38 +3,25 @@ import { plainToClass } from 'class-transformer'
 import { endOfDay } from 'date-fns'
 import { inject, injectable } from 'tsyringe'
 import { v4 as uuid4 } from 'uuid'
+import { type IConfig } from '../config/IConfig'
 import { JobStatusEnum } from '../enums/Jobs'
 import ErrorCodes from '../errors/ErrorCodes'
 import InternalError from '../errors/InternalError'
-import { type IBalanceMulticallRequest } from '../interfaces/IBalanceMulticallRequest'
-import { IBalanceSnapshotService } from '../interfaces/IBalanceSnapshotService'
-import { IBigNumberUtils } from '../interfaces/IBigNumberUtils'
-import { IBlockDaterService } from '../interfaces/IBlockDaterService'
-import { type IConfig } from '../interfaces/IConfig'
-import { IFileService } from '../interfaces/IFileService'
-import { type IJobService } from '../interfaces/IJobService'
-import { type IMultiCallService } from '../interfaces/IMultiCallService'
-import { type INetworkTokenPricingService } from '../interfaces/INetworkTokenPricingService'
-import { INetworkTokenService } from '../interfaces/INetworkTokenService'
 import { type IReportData } from '../interfaces/IReportData'
 import { BalanceSnapshotDTO } from '../services/BalanceSnapshot/BalanceDTO'
+import { IBalanceSnapshotService } from '../services/BalanceSnapshot/IBalanceSnapshotService'
 import type BlockDTO from '../services/BlockchainBlocks/BlockDTO'
+import { IBlockDaterService } from '../services/BlockchainBlocks/IBlockDaterService'
+import { IFileService } from '../services/File/IFileService'
+import { IJobService } from '../services/Job/IJobService'
+import { INetworkTokenService } from '../services/NetworkToken/INetworkTokenService'
+import { INetworkTokenPricingService } from '../services/NetworkTokenPricing/INetworkTokenPricingService'
 import type TokenPriceDTO from '../services/NetworkTokenPricing/TokenPriceDTO'
-import DateUtils from '../utils/dateUtils'
+import { type IBalanceMulticallRequest } from '../services/Web3Service/IBalanceMulticallRequest'
+import { type IMultiCallService } from '../services/Web3Service/IMultiCallService'
+import { IBigNumberUtils } from '../utils/IBigNumberUtils'
 
 // TODO: Move to config
-const tempAllowedTokens = ['DAI', 'USDC', 'USDCx', 'MATIC', 'ETH', 'WETH']
-const tempAllowedNetworks = [
-  '1',
-  '137',
-  '10',
-  '56',
-  '43114',
-  '42161',
-  '100',
-  '5'
-]
-
 @injectable()
 class GetBalanceWorkflow {
   constructor(
@@ -83,14 +70,9 @@ class GetBalanceWorkflow {
       config as string
     ) as IConfig
 
-    const dateUtils = new DateUtils()
-
     const uniqueNetworkList = new Set(
       accounts.map(({ networkId }) => networkId)
     )
-
-    const dateList = dateUtils.getStartOfMonthDateList(startDate, endDate)
-    console.log({ uniqueNetworkList, dateList })
 
     const blocksRequestList = [] as Array<Promise<BlockDTO[]>>
 

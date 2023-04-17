@@ -1,7 +1,7 @@
 import { S3Client } from '@aws-sdk/client-s3'
 import { inject, injectable, singleton } from 'tsyringe'
-import { type IAWSClient } from '../interfaces/IAWSClient'
 import { IServiceConfig } from '../interfaces/IServiceConfig'
+import { type IAWSClient } from './IAWSClient'
 
 @injectable()
 @singleton()

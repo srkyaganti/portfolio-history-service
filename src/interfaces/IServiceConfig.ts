@@ -1,6 +1,6 @@
+import { type IEthereumNetworkConfig } from '../config/IEvmNetworkConfig'
 import { type CloudEnvironmentsEnum } from '../enums/CloudEnvironments'
 import { type EthereumNetworksEnum } from '../enums/EthereumNetworks'
-import type IEthereumNetworkConfig from './IEvmNetworkConfig'
 
 interface ITemporalConfig {
   readonly clusterAddress: string

@@ -11,7 +11,7 @@ import {
 } from '../enums/Workflow'
 import { ITemporalConnectionManager } from '../interfaces/ITemporalConnectionManager'
 import { type ITemporalWorkflow } from '../interfaces/ITemporalWorkflow'
-import { type IWorkflowConfig } from '../interfaces/IWorkflowConfig'
+import { type IWorkflowConfig } from './IWorkflowConfig'
 
 @singleton()
 @injectable()
@@ -26,7 +26,7 @@ class Workflows implements ITemporalWorkflow {
       [WorkflowNames.GENERATE_PORTFOLIO_HISTORY]: {
         taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
         trigger: WorkflowTrigger.EVENT
-      },
+      }
     }
   }
 
@@ -65,10 +65,10 @@ class Workflows implements ITemporalWorkflow {
     switch (workflowName) {
       case WorkflowNames.GENERATE_PORTFOLIO_HISTORY: {
         return await client.start(workflowName, {
-          taskQueue: this.workflows[workflowName].taskQueue,
           // TODO: args[0] is not compile time/unit testable, we need to find a way to make it safe
-          workflowId: args[0],
-          args
+          args,
+          taskQueue: this.workflows[workflowName].taskQueue,
+          workflowId: args[0]
         })
       }
       default: {

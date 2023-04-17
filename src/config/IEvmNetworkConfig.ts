@@ -10,4 +10,4 @@ interface IEthereumNetworkConfig {
   currency: IEvmNetworkCurrency
 }
 
-export default IEthereumNetworkConfig
+export type { IEthereumNetworkConfig }

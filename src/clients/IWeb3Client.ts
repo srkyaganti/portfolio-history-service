@@ -4,15 +4,11 @@ import { type AbiItem } from 'web3-utils'
 import { type EthereumNetworksEnum } from '../enums/EthereumNetworks'
 
 interface IWeb3Client {
+  contract: (abi: AbiItem[], address: string) => Contract
   getRpcInstance: (network: EthereumNetworksEnum) => Web3
   getWsInstance: (network: EthereumNetworksEnum) => Web3
-  toChecksum: (address: string) => string | false
   isValidChecksum: (address: string) => boolean
-  getBlockAtTimestamp: (
-    network: EthereumNetworksEnum,
-    timestamp: number
-  ) => Promise<EthDater.BlockResult>
-  contract: (abi: AbiItem[], address: string) => Contract
+  toChecksum: (address: string) => string | false
 }
 
 export { type IWeb3Client }

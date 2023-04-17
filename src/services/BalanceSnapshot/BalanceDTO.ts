@@ -6,10 +6,10 @@ class BalanceSnapshotDTO {
   accountAddress: string
 
   @Expose()
-  blockNumber: number
+  accountRefId: string
 
   @Expose()
-  accountRefId: string
+  blockNumber: number
 
   @Expose()
   blockTimestamp: number
@@ -32,6 +32,9 @@ class BalanceSnapshotDTO {
   @Expose()
   tokenBalance: string
 
+  @Expose()
+  tokenPriceHash: string
+
   toModel(): Prisma.BalanceSnapshotsCreateManyInput {
     return {
       accountAddress: this.accountAddress,
@@ -43,7 +46,8 @@ class BalanceSnapshotDTO {
       jobsId: this.jobsId,
       networkId: this.networkId,
       tokenAddress: this.tokenAddress,
-      tokenBalance: this.tokenBalance
+      tokenBalance: this.tokenBalance,
+      tokenPriceHash: this.tokenPriceHash
     }
   }
 }
