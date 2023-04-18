@@ -1,6 +1,6 @@
 import { type Jobs } from '@prisma/client'
-import { type JobStatusEnum } from '../enums/Jobs'
-import type JobRequestDTO from '../services/Job/JobRequestDTO'
+import { type JobStatusEnum } from '../../enums/Jobs'
+import type JobRequestDTO from './JobRequestDTO'
 
 interface IJobService {
   createJob: (job: JobRequestDTO) => Promise<Jobs | null>

@@ -1,3 +1,4 @@
+import { AxiosError } from 'axios'
 import { formatISO } from 'date-fns'
 import { inject, injectable, singleton } from 'tsyringe'
 import { HttpMethod, IHttpClient } from '../../clients/HttpClient'
@@ -25,34 +26,43 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
     tokenAddress: string,
     timestamp: number,
     currency: CurrencyEnum
-  ): Promise<TokenPriceDTO> {
-    const price = await this.httpClient.call<
-      INetworkTokenPricingRequest,
-      INetworkTokenPricingResponse
-    >({
-      method: HttpMethod.POST,
-      url: `${this.config.coinshiftPricingAPIBaseUrl}/convert/`,
-      headers: {
-        'X-CLIENT-ID': 'api_user',
-        'X-CLIENT-SECRET': 'api_secret'
-      },
-      data: {
-        chain_id: networkId,
-        address: tokenAddress,
-        currency,
-        timestamp: formatISO(new Date(timestamp)),
-        include_token_info: true
-      }
-    })
-
-    if (price.statusCode === 200) {
-      return new TokenPriceDTO({
-        ...price.data.price_data,
-        token: price.data.token
+  ): Promise<TokenPriceDTO | null> {
+    try {
+      const priceResponse = await this.httpClient.call<
+        INetworkTokenPricingRequest,
+        INetworkTokenPricingResponse
+      >({
+        method: HttpMethod.POST,
+        url: `${this.config.coinshiftPricingAPIBaseUrl}/convert/`,
+        headers: {
+          'X-CLIENT-ID': 'api_user',
+          'X-CLIENT-SECRET': 'api_secret'
+        },
+        data: {
+          chain_id: networkId,
+          address: tokenAddress,
+          currency,
+          timestamp: formatISO(new Date(timestamp)),
+          include_token_info: true
+        }
       })
-    }
 
-    throw new Error('No price found')
+      if (priceResponse.statusCode === 200) {
+        return new TokenPriceDTO({
+          ...priceResponse.data.price_data,
+          token: priceResponse.data.token
+        })
+      }
+    } catch (error: AxiosError | any | unknown) {
+      if (error instanceof AxiosError) {
+        if (error.response !== null) {
+          console.log(error.response)
+        }
+      }
+      console.log('getPricingByNetworkIdTokenAddressTimestamp')
+      console.log({ error })
+    }
+    return null
   }
 }
 

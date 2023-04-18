@@ -1,4 +1,4 @@
-import type BlockDTO from '../services/BlockchainBlocks/BlockDTO'
+import type BlockDTO from './BlockDTO'
 
 interface IBlockDaterService {
   getBlockNumberFromDate: (

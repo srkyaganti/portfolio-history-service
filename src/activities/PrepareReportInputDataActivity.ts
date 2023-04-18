@@ -6,6 +6,7 @@ import { groupBy } from 'lodash'
 import { inject, injectable } from 'tsyringe'
 import { type IConfig } from '../config/IConfig'
 import { InterActivityFileTypes } from '../enums/InterActivityFileTypes'
+import { JobStatusEnum } from '../enums/Jobs'
 import ErrorCodes from '../errors/ErrorCodes'
 import NonRetryableActivityError from '../errors/NonRetryableActivityError'
 import type BlockDTO from '../services/BlockchainBlocks/BlockDTO'
@@ -73,10 +74,6 @@ class PrepareReportInputDataActivity
           tokenSet.add(tokenAddress)
         })
 
-        console.log({
-          includesTokensByNetwork: JSON.stringify(includesTokensByNetwork)
-        })
-
         // add tokens from custom includes
         ;(includesTokensByNetwork[networkId] ?? []).forEach(({ address }) => {
           tokenSet.add(address)
@@ -119,7 +116,7 @@ class PrepareReportInputDataActivity
      * 5. return the file id and type
      */
     // const { taskToken, activityId } = Context.current().info
-    const { jobId } = input.data
+    const { jobId, workflowId } = input.data
 
     // console.log({ jobId, activityId, taskToken })
 
@@ -132,19 +129,19 @@ class PrepareReportInputDataActivity
       )
     }
 
-    // switch (jobData.status) {
-    //   case JobStatusEnum.CREATED:
-    //     await this.jobService.updateJobStatus(JobStatusEnum.RUNNING, jobId)
-    //     break
-    //   case JobStatusEnum.RUNNING:
-    //     throw new Error('Job is already running')
-    //   case JobStatusEnum.COMPLETED:
-    //     throw new Error('Job is already completed')
-    //   case JobStatusEnum.FAILED:
-    //     throw new Error('Job has failed')
-    //   default:
-    //     throw new Error('Job has an invalid status')
-    // }
+    switch (jobData.status) {
+      case JobStatusEnum.CREATED:
+        await this.jobService.updateJobStatus(JobStatusEnum.RUNNING, jobId)
+        break
+      case JobStatusEnum.RUNNING:
+        throw new Error('Job is already running')
+      case JobStatusEnum.COMPLETED:
+        throw new Error('Job is already completed')
+      case JobStatusEnum.FAILED:
+        throw new Error('Job has failed')
+      default:
+        throw new Error('Job has an invalid status')
+    }
 
     const jobDataConfig = JSON.parse(jobData.config as string) as IConfig
 
@@ -181,8 +178,9 @@ class PrepareReportInputDataActivity
       tokens: Object.fromEntries(finalTokensMap.entries())
     })
 
+    const fileKey = `activity_${jobId}_${Date.now()}`
     const savedFileId = await this.fileService.saveFile(
-      `${jobId}_${Date.now()}`,
+      fileKey,
       workflowDataSnapshot
     )
 
@@ -197,6 +195,7 @@ class PrepareReportInputDataActivity
       success: false,
       errorCode: ErrorCodes.ACTIVITY_NOT_IMPLEMENTED,
       output: {
+        workflowId,
         fileId: savedFileId,
         fileType: InterActivityFileTypes.REPORT_INPUT_SNAPSHOT
       }

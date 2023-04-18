@@ -63,6 +63,12 @@ class BalanceSnapshotRepository implements IBalanceSnapshotRepository {
       }
     })
   }
+
+  public async updateMany(
+    query: Prisma.BalanceSnapshotsUpdateManyArgs
+  ): Promise<Prisma.BatchPayload> {
+    return await this.ormInstance.balanceSnapshots.updateMany(query)
+  }
 }
 
 export { BalanceSnapshotRepository }

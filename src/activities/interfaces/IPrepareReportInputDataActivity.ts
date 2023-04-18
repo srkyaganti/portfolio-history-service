@@ -16,6 +16,7 @@ interface IPrepareReportInputDataRequest {
 interface IPrepareReportInputDataResponse {
   fileId: string
   fileType: InterActivityFileTypes
+  workflowId: string
 }
 
 interface IPrepareReportInputDataActivity

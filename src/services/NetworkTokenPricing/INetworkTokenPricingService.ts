@@ -1,5 +1,8 @@
 import { type CurrencyEnum } from '../../enums/Currency'
-import { type IPricingTokenResponse } from './IPricingTokenResponse'
+import {
+  type IPricingTokenResponse,
+  type IPricingTokenSnapshotResponse
+} from './IPricingTokenResponse'
 import type TokenPriceDTO from './TokenPriceDTO'
 
 interface INetworkTokenPricingService {
@@ -8,7 +11,7 @@ interface INetworkTokenPricingService {
     tokenAddress: string,
     timestamp: number,
     currency?: CurrencyEnum
-  ) => Promise<TokenPriceDTO>
+  ) => Promise<TokenPriceDTO | null>
 }
 
 interface INetworkTokenPricingRequest {
@@ -20,15 +23,7 @@ interface INetworkTokenPricingRequest {
 }
 
 interface INetworkTokenPricingResponse {
-  price_data: {
-    currency: CurrencyEnum
-    price: number
-    provider: string
-    requested_timestamp: string
-    bucketed_timestamp: string
-    provider_last_updated_at: string
-    created_at: string
-  }
+  price_data: IPricingTokenSnapshotResponse
   token: IPricingTokenResponse
 }
 

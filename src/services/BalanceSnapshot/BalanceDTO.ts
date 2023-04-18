@@ -1,5 +1,7 @@
 import { type Prisma } from '@prisma/client'
 import { Expose } from 'class-transformer'
+import { CurrencyEnum } from '../../enums/Currency'
+import { IPricingTokenResponse } from '../NetworkTokenPricing/IPricingTokenResponse'
 
 class BalanceSnapshotDTO {
   @Expose()
@@ -35,13 +37,25 @@ class BalanceSnapshotDTO {
   @Expose()
   tokenPriceHash: string
 
+  @Expose()
+  fiatBalance: string
+
+  @Expose()
+  currency: CurrencyEnum
+
+  @Expose()
+  tokenDetails: IPricingTokenResponse
+
+  @Expose()
   toModel(): Prisma.BalanceSnapshotsCreateManyInput {
     return {
       accountAddress: this.accountAddress,
       accountRefId: this.accountRefId,
       blockNumber: this.blockNumber,
       blockTimestamp: this.blockTimestamp,
+      currency: this.currency ?? null,
       endOfDayTimestamp: this.endOfDayTimestamp,
+      fiatBalance: this.fiatBalance ?? null,
       hashKey: this.hashKey,
       jobsId: this.jobsId,
       networkId: this.networkId,

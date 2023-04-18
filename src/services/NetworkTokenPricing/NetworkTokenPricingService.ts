@@ -16,14 +16,22 @@ class NetworkTokenPricingService implements INetworkTokenPricingService {
     tokenAddress: string,
     timestamp: number,
     currency = CurrencyEnum.USD
-  ): Promise<TokenPriceDTO> {
+  ): Promise<TokenPriceDTO | null> {
     // console.log('fetching token price for: ', tokenAddress, timestamp, symbol)
-    return await this.networkTokenPricingRepository.getPricingByNetworkIdTokenAddressTimestamp(
-      networkId,
-      tokenAddress,
-      timestamp,
-      currency
-    )
+    const tokenPriceData =
+      await this.networkTokenPricingRepository.getPricingByNetworkIdTokenAddressTimestamp(
+        networkId,
+        tokenAddress,
+        timestamp,
+        currency
+      )
+    if (tokenPriceData === null) {
+      console.log(
+        `Couldn't find ${currency} token price for ${tokenAddress} at ${timestamp}`
+      )
+    }
+
+    return tokenPriceData
   }
 }
 

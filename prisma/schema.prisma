@@ -44,7 +44,7 @@ model BalanceSnapshots {
   updatedAt         DateTime @updatedAt @map("updated_at")
   fiatBalance       String?  @map("fiat_balance") @db.VarChar(45) // computed on the fly
   tokenDetails      Json?    @map("token_details") @db.Json // the same response from Price API
-  currency          String   @db.VarChar(45)
+  currency          String?  @db.VarChar(45)
   priceSnapshot     Json?    @map("price_snapshot") @db.Json // the same response from Price API
   jobsId            String?  @map("jobs_id") @db.VarChar(45)
   Jobs              Jobs?    @relation(fields: [jobsId], references: [id])
@@ -54,19 +54,18 @@ model BalanceSnapshots {
 }
 
 // prisma model to save the token price snapshot related to a balance snapshot
-// model TokenPricing {
-//   id               String             @id @unique(map: "id_UNIQUE") @default(uuid()) @db.VarChar(45)
-//   tokenAddress     String             @map("token_address") @db.VarChar(45)
-//   networkId        String             @map("network_id") @db.VarChar(10)
-//   tokenPriceHash   String             @map("token_price_hash") @db.VarChar(250)
-//   timestamp        BigInt             @db.UnsignedBigInt
-//   tokenDetails     Json?              @map("token_details") @db.Json // the same response from Price API
-//   currency         String             @db.VarChar(45)
-//   priceSnapshot    Json?              @map("price_snapshot") @db.Json // the same response from Price API
-//   BalanceSnapshots BalanceSnapshots[]
+model TokenPricing {
+  id             String @id @unique(map: "id_UNIQUE") @default(uuid()) @db.VarChar(45)
+  tokenAddress   String @map("token_address") @db.VarChar(45)
+  networkId      String @map("network_id") @db.VarChar(10)
+  tokenPriceHash String @map("token_price_hash") @db.VarChar(250)
+  timestamp      BigInt @db.UnsignedBigInt
+  tokenDetails   Json?  @map("token_details") @db.Json // the same response from Price API
+  currency       String @db.VarChar(45)
+  priceSnapshot  Json?  @map("price_snapshot") @db.Json // the same response from Price API
 
-//   @@map("token_pricing")
-// }
+  @@map("token_pricing")
+}
 
 // prisma model to save the meta information of blocks by network_id, block_number, block_timestamp
 model Blocks {

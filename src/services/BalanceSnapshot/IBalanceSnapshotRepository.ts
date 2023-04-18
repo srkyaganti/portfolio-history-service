@@ -19,6 +19,10 @@ interface IBalanceSnapshotRepository {
   getBalanceSnapshotsByJobId: (
     jobId: string
   ) => Promise<BalanceSnapshots[] | null>
+
+  updateMany: (
+    query: Prisma.BalanceSnapshotsUpdateManyArgs
+  ) => Promise<Prisma.BatchPayload>
 }
 
 export type { IBalanceSnapshotRepository }

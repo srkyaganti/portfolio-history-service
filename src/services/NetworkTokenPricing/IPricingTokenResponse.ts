@@ -1,3 +1,5 @@
+import { type CurrencyEnum } from '../../enums/Currency'
+
 interface IPricingTokenResponse {
   chain_id: string
   address: string
@@ -7,4 +9,15 @@ interface IPricingTokenResponse {
   decimals: number
   token_type: string
 }
-export type { IPricingTokenResponse }
+
+interface IPricingTokenSnapshotResponse {
+  currency: CurrencyEnum
+  price: number
+  provider: string
+  requested_timestamp: string
+  bucketed_timestamp: string
+  provider_last_updated_at: string
+  created_at: string
+}
+
+export type { IPricingTokenResponse, IPricingTokenSnapshotResponse }

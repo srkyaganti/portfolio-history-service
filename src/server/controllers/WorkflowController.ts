@@ -3,31 +3,12 @@ import {
   type FastifyReply,
   type FastifyRequest
 } from 'fastify'
-import { container, injectable, singleton } from 'tsyringe'
+import { injectable, singleton } from 'tsyringe'
 import { type IRoute } from '../../interfaces/IRoute'
-import { type GetBalanceWorkflow } from '../../workflows_/GetBalanceWorkflow'
-
-// export interface ICreateJobPostRequest {
-//   organisationId: string
-//   accounts: Array<{ networkId: number, address: string }>
-//   startDate: number
-//   endDate: number
-//   interval: JobIntervalEnum
-//   // id: string
-//   status?: JobStatusEnum
-// }
-
-// interface IGetJobByIdRequest {
-//   id: string
-// }
 
 @injectable()
 @singleton()
 class WorkflowController {
-  // constructor (@inject('IWorkflowService') private readonly workflowService: WorkflowService) {
-  //   this.workflowService = WorkflowService
-  // }
-
   private readonly routes = [
     {
       method: 'POST',
@@ -38,12 +19,8 @@ class WorkflowController {
         reply: FastifyReply
       ) => {
         const { jobId } = request.params
-        const wfs = container.resolve<GetBalanceWorkflow>('IGetBalanceWorkflow')
 
-        // TODO: Move this to Temporal Activity
-        const response = await wfs.executeJob(jobId)
-
-        return await reply.code(200).send(response)
+        return await reply.code(200).send({ jobId })
       }
     }
   ] as IRoute[]

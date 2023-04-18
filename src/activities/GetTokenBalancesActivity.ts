@@ -61,7 +61,7 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
      */
 
     const {
-      data: { fileId, fileType }
+      data: { fileId, fileType, workflowId }
     } = input
 
     const jobContextData = await this.activityFileService.getFile(
@@ -77,7 +77,7 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
       jobId
     } = jobContextData
 
-    resolvedBlocks.forEach(({ blockNumber, blockTimestamp, networkId }) => {
+    resolvedBlocks.forEach(({ blockNumber, networkId }) => {
       const currentAccounts = accounts
         .filter((account) => account.networkId === networkId)
         .map((account) => account.address)
@@ -191,7 +191,7 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
           {
             excludeExtraneousValues: true
           }
-        )
+        ).toModel()
 
         return balanceSnapshot
       })
@@ -206,17 +206,12 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
 
     console.log(`Saved ${count} balance snapshots`)
 
-    if (count > 0) {
-      return {
-        success: true,
-        output: {
-          jobId
-        }
-      }
-    }
     return {
-      success: false,
-      errorCode: ErrorCodes.ACTIVITY_NOT_IMPLEMENTED
+      success: true,
+      output: {
+        jobId,
+        workflowId
+      }
     }
   }
 }

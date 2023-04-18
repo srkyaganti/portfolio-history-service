@@ -3,6 +3,7 @@ import { ActivitiesFactory } from './activities/ActivitiesFactory'
 import { GetTokenBalancesActivity } from './activities/GetTokenBalancesActivity'
 import { GetTokenPricingActivity } from './activities/GetTokenPricingActivity'
 import { PrepareReportInputDataActivity } from './activities/PrepareReportInputDataActivity'
+import { SaveReportDataActivity } from './activities/SaveReportDataActivity'
 import { InterActivityFileFactory } from './activities/utils/InterActivityFileFactory'
 import { AWSClient } from './clients/AWSClient'
 import { HttpClient } from './clients/HttpClient'
@@ -35,7 +36,6 @@ import { BigNumberUtils } from './utils/bigNumber'
 import DateUtils from './utils/DateUtils'
 import Workflows from './workflows'
 import { GenerateReportWorkflow } from './workflows/GenerateReportWorkflow'
-import { GetBalanceWorkflow } from './workflows_/GetBalanceWorkflow'
 
 function injectDependencies(): DependencyContainer {
   /**
@@ -77,9 +77,11 @@ function injectDependencies(): DependencyContainer {
   container.register('IGetTokenBalancesActivity', {
     useClass: GetTokenBalancesActivity
   })
-
   container.register('IGetTokenPricingActivity', {
     useClass: GetTokenPricingActivity
+  })
+  container.register('ISaveReportDataActivity', {
+    useClass: SaveReportDataActivity
   })
 
   /** Repositories */
@@ -129,10 +131,6 @@ function injectDependencies(): DependencyContainer {
     useClass: ActivitiesFactory
   })
 
-  /** Dummy Workflows */
-  container.register('IWorkflow<IGetBalanceWorkflow>', {
-    useClass: GetBalanceWorkflow
-  })
   return container
 }
 

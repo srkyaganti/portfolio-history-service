@@ -4,10 +4,12 @@ import { type IActivity } from './IActivity'
 interface IGetTokenBalancesActivityRequest {
   fileId: string
   fileType: InterActivityFileTypes
+  workflowId: string
 }
 
 interface IGetTokenBalancesActivityResponse {
   jobId: string
+  workflowId: string
 }
 
 interface IGetTokenBalancesActivity

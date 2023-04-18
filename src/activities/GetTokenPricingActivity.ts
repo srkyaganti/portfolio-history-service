@@ -1,9 +1,13 @@
+import { type BalanceSnapshots, type Prisma } from '@prisma/client'
+import { getTime } from 'date-fns'
 import { chunk } from 'lodash'
 import { inject, injectable } from 'tsyringe'
 import ErrorCodes from '../errors/ErrorCodes'
 import { IBalanceSnapshotService } from '../services/BalanceSnapshot/IBalanceSnapshotService'
 import { INetworkTokenPricingService } from '../services/NetworkTokenPricing/INetworkTokenPricingService'
+import { type IPricingTokenResponse } from '../services/NetworkTokenPricing/IPricingTokenResponse'
 import type TokenPriceDTO from '../services/NetworkTokenPricing/TokenPriceDTO'
+import { IBigNumberUtils } from '../utils/IBigNumberUtils'
 import { type IActivityRequest } from './interfaces/IActivityRequest'
 import { type IActivityResponse } from './interfaces/IActivityResponse'
 import {
@@ -22,8 +26,78 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
     private readonly activityFileService: IInterActivityFileFactory,
 
     @inject('IBalanceSnapshotService')
-    private readonly balanceSnapshotService: IBalanceSnapshotService
+    private readonly balanceSnapshotService: IBalanceSnapshotService,
+
+    @inject('IBigNumberUtils')
+    private readonly bigNumberUtils: IBigNumberUtils
   ) {}
+
+  private getFiatBalanceFromTokenBalance(
+    tokenBalance: string,
+    tokenPrice: number,
+    tokenDetails: IPricingTokenResponse
+  ): string {
+    const { decimals } = tokenDetails
+    const tokenBalanceBN = this.bigNumberUtils.from(tokenBalance)
+    const tokenDecimalsBN = this.bigNumberUtils.from(10).pow(decimals)
+    const fiatBalanceBN = tokenBalanceBN
+      .multipliedBy(tokenPrice)
+      .div(tokenDecimalsBN)
+    return fiatBalanceBN.toFixed(8)
+  }
+
+  private buildUpdateDiffOfBalanceSnapshots(
+    jobId: string,
+    balanceResponses: BalanceSnapshots[],
+    pricingResponses: TokenPriceDTO[]
+  ): Prisma.BalanceSnapshotsUpdateManyArgs[] {
+    const updateDiff: Prisma.BalanceSnapshotsUpdateManyArgs[] = []
+
+    balanceResponses.forEach((balanceResponse) => {
+      const { tokenAddress, networkId, blockTimestamp, hashKey, tokenBalance } =
+        balanceResponse
+
+      const pricingResponse = pricingResponses.find((pricingResponseItem) => {
+        const blockTimestampAsNumber = Number(blockTimestamp)
+        const blockTimestampMillis = getTime(new Date(blockTimestampAsNumber))
+
+        const pricingTokenAddress =
+          pricingResponseItem.tokenDetails.address.toLowerCase()
+        const tokenAddressLowerCase = tokenAddress.toLowerCase()
+
+        return (
+          pricingTokenAddress === tokenAddressLowerCase &&
+          pricingResponseItem.tokenDetails.chain_id === networkId &&
+          pricingResponseItem.timestamp === blockTimestampMillis
+        )
+      })
+
+      if (pricingResponse === null || pricingResponse === undefined) {
+        return
+      }
+      const { tokenDetails, ...priceSnapshot } = pricingResponse
+      const priceDataDiff = {
+        fiatBalance: this.getFiatBalanceFromTokenBalance(
+          tokenBalance,
+          pricingResponse.price,
+          pricingResponse.tokenDetails
+        ),
+        priceSnapshot,
+        tokenDetails: pricingResponse.tokenDetails,
+        currency: pricingResponse.currency
+      }
+
+      updateDiff.push({
+        where: {
+          hashKey,
+          jobsId: jobId
+        },
+        data: priceDataDiff as any
+      })
+    })
+
+    return updateDiff
+  }
 
   async run(
     input: IActivityRequest<IGetTokenPricingActivityRequest>
@@ -35,13 +109,13 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
      */
 
     const {
-      data: { fileId, fileType }
+      data: { jobId, fileId, fileType, workflowId }
     } = input
 
-    const jobContextData = await this.activityFileService.getFile(
-      fileId,
-      fileType
-    )
+    // const jobContextData = await this.activityFileService.getFile(
+    //   fileId,
+    //   fileType
+    // )
 
     const pricingRequestsParams: Array<{
       networkId: string
@@ -50,7 +124,7 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
       blockTimestamp: number
     }> = []
 
-    const { jobId } = jobContextData
+    // const { jobId } = jobContextData
 
     const balanceResponses =
       await this.balanceSnapshotService.getBalanceSnapshotsByJobId(jobId)
@@ -58,7 +132,13 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
     if (balanceResponses === null) {
       return {
         success: true,
-        errorCode: ErrorCodes.NO_BALANCE_SNAPSHOTS_FOUND
+        errorCode: ErrorCodes.NO_BALANCE_SNAPSHOTS_FOUND,
+        output: {
+          fileId,
+          fileType,
+          jobId,
+          workflowId
+        }
       }
     }
 
@@ -73,34 +153,6 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
       }
     )
 
-    // resolvedBlocks.forEach(({ blockNumber, blockTimestamp, networkId }) => {
-    //   console.log(`${tokenMap[networkId].length} tokens for ${networkId}`)
-    //   tokenMap[networkId].forEach((tokenAddress) => {
-    //     pricingRequestsParams.push({
-    //       networkId,
-    //       tokenAddress,
-    //       blockTimestamp,
-    //       blockNumber
-    //     })
-    //   })
-    // })
-
-    // const getTokenPrice = (
-    //   tokenAddress: string,
-    //   networkId: string,
-    //   blockTimestamp: number,
-    //   pricingResponses: TokenPriceDTO[]
-    // ): TokenPriceDTO | undefined => {
-    //   return pricingResponses.find((obj) => {
-    //     return (
-    //       obj.tokenDetails.address.toLowerCase() ===
-    //         tokenAddress.toLowerCase() &&
-    //       obj.tokenDetails.chain_id === networkId &&
-    //       obj.timestamp === blockTimestamp
-    //     )
-    //   })
-    // }
-
     console.log(
       `Total ${pricingRequestsParams.length} pricing requests to make`
     )
@@ -110,7 +162,7 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
     const chunkResponses: Array<Promise<any>> = []
     const chunksLength = pricingRequestChunks.length
     pricingRequestChunks.forEach((chunk, i) => {
-      const pricingRequests: Array<Promise<TokenPriceDTO>> = []
+      const pricingRequests: Array<Promise<TokenPriceDTO | null>> = []
 
       chunk.forEach(({ networkId, tokenAddress, blockTimestamp }) => {
         pricingRequests.push(
@@ -127,15 +179,41 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
 
     const awaitAllChunks = await Promise.all(chunkResponses)
 
-    const pricingResponses = (await Promise.all(awaitAllChunks)).flat(2)
+    const pricingResponses = (await Promise.all(awaitAllChunks)).flat(
+      2
+    ) as TokenPriceDTO[]
 
-    console.log({
-      pricingResponses
-    })
+    const updatedBalanceSnapshotsQueries =
+      this.buildUpdateDiffOfBalanceSnapshots(
+        jobId,
+        balanceResponses,
+        pricingResponses.filter(
+          (priceResponseItem) => priceResponseItem !== null
+        )
+      )
+
+    try {
+      // TODO: chunk manually
+      const updateResponse =
+        await this.balanceSnapshotService.updateBalanceSnapshotMany(
+          updatedBalanceSnapshotsQueries
+        )
+
+      updateResponse.forEach((updateItem) => {
+        console.log(`Updated ${updateItem.count} balance snapshots`)
+      })
+    } catch (updateError) {
+      console.log({ updateError })
+    }
 
     return {
-      success: false,
-      errorCode: ErrorCodes.ACTIVITY_NOT_IMPLEMENTED
+      success: true,
+      output: {
+        jobId,
+        fileId,
+        fileType,
+        workflowId
+      }
     }
   }
 }

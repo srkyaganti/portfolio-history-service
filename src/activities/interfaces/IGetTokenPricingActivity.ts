@@ -4,10 +4,15 @@ import { type IActivity } from './IActivity'
 interface IGetTokenPricingActivityRequest {
   fileId: string
   fileType: InterActivityFileTypes
+  jobId: string
+  workflowId: string
 }
 
 interface IGetTokenPricingActivityResponse {
   fileId: string
+  fileType: InterActivityFileTypes
+  jobId: string
+  workflowId: string
 }
 
 interface IGetTokenPricingActivity

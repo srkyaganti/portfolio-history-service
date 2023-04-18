@@ -7,7 +7,7 @@ interface INetworkTokenPricingRepository {
     networkId: string,
     timestamp: number,
     currency: CurrencyEnum
-  ) => Promise<TokenPriceDTO>
+  ) => Promise<TokenPriceDTO | null>
 }
 
 export type { INetworkTokenPricingRepository }

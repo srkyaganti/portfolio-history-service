@@ -1,15 +1,22 @@
 import { type BalanceSnapshots, type Prisma } from '@prisma/client'
 import { inject, injectable, singleton } from 'tsyringe'
+import CSPrismaClient from '../../infra/database/Prisma'
 import { IBalanceSnapshotRepository } from './IBalanceSnapshotRepository'
 import { type IBalanceSnapshotService } from './IBalanceSnapshotService'
 
 @injectable()
 @singleton()
 class BalanceSnapshotService implements IBalanceSnapshotService {
+  private readonly ormInstance
   public constructor(
     @inject('IBalanceSnapshotRepository')
-    private readonly balanceSnapshotRepository: IBalanceSnapshotRepository
-  ) {}
+    private readonly balanceSnapshotRepository: IBalanceSnapshotRepository,
+
+    @inject('CSPrismaClient')
+    private readonly ORM: CSPrismaClient
+  ) {
+    this.ormInstance = ORM.instance
+  }
 
   async createBalanceSnapshot(
     balanceSnapshot: Prisma.BalanceSnapshotsCreateManyInput
@@ -45,6 +52,16 @@ class BalanceSnapshotService implements IBalanceSnapshotService {
     return await this.balanceSnapshotRepository.getBalanceSnapshotsByJobId(
       jobId
     )
+  }
+
+  async updateBalanceSnapshotMany(
+    batchQueries: Prisma.BalanceSnapshotsUpdateManyArgs[]
+  ): Promise<Prisma.BatchPayload[]> {
+    const queriesList: Array<Promise<Prisma.BatchPayload>> = []
+    batchQueries.forEach((query) => {
+      queriesList.push(this.balanceSnapshotRepository.updateMany(query))
+    })
+    return await Promise.all(queriesList)
   }
 }
 
