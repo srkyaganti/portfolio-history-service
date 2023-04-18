@@ -5,11 +5,15 @@ import { plainToClass } from 'class-transformer'
 import { addMonths, getTime } from 'date-fns'
 import 'mocha'
 import 'reflect-metadata'
+import { container } from 'tsyringe'
 import { v4 as uuid4 } from 'uuid'
 import { JobIntervalEnum } from '../../enums/Jobs'
 import PrismaFactory from '../../infra/database/Prisma'
+import { type ILogger } from '../../logger/ILogger'
 import { JobRepository } from './JobRepository'
 import JobRequestDTO from './JobRequestDTO'
+
+import { injectDependencies } from '../../dependencies'
 
 const expect = chai.expect
 const assert = chai.assert
@@ -19,8 +23,12 @@ chai.use(chaiAsPromised as any)
 describe('JobService', () => {
   const Prisma = new PrismaFactory()
   const JobRepo = new JobRepository(Prisma)
+  let logger
+
   before(async () => {
-    console.log('Resetting Database state:: ')
+    injectDependencies()
+    logger = container.resolve<ILogger>('ILogger')
+    logger.info('Resetting Database state:: ')
     await Prisma.instance.jobs.deleteMany({})
   })
 

@@ -134,4 +134,4 @@ function injectDependencies(): DependencyContainer {
   return container
 }
 
-export default injectDependencies
+export { injectDependencies }

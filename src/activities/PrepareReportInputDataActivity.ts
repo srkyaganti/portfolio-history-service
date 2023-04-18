@@ -143,7 +143,7 @@ class PrepareReportInputDataActivity
         throw new Error('Job has an invalid status')
     }
 
-    const jobDataConfig = JSON.parse(jobData.config as string) as IConfig
+    const jobDataConfig = JSON.parse(jobData.config.toString()) as IConfig
 
     const uniqueNetworkList = new Set(
       jobDataConfig.accounts.map(({ networkId }) => networkId)

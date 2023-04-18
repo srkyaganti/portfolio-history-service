@@ -23,10 +23,6 @@ class JobRepository implements IJobRepository {
     })
   }
 
-  // async findByHash (configHash: string): Promise<Jobs | null> {
-  //   return await this.ormInstance.jobs.findUnique({ where: { configHash } })
-  // }
-
   async create(job: Prisma.JobsCreateInput): Promise<Jobs> {
     return await this.ormInstance.jobs.create({
       data: job

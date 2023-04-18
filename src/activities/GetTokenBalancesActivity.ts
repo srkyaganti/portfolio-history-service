@@ -106,8 +106,6 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
 
     const balanceResponses = (await Promise.all(balanceRequests)).flat(2)
 
-    console.log({ balanceResponses })
-
     const modifiedBalanceResponses = balanceResponses
       .filter(({ tokenBalance }) => {
         // filter out undefined and null balances --
@@ -126,38 +124,7 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
         const numBlockNumber = this.bigNumberUtils.from(blockNumber).toNumber()
         const blockTimestamp = getBlockTimestamp(numBlockNumber)
 
-        // const tokenPriceData = getTokenPrice(
-        //   tokenAddress,
-        //   networkId,
-        //   blockTimestamp,
-        //   // pricingResponses
-        //   []
-        // )
-        // if (tokenPriceData === undefined)
-        //   throw new Error(
-        //     `Token Price not found ${tokenAddress} ${networkId} ${blockTimestamp}`
-        //   )
-        // const {
-        //   tokenDetails,
-        //   currency,
-        //   bucketedTimestamp,
-        //   createdAt,
-        //   price,
-        //   provider,
-        //   providerLastUpdatedAt,
-        //   requestedTimestamp
-        // } = tokenPriceData
-
-        // const decimals = tokenDetails.decimals ?? 18
-        // const symbol = tokenDetails.symbol ?? 'USD'
-        // const numDecimals = this.bigNumberUtils.from(decimals).toNumber()
         const tokenBalanceBN = this.bigNumberUtils.from(tokenBalance)
-        // const tokenBalanceInWei = tokenBalanceBN
-        //   .div(this.bigNumberUtils.from(10).pow(numDecimals))
-        //   .decimalPlaces(numDecimals)
-
-        // const fiatValue = tokenBalanceInWei.multipliedBy(price).toString()
-
         const balanceSnapshot = plainToClass(
           BalanceSnapshotDTO,
           {
@@ -172,21 +139,6 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
             tokenAddress,
             tokenBalance: tokenBalanceBN.toString(),
             tokenPriceHash
-            // fiatBalance: fiatValue,
-            // priceSnapshot: {
-            //   bucketedTimestamp,
-            //   createdAt,
-            //   currency,
-            //   price,
-            //   provider,
-            //   providerLastUpdatedAt,
-            //   requestedTimestamp
-            // },
-            // tokenDetails: {
-            //   symbol,
-            //   tokenAddress,
-            //   decimals
-            // }
           },
           {
             excludeExtraneousValues: true
