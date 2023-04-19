@@ -1,16 +1,12 @@
 import { type BalanceSnapshots, type Prisma } from '@prisma/client'
-import { inject, injectable } from 'tsyringe'
-import CSPrismaClient from '../../infra/database/Prisma'
+import PrismaFactory from '../../infra/database/Prisma'
 import { type IBalanceSnapshotRepository } from './IBalanceSnapshotRepository'
 
-@injectable()
 class BalanceSnapshotRepository implements IBalanceSnapshotRepository {
   private readonly ormInstance
-  constructor(
-    @inject('CSPrismaClient')
-    private readonly ORM: CSPrismaClient
-  ) {
-    this.ormInstance = ORM.instance
+  constructor() {
+    const PrismaFactoryInstance = new PrismaFactory()
+    this.ormInstance = PrismaFactoryInstance.instance
   }
 
   public async createMany(

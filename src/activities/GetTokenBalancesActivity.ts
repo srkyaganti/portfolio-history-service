@@ -1,51 +1,56 @@
 import { plainToClass } from 'class-transformer'
-import { inject, injectable } from 'tsyringe'
 import ErrorCodes from '../errors/ErrorCodes'
 import { BalanceSnapshotDTO } from '../services/BalanceSnapshot/BalanceDTO'
-import { IBalanceSnapshotService } from '../services/BalanceSnapshot/IBalanceSnapshotService'
-import { IBlockDaterService } from '../services/BlockchainBlocks/IBlockDaterService'
-import { IFileService } from '../services/File/IFileService'
-import { IJobService } from '../services/Job/IJobService'
+import { type IBalanceSnapshotService } from '../services/BalanceSnapshot/IBalanceSnapshotService'
+import { type IBlockDaterService } from '../services/BlockchainBlocks/IBlockDaterService'
+import { type IFileService } from '../services/File/IFileService'
+import { type IJobService } from '../services/Job/IJobService'
 import { type IBalanceMulticallRequest } from '../services/Web3Service/IBalanceMulticallRequest'
-import { IMultiCallService } from '../services/Web3Service/IMultiCallService'
-import { IBigNumberUtils } from '../utils/IBigNumberUtils'
-import { IDateUtils } from '../utils/IDateUtils'
+import { type IMultiCallService } from '../services/Web3Service/IMultiCallService'
+import { type IBigNumberUtils } from '../utils/IBigNumberUtils'
+import { type IDateUtils } from '../utils/IDateUtils'
 import { type IActivityRequest } from './interfaces/IActivityRequest'
 import { type IActivityResponse } from './interfaces/IActivityResponse'
-import { IInterActivityFileFactory } from './interfaces/IInterActivityFileFactory'
+import { type IInterActivityFileFactory } from './interfaces/IInterActivityFileFactory'
 
 import { type Prisma } from '@prisma/client'
 import { endOfDay } from 'date-fns'
 import { v4 as uuid4 } from 'uuid'
 import InternalError from '../errors/InternalError'
+import { BalanceSnapshotService } from '../services/BalanceSnapshot/BalanceSnapshotService'
+import BlockDaterService from '../services/BlockchainBlocks/BlockDaterService'
+import { FileService } from '../services/File/FileService'
+import JobService from '../services/Job/JobService'
+import { MultiCallService } from '../services/Web3Service/MultiCallService'
+import { BigNumberUtils } from '../utils/bigNumber'
+import DateUtils from '../utils/DateUtils'
 import {
   type IGetTokenBalancesActivity,
   type IGetTokenBalancesActivityRequest,
   type IGetTokenBalancesActivityResponse
 } from './interfaces/IGetTokenBalancesActivity'
+import { InterActivityFileFactory } from './utils/InterActivityFileFactory'
 
-@injectable()
 class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
-  constructor(
-    @inject('IJobService')
-    private readonly jobService: IJobService,
+  private readonly jobService: IJobService
+  private readonly blockDaterService: IBlockDaterService
+  private readonly multiCallService: IMultiCallService
+  private readonly balanceSnapshotService: IBalanceSnapshotService
+  private readonly bigNumberUtils: IBigNumberUtils
+  private readonly fileService: IFileService
+  private readonly activityFileService: IInterActivityFileFactory
+  private readonly dateUtils: IDateUtils
 
-    @inject('IBlockDaterService')
-    private readonly blockDaterService: IBlockDaterService,
-    @inject('IMultiCallService')
-    private readonly multiCallService: IMultiCallService,
-    @inject('IBalanceSnapshotService')
-    private readonly balanceSnapshotService: IBalanceSnapshotService,
-    @inject('IBigNumberUtils')
-    private readonly bigNumberUtils: IBigNumberUtils,
-
-    @inject('IFileService')
-    private readonly fileService: IFileService,
-    @inject('IInterActivityFileFactory')
-    private readonly activityFileService: IInterActivityFileFactory,
-    @inject('IDateUtils')
-    private readonly dateUtils: IDateUtils
-  ) {}
+  constructor() {
+    this.jobService = new JobService()
+    this.blockDaterService = new BlockDaterService()
+    this.multiCallService = new MultiCallService()
+    this.balanceSnapshotService = new BalanceSnapshotService()
+    this.bigNumberUtils = new BigNumberUtils()
+    this.fileService = new FileService()
+    this.activityFileService = new InterActivityFileFactory()
+    this.dateUtils = new DateUtils()
+  }
 
   public async run(
     input: IActivityRequest<IGetTokenBalancesActivityRequest>

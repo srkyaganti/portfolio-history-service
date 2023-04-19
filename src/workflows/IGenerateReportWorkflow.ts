@@ -1,7 +1,3 @@
-interface IGenerateReportWorkflow {
-    jobId: string
-}
+type IGenerateReportWorkflow = string
 
-export type {
-    IGenerateReportWorkflow
-}
+export type { IGenerateReportWorkflow }

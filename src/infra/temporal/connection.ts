@@ -3,21 +3,20 @@ import {
   NativeConnection,
   type NativeConnectionOptions
 } from '@temporalio/worker'
-import { inject, singleton } from 'tsyringe'
+import Config from '../../config'
 import TemporalConnectionTypes from '../../enums/TemporalConnectionTypes'
 import ErrorCodes from '../../errors/ErrorCodes'
 import PortfolioHistoryServiceNonRetryableError from '../../errors/PortfolioHistoryServiceNonRetryableError'
-import { IServiceConfig } from '../../interfaces/IServiceConfig'
+import { type IServiceConfig } from '../../interfaces/IServiceConfig'
 import { type ITemporalConnectionManager } from '../../interfaces/ITemporalConnectionManager'
 
-@singleton()
 class TemporalConnectionManager implements ITemporalConnectionManager {
   private readonly connectionOptions: any
+  private readonly config: IServiceConfig
 
-  public constructor(
-    @inject('IServiceConfig') private readonly config: IServiceConfig
-  ) {
-    const { temporalConfig } = config
+  public constructor() {
+    this.config = new Config()
+    const { temporalConfig } = this.config
     // const clientCrt: Buffer = Buffer.from(temporalConfig.clientCrt, 'utf8')
     // const clientKey: Buffer = Buffer.from(temporalConfig.clientKey, 'utf8')
     // const serverCaCrt: Buffer = Buffer.from(temporalConfig.serverCrt, 'utf8')

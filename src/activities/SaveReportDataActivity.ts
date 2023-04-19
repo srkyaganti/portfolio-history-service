@@ -1,9 +1,11 @@
-import { inject, injectable } from 'tsyringe'
 import { JobStatusEnum } from '../enums/Jobs'
 import ErrorCodes from '../errors/ErrorCodes'
-import { IBalanceSnapshotService } from '../services/BalanceSnapshot/IBalanceSnapshotService'
-import { IFileService } from '../services/File/IFileService'
-import { IJobService } from '../services/Job/IJobService'
+import { BalanceSnapshotService } from '../services/BalanceSnapshot/BalanceSnapshotService'
+import { type IBalanceSnapshotService } from '../services/BalanceSnapshot/IBalanceSnapshotService'
+import { FileService } from '../services/File/FileService'
+import { type IFileService } from '../services/File/IFileService'
+import { type IJobService } from '../services/Job/IJobService'
+import JobService from '../services/Job/JobService'
 import { type IActivityRequest } from './interfaces/IActivityRequest'
 import { type IActivityResponse } from './interfaces/IActivityResponse'
 import {
@@ -12,16 +14,15 @@ import {
   type ISaveReportDataActivityResponse
 } from './interfaces/ISaveReportDataActivity'
 
-@injectable()
 class SaveReportDataActivity implements ISaveReportDataActivity {
-  constructor(
-    @inject('IJobService')
-    private readonly jobService: IJobService,
-    @inject('IBalanceSnapshotService')
-    private readonly balanceSnapshotService: IBalanceSnapshotService,
-    @inject('IFileService')
-    private readonly fileService: IFileService
-  ) {}
+  private readonly jobService: IJobService
+  private readonly balanceSnapshotService: IBalanceSnapshotService
+  private readonly fileService: IFileService
+  constructor() {
+    this.jobService = new JobService()
+    this.balanceSnapshotService = new BalanceSnapshotService()
+    this.fileService = new FileService()
+  }
 
   async run(
     input: IActivityRequest<ISaveReportDataActivityRequest>

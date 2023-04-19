@@ -1,14 +1,8 @@
-import 'reflect-metadata'
-
 import Fastify from 'fastify'
-import { container } from 'tsyringe'
-
-import { getTimezoneOffset } from 'date-fns-tz'
-import { injectDependencies } from './dependencies'
-import { type ITemporalUtils } from './interfaces/ITemporalUtils'
-import { type ITemporalWorkers } from './interfaces/ITemporalWorkers'
-import { type ILogger } from './logger/ILogger'
-import { type RouteController } from './server/controllers/RouteController'
+import { TemporalWorkerLifecycleHandler } from './infra/temporal/workers/TemporalWorkerLifecycleHandler'
+import { TemporalWorkerBundler } from './infra/temporal/workers/utils'
+import { CSLogger } from './logger/Logger'
+import { RouteController } from './server/controllers/RouteController'
 
 const server = Fastify({
   logger: {
@@ -22,19 +16,16 @@ const server = Fastify({
   }
 })
 
-/** Inject necessary dependencies into the tsyringe container */
-injectDependencies()
-
 /** Run the server! */
 ;(async (): Promise<void> => {
-  const Logger = container.resolve<ILogger>('ILogger')
+  const Logger = new CSLogger()
 
   try {
     /** Build Temporal Bundle */
     Logger.info('Started building Temporal bundle')
-    const temporalUtils = container.resolve<ITemporalUtils>('ITemporalUtils')
-    const temporalWorkerHandler =
-      container.resolve<ITemporalWorkers>('ITemporalWorkers')
+    const temporalUtils = new TemporalWorkerBundler()
+    const temporalWorkerHandler = new TemporalWorkerLifecycleHandler()
+
     await temporalUtils.bundle()
 
     Logger.info('Finished building Temporal bundle')
@@ -42,9 +33,6 @@ injectDependencies()
     server.get('/health', async (request, reply) => {
       return { hello: 'world' }
     })
-
-    const gg = getTimezoneOffset('UTC')
-    console.log({ gg })
 
     // load ENV variables for development environment
     if (process.env.NODE_ENV !== 'production') {
@@ -55,14 +43,10 @@ injectDependencies()
       // await dummyDriver('62a161e1-7466-487d-8029-5a3320fd753a')
     }
 
-    // await server.register(jobRoutes, { prefix: '/api/v1/jobs' })
-
-    const routeController =
-      container.resolve<RouteController>('IRouteController')
+    const routeController = new RouteController()
     await routeController.setupRoutes(server)
 
     await server.listen({ port: 3030 })
-
     await temporalWorkerHandler.initWorkers()
   } catch (err) {
     server.log.error(err)

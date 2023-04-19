@@ -5,56 +5,21 @@ import {
   type FastifyReply,
   type FastifyRequest
 } from 'fastify'
-import { inject, injectable, singleton } from 'tsyringe'
-import {
-  type AllowedCurrenciesEnum,
-  type AllowedTenantsEnum,
-  type JobIntervalEnum,
-  type JobStatusEnum
-} from '../../enums/Jobs'
+import { type JobStatusEnum } from '../../enums/Jobs'
+
 import { type IRoute } from '../../interfaces/IRoute'
-import { IJobService } from '../../services/Job/IJobService'
+import { type IJobService } from '../../services/Job/IJobService'
 import JobRequestDTO from '../../services/Job/JobRequestDTO'
+import JobService from '../../services/Job/JobService'
+import {
+  type IGetJobByIdRequest,
+  type IPostNewJobRequest
+} from './IJobController'
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-
-export interface ICreateJobPostRequest {
-  organisationId: string
-  accounts: Array<{ networkId: string; address: string }>
-  startDate: number
-  endDate: number
-  interval: JobIntervalEnum
-  // // id: string
-  // status?: JobStatusEnum
-}
-
-interface IGetJobByIdRequest {
-  id: string
-}
-
-export interface IPostNewJobRequest {
-  tenant: AllowedTenantsEnum
-  subTenantId: string
-  clientRefId: string
-  tokens: {
-    includes: Array<{ address: string; networkId: string }>
-  }
-  accounts: Array<{ address: string; networkId: string; accountRefId: string }>
-  startDate: number
-  endDate: number
-  interval: JobIntervalEnum
-  currencies: AllowedCurrenciesEnum[]
-  metadata?: any
-}
-
-@injectable()
-@singleton()
 class JobController {
-  constructor(
-    @inject('IJobService')
-    private readonly jobService: IJobService
-  ) {
-    this.jobService = jobService
+  private readonly jobService: IJobService
+  constructor() {
+    this.jobService = new JobService()
   }
 
   private readonly routes = [

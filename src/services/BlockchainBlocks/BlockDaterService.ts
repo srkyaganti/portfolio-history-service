@@ -1,21 +1,16 @@
 import { plainToClass } from 'class-transformer'
 import { getTime } from 'date-fns'
 import EthDater from 'ethereum-block-by-date'
-import { container, inject, injectable, singleton } from 'tsyringe'
-import { type IWeb3Client } from '../../clients/IWeb3Client'
+import Web3Client from '../../clients/Web3Client'
 import Config from '../../config'
 import BlockDTO from './BlockDTO'
-import { IBlockchainBlocksRepository } from './IBlockchainBlocksRepository'
 import { type IBlockDaterService } from './IBlockDaterService'
 
-@injectable()
-@singleton()
 class BlockDaterService implements IBlockDaterService {
-  constructor(
-    @inject('IServiceConfig') private readonly config: Config,
-    @inject('IBlockchainBlocksRepository')
-    private readonly blockchainBlocksRepository: IBlockchainBlocksRepository
-  ) {}
+  private readonly config: Config
+  constructor() {
+    this.config = new Config()
+  }
 
   public async getBlockNumbersInRange(
     networkId: string,
@@ -25,9 +20,9 @@ class BlockDaterService implements IBlockDaterService {
     const formattedStartDate = getTime(startDate)
     const formattedEndDate = getTime(endDate)
     const network = this.config.getNetworkEnumFromId(networkId)
-    const web3Instance = container
-      .resolve<IWeb3Client>('IWeb3JS')
-      .getRpcInstance(network)
+
+    const web3Instance = new Web3Client().getRpcInstance(network)
+
     const EthDaterInstance = new EthDater(web3Instance)
 
     // eslint-disable-next-line @typescript-eslint/await-thenable
@@ -47,36 +42,6 @@ class BlockDaterService implements IBlockDaterService {
         networkId
       })
     )
-  }
-
-  public async getBlockNumberFromDate(
-    networkId: string,
-    timestamp: number
-  ): Promise<BlockDTO> {
-    const cachedBlock = await this.blockchainBlocksRepository.findInCache(
-      networkId,
-      timestamp
-    )
-
-    if (cachedBlock === null) {
-      const network = this.config.getNetworkEnumFromId(networkId)
-      const web3Instance = container
-        .resolve<IWeb3Client>('IWeb3JS')
-        .getRpcInstance(network)
-      const EthDaterInstance = new EthDater(web3Instance)
-
-      const block = EthDaterInstance.getDate(timestamp, true, false)
-      return plainToClass(BlockDTO, {
-        blockNumber: block.block,
-        blockTimestamp: block.timestamp,
-        networkId
-      })
-    }
-    return plainToClass(BlockDTO, {
-      blockNumber: cachedBlock.blockNumber,
-      blockTimestamp: cachedBlock.blockTimestamp,
-      networkId: cachedBlock.networkId
-    })
   }
 }
 

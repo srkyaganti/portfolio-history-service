@@ -1,4 +1,3 @@
-import { inject, injectable } from 'tsyringe'
 import Web3 from 'web3'
 import { type Contract } from 'web3-eth-contract'
 import { type AbiItem } from 'web3-utils'
@@ -6,14 +5,11 @@ import Config from '../config'
 import { type EthereumNetworksEnum } from '../enums/EthereumNetworks'
 import { type IWeb3Client } from './IWeb3Client'
 
-// @singleton()
-@injectable()
 class Web3Client implements IWeb3Client {
   private readonly web3
-
-  public constructor(
-    @inject('IServiceConfig') private readonly config: Config
-  ) {
+  private readonly config: Config
+  public constructor() {
+    this.config = new Config()
     this.web3 = new Web3()
   }
 

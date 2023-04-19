@@ -2,7 +2,6 @@ import { type Prisma } from '@prisma/client'
 import chai from 'chai'
 import chaiAsPromised from 'chai-as-promised'
 import { plainToClass } from 'class-transformer'
-import 'reflect-metadata'
 import { v4 as uuid4 } from 'uuid'
 import { CurrencyEnum } from '../../enums/Currency'
 import PrismaFactory from '../../infra/database/Prisma'
@@ -17,7 +16,7 @@ const jobId = uuid4()
 
 describe('BalanceSnapshotService', () => {
   const Prisma = new PrismaFactory()
-  const BalanceSnapshotRepo = new BalanceSnapshotRepository(Prisma)
+  const BalanceSnapshotRepo = new BalanceSnapshotRepository()
 
   before(async () => {
     console.log('Resetting Database state:: ')

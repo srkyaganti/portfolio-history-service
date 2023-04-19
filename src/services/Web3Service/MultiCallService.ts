@@ -1,23 +1,24 @@
 import { MultiCall } from 'eth-multicall'
 import { chunk } from 'lodash'
-import { inject, injectable, singleton } from 'tsyringe'
 import { type AbiItem } from 'web3-utils'
 import erc20ABI from '../../abis/evm/erc20.json'
 import { type IWeb3Client } from '../../clients/IWeb3Client'
+import Web3Client from '../../clients/Web3Client'
 import Config from '../../config'
-import { IBalanceSnapshotService } from '../BalanceSnapshot/IBalanceSnapshotService'
+import { BalanceSnapshotService } from '../BalanceSnapshot/BalanceSnapshotService'
+import { type IBalanceSnapshotService } from '../BalanceSnapshot/IBalanceSnapshotService'
 import { type IBalanceMulticallRequest } from './IBalanceMulticallRequest'
 import { type IMultiCallService } from './IMultiCallService'
 
-@injectable()
-@singleton()
 class MultiCallService implements IMultiCallService {
-  constructor(
-    @inject('IServiceConfig') private readonly config: Config,
-    @inject('IWeb3JS') private readonly web3Js: IWeb3Client,
-    @inject('IBalanceSnapshotService')
-    private readonly balanceSnapshotService: IBalanceSnapshotService
-  ) {}
+  private readonly config: Config
+  private readonly web3Js: IWeb3Client
+  private readonly balanceSnapshotService: IBalanceSnapshotService
+  constructor() {
+    this.config = new Config()
+    this.web3Js = new Web3Client()
+    this.balanceSnapshotService = new BalanceSnapshotService()
+  }
 
   private readonly getHashKey = (
     networkId: string,

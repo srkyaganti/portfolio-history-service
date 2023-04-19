@@ -1,39 +1,97 @@
 import { proxyActivities } from '@temporalio/workflow'
-import { inject, injectable, singleton } from 'tsyringe'
-import { ActivitiesFactory } from '../activities/ActivitiesFactory'
+import { type ActivitiesFactory } from '../activities/ActivitiesFactory'
 import { type IGenerateReportWorkflow } from './IGenerateReportWorkflow'
 import { type IWorkflow } from './IWorkflow'
 
-@singleton()
-@injectable()
 class GenerateReportWorkflow implements IWorkflow<IGenerateReportWorkflow> {
   private readonly activities
-
-  constructor(
-    @inject('ActivitiesFactory')
-    private readonly activitiesFactory: ActivitiesFactory
-  ) {
-    this.activities = proxyActivities<typeof activitiesFactory.activities>({
-      startToCloseTimeout: 1000 * 60 * 60 * 5,
-      retry: {
-        maximumAttempts: 10,
-        nonRetryableErrorTypes: ['NonRetryableActivityError'],
-        backoffCoefficient: 2
+  private readonly activitiesFactory: ActivitiesFactory
+  constructor() {
+    this.activities = proxyActivities<typeof this.activitiesFactory.activities>(
+      {
+        startToCloseTimeout: 1000 * 60 * 60 * 5, // 5 hours in milliseconds
+        retry: {
+          maximumAttempts: 2,
+          nonRetryableErrorTypes: ['NonRetryableActivityError'],
+          backoffCoefficient: 2
+        }
       }
-    })
+    )
   }
 
   public async execute(args: IGenerateReportWorkflow): Promise<void> {
-    const { jobId } = args
+    const jobId = args
+    const aPrepareReportInputDataActivity =
+      this.activities.prepareReportInputDataActivity
 
-    const response = await this.activities.prepareReportInputDataActivity({
+    const aGetTokenBalancesActivity = this.activities.getTokenBalancesActivity
+
+    const aGetTokenPricingActivity = this.activities.getTokenPricingActivity
+
+    const aSaveReportDataActivity = this.activities.saveReportDataActivity
+
+    const resActivity1 = await aPrepareReportInputDataActivity({
       data: {
         jobId,
-        workflowId: jobId
+        workflowId: 'test-job'
       }
     })
-    console.log({ response })
+
+    if (resActivity1.output?.fileId == null) {
+      throw new Error('fileId is null')
+    }
+
+    const resActivity2 = await aGetTokenBalancesActivity({
+      data: {
+        fileId: resActivity1.output.fileId,
+        fileType: resActivity1.output.fileType,
+        workflowId: resActivity1.output.workflowId
+      }
+    })
+
+    if (resActivity2.output?.jobId == null) {
+      throw new Error('jobId is null')
+    }
+
+    const resActivity3 = await aGetTokenPricingActivity({
+      data: {
+        jobId: resActivity2.output.jobId,
+        fileId: resActivity1.output.fileId,
+        fileType: resActivity1.output.fileType,
+        workflowId: resActivity2.output.workflowId
+      }
+    })
+
+    if (
+      resActivity3.output === undefined ||
+      resActivity3.output.jobId === null
+    ) {
+      throw new Error('jobId is null')
+    }
+
+    const resActivity4 = await aSaveReportDataActivity({
+      data: {
+        fileId: resActivity3.output.fileId,
+        fileType: resActivity3.output.fileType,
+        jobId: resActivity3.output.jobId,
+        workflowId: resActivity3.output.workflowId
+      }
+    })
+
+    console.log({ resActivity4 })
+
+    // await this.activities.prepareReportInputDataActivity({
+    //   data: {
+    //     jobId,
+    //     workflowId: jobId
+    //   }
+    // })
   }
 }
 
-export { GenerateReportWorkflow }
+async function GenerateReportWorkflowFunction(args: any): Promise<void> {
+  const generateReportWorkflow = new GenerateReportWorkflow()
+  await generateReportWorkflow.execute(args)
+}
+
+export { GenerateReportWorkflowFunction as GenerateReportWorkflow }

@@ -1,13 +1,15 @@
 import { type BalanceSnapshots, type Prisma } from '@prisma/client'
 import { getTime } from 'date-fns'
 import { chunk } from 'lodash'
-import { inject, injectable } from 'tsyringe'
 import ErrorCodes from '../errors/ErrorCodes'
-import { IBalanceSnapshotService } from '../services/BalanceSnapshot/IBalanceSnapshotService'
-import { INetworkTokenPricingService } from '../services/NetworkTokenPricing/INetworkTokenPricingService'
+import { BalanceSnapshotService } from '../services/BalanceSnapshot/BalanceSnapshotService'
+import { type IBalanceSnapshotService } from '../services/BalanceSnapshot/IBalanceSnapshotService'
+import { type INetworkTokenPricingService } from '../services/NetworkTokenPricing/INetworkTokenPricingService'
 import { type IPricingTokenResponse } from '../services/NetworkTokenPricing/IPricingTokenResponse'
+import { NetworkTokenPricingService } from '../services/NetworkTokenPricing/NetworkTokenPricingService'
 import type TokenPriceDTO from '../services/NetworkTokenPricing/TokenPriceDTO'
-import { IBigNumberUtils } from '../utils/IBigNumberUtils'
+import { BigNumberUtils } from '../utils/bigNumber'
+import { type IBigNumberUtils } from '../utils/IBigNumberUtils'
 import { type IActivityRequest } from './interfaces/IActivityRequest'
 import { type IActivityResponse } from './interfaces/IActivityResponse'
 import {
@@ -15,22 +17,21 @@ import {
   type IGetTokenPricingActivityRequest,
   type IGetTokenPricingActivityResponse
 } from './interfaces/IGetTokenPricingActivity'
-import { IInterActivityFileFactory } from './interfaces/IInterActivityFileFactory'
+import { type IInterActivityFileFactory } from './interfaces/IInterActivityFileFactory'
+import { InterActivityFileFactory } from './utils/InterActivityFileFactory'
 
-@injectable()
 class GetTokenPricingActivity implements IGetTokenPricingActivity {
-  constructor(
-    @inject('INetworkTokenPricingService')
-    private readonly networkTokenPricingService: INetworkTokenPricingService,
-    @inject('IInterActivityFileFactory')
-    private readonly activityFileService: IInterActivityFileFactory,
+  private readonly networkTokenPricingService: INetworkTokenPricingService
+  private readonly activityFileService: IInterActivityFileFactory
+  private readonly balanceSnapshotService: IBalanceSnapshotService
+  private readonly bigNumberUtils: IBigNumberUtils
 
-    @inject('IBalanceSnapshotService')
-    private readonly balanceSnapshotService: IBalanceSnapshotService,
-
-    @inject('IBigNumberUtils')
-    private readonly bigNumberUtils: IBigNumberUtils
-  ) {}
+  constructor() {
+    this.activityFileService = new InterActivityFileFactory()
+    this.networkTokenPricingService = new NetworkTokenPricingService()
+    this.balanceSnapshotService = new BalanceSnapshotService()
+    this.bigNumberUtils = new BigNumberUtils()
+  }
 
   private getFiatBalanceFromTokenBalance(
     tokenBalance: string,

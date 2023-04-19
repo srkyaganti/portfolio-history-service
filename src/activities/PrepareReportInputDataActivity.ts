@@ -3,19 +3,23 @@
  * for given accounts, token settings and time range with given granularity.
  */
 import { groupBy } from 'lodash'
-import { inject, injectable } from 'tsyringe'
 import { type IConfig } from '../config/IConfig'
 import { InterActivityFileTypes } from '../enums/InterActivityFileTypes'
 import { JobStatusEnum } from '../enums/Jobs'
 import ErrorCodes from '../errors/ErrorCodes'
 import NonRetryableActivityError from '../errors/NonRetryableActivityError'
+import BlockDaterService from '../services/BlockchainBlocks/BlockDaterService'
 import type BlockDTO from '../services/BlockchainBlocks/BlockDTO'
-import { IBlockDaterService } from '../services/BlockchainBlocks/IBlockDaterService'
-import { IFileService } from '../services/File/IFileService'
-import { IJobService } from '../services/Job/IJobService'
+import { type IBlockDaterService } from '../services/BlockchainBlocks/IBlockDaterService'
+import { FileService } from '../services/File/FileService'
+import { type IFileService } from '../services/File/IFileService'
+import { type IJobService } from '../services/Job/IJobService'
+import JobService from '../services/Job/JobService'
 import { type IRequestToken } from '../services/NetworkToken/INetworkTokenRepository'
-import { INetworkTokenService } from '../services/NetworkToken/INetworkTokenService'
-import { IDateUtils } from '../utils/IDateUtils'
+import { type INetworkTokenService } from '../services/NetworkToken/INetworkTokenService'
+import { NetworkTokenService } from '../services/NetworkToken/NetworkTokenService'
+import DateUtils from '../utils/DateUtils'
+import { type IDateUtils } from '../utils/IDateUtils'
 import { type IActivityRequest } from './interfaces/IActivityRequest'
 import { type IActivityResponse } from './interfaces/IActivityResponse'
 import {
@@ -39,24 +43,22 @@ import { PrepareReportInputDataActivityResponseDTO } from './PrepareReportInputD
  *   currencies: AllowedCurrenciesEnum[]
  */
 
-@injectable()
 class PrepareReportInputDataActivity
   implements IPrepareReportInputDataActivity
 {
-  constructor(
-    @inject('IJobService')
-    private readonly jobService: IJobService,
-    @inject('IBlockDaterService')
-    private readonly blockDaterService: IBlockDaterService,
+  private readonly jobService: IJobService
+  private readonly blockDaterService: IBlockDaterService
+  private readonly networkTokenService: INetworkTokenService
+  private readonly fileService: IFileService
+  private readonly dateUtils: IDateUtils
 
-    @inject('INetworkTokenService')
-    private readonly networkTokenService: INetworkTokenService,
-
-    @inject('IFileService')
-    private readonly fileService: IFileService,
-    @inject('IDateUtils')
-    private readonly dateUtils: IDateUtils
-  ) {}
+  constructor() {
+    this.jobService = new JobService()
+    this.blockDaterService = new BlockDaterService()
+    this.networkTokenService = new NetworkTokenService()
+    this.fileService = new FileService()
+    this.dateUtils = new DateUtils()
+  }
 
   private async getFinalTokenMap(
     tokens: IRequestToken[],
@@ -118,7 +120,7 @@ class PrepareReportInputDataActivity
     // const { taskToken, activityId } = Context.current().info
     const { jobId, workflowId } = input.data
 
-    // console.log({ jobId, activityId, taskToken })
+    console.log({ jobservice: this.jobService })
 
     const jobData = await this.jobService.getJobById(jobId)
 
@@ -143,7 +145,7 @@ class PrepareReportInputDataActivity
         throw new Error('Job has an invalid status')
     }
 
-    const jobDataConfig = JSON.parse(jobData.config.toString()) as IConfig
+    const jobDataConfig = JSON.parse(JSON.stringify(jobData.config)) as IConfig
 
     const uniqueNetworkList = new Set(
       jobDataConfig.accounts.map(({ networkId }) => networkId)

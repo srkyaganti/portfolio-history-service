@@ -1,13 +1,12 @@
-import { inject, injectable } from 'tsyringe'
-import { IFileRepository } from './IFileRepository'
+import { FileRepository } from './FileRepository'
+import { type IFileRepository } from './IFileRepository'
 import { type IFileService } from './IFileService'
 
-@injectable()
 class FileService implements IFileService {
-  constructor(
-    @inject('IFileRepository')
-    private readonly fileRepository: IFileRepository
-  ) {}
+  private readonly fileRepository: IFileRepository
+  constructor() {
+    this.fileRepository = new FileRepository()
+  }
 
   async saveFile(fileId: string, data: any): Promise<string> {
     const dataBuffer = Buffer.from(JSON.stringify(data))

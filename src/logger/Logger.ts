@@ -1,19 +1,16 @@
 import pino from 'pino'
-import { inject, injectable, singleton } from 'tsyringe'
 import Config from '../config'
 import { CloudEnvironmentsEnum } from '../enums/CloudEnvironments'
 import { type ILogger } from './ILogger'
 
-@singleton()
-@injectable()
 class Logger implements ILogger {
   private readonly logger: pino.Logger
+  private readonly config: Config
 
-  public constructor(
-    @inject('IServiceConfig') private readonly config: Config
-  ) {
+  public constructor() {
+    this.config = new Config()
     // create logger based on env variable
-    if (CloudEnvironmentsEnum.LOCAL === config.env) {
+    if (CloudEnvironmentsEnum.LOCAL === this.config.env) {
       this.logger = pino({
         transport: {
           target: 'pino-pretty',
@@ -58,4 +55,4 @@ class Logger implements ILogger {
   }
 }
 
-export default Logger
+export { Logger as CSLogger }

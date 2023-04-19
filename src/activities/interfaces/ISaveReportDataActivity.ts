@@ -1,5 +1,5 @@
 import { type InterActivityFileTypes } from '../../enums/InterActivityFileTypes'
-import { type IActivity } from '../interfaces/IActivity'
+import { type IActivity } from './IActivity'
 
 interface ISaveReportDataActivityRequest {
   fileId: string

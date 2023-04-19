@@ -1,9 +1,6 @@
 import { differenceInCalendarMonths, startOfMonth } from 'date-fns'
-import { injectable, singleton } from 'tsyringe'
 import { type IDateUtils } from './IDateUtils'
 
-@singleton()
-@injectable()
 class DateUtils implements IDateUtils {
   getToday(): Date {
     return new Date()

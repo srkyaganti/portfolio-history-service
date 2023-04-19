@@ -110,11 +110,9 @@
     "mocha": "^10.2.0",
     "pino": "^8.11.0",
     "pino-pretty": "^10.0.0",
-    "reflect-metadata": "^0.1.13",
     "sinon": "^15.0.2",
     "snakecase-keys": "^5.4.5",
     "ts-node": "^10.9.1",
-    "tsyringe": "^4.7.0",
     "uuid": "^9.0.0",
     "web3": "^1.8.2"
   },

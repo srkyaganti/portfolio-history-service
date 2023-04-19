@@ -1,21 +1,13 @@
 import { type BalanceSnapshots, type Prisma } from '@prisma/client'
-import { inject, injectable, singleton } from 'tsyringe'
-import CSPrismaClient from '../../infra/database/Prisma'
-import { IBalanceSnapshotRepository } from './IBalanceSnapshotRepository'
+import { BalanceSnapshotRepository } from './BalanceSnapshotRepository'
+import { type IBalanceSnapshotRepository } from './IBalanceSnapshotRepository'
 import { type IBalanceSnapshotService } from './IBalanceSnapshotService'
 
-@injectable()
-@singleton()
 class BalanceSnapshotService implements IBalanceSnapshotService {
-  private readonly ormInstance
-  public constructor(
-    @inject('IBalanceSnapshotRepository')
-    private readonly balanceSnapshotRepository: IBalanceSnapshotRepository,
+  private readonly balanceSnapshotRepository: IBalanceSnapshotRepository
 
-    @inject('CSPrismaClient')
-    private readonly ORM: CSPrismaClient
-  ) {
-    this.ormInstance = ORM.instance
+  constructor() {
+    this.balanceSnapshotRepository = new BalanceSnapshotRepository()
   }
 
   async createBalanceSnapshot(

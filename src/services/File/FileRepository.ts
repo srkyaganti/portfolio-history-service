@@ -1,25 +1,22 @@
 import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
-import { type File } from 'buffer'
-import { inject, injectable } from 'tsyringe'
-import { IAWSClient } from '../../clients/IAWSClient'
-import { IServiceConfig } from '../../interfaces/IServiceConfig'
+import { AWSClient } from '../../clients/AWSClient'
+import { type IAWSClient } from '../../clients/IAWSClient'
+import Config from '../../config'
+import { type IServiceConfig } from '../../interfaces/IServiceConfig'
 import { type IFileRepository } from './IFileRepository'
 
-@injectable()
 class FileRepository implements IFileRepository {
   private readonly bucketName: string
-  constructor(
-    @inject('IServiceConfig')
-    private readonly config: IServiceConfig,
-
-    @inject('IAWSClient')
-    private readonly awsClient: IAWSClient
-  ) {
+  private readonly config: IServiceConfig
+  private readonly awsClient: IAWSClient
+  constructor() {
+    this.config = new Config()
+    this.awsClient = new AWSClient()
     this.bucketName = this.config.AWS_PORTFOLIO_HISTORY_BUCKET_NAME
   }
 
-  private async saveFileToDisk(file: File): Promise<void> {}
+  // private async saveFileToDisk(file: File): Promise<void> {}
   private async saveFileToS3(fileId: string, file: Buffer): Promise<string> {
     const now = Date.now()
     const directoryPath = this.config.AWS_PORTFOLIO_HISTORY_DIRECTORY_PATH

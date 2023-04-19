@@ -1,71 +1,59 @@
 import { Prisma, type Jobs } from '@prisma/client'
 import { uuid4 } from '@temporalio/workflow'
-import { inject, injectable, singleton } from 'tsyringe'
 import { JobStatusEnum } from '../../enums/Jobs'
 import { WorkflowNames } from '../../enums/Workflow'
 import ErrorCodes from '../../errors/ErrorCodes'
 import InternalError from '../../errors/InternalError'
-import { ITemporalWorkflow } from '../../interfaces/ITemporalWorkflow'
-import { IFileService } from '../File/IFileService'
+import { type ITemporalWorkflow } from '../../interfaces/ITemporalWorkflow'
+import Workflows from '../../workflows'
+import { FileService } from '../File/FileService'
+import { type IFileService } from '../File/IFileService'
 import { type IJobRepository } from './IJobRepository'
 import { type IJobService } from './IJobService'
+import { JobRepository } from './JobRepository'
 import type JobRequestDTO from './JobRequestDTO'
 
-@injectable()
-@singleton()
 class JobService implements IJobService {
-  public constructor(
-    @inject('IJobRepository')
-    private readonly jobRepository: IJobRepository,
-    @inject('IFileService')
-    private readonly fileService: IFileService,
+  private readonly jobRepository: IJobRepository
+  private readonly fileService: IFileService
+  private readonly WorkflowManager: ITemporalWorkflow
 
-    @inject('ITemporalWorkflow')
-    private readonly WorkflowManager: ITemporalWorkflow
-  ) {}
-
-  // private async validateHashIsUnique (hash: string): Promise<boolean> {
-  //   const job = await this.jobRepository.findByHash(hash)
-  //   if (job !== null) {
-  //     throw new InternalError('Report with the same configuration already exists', ErrorCodes.DUPLICATE_REQUEST)
-  //   }
-  //   return true
-  // }
+  public constructor() {
+    this.jobRepository = new JobRepository()
+    this.fileService = new FileService()
+    this.WorkflowManager = new Workflows()
+  }
 
   public async createJob(job: JobRequestDTO): Promise<Jobs | null> {
+    const reqID = uuid4()
     try {
       // ✅                                   # ❌
       // create temporal workflow             # enter request to db
       // get workflow Id                      # create workflow
       // create job in db with workflow id    # update job with workflow id
 
-      // const hash = job.generateHashForConfig()
-      // const validateHashIsUnique = await this.validateHashIsUnique(hash)
-
-      /**
-       * TODO: validate
-       * - account exists in coinshift_core organisation
-       * - organisation coinshift_core reporting limits are not exceeded
-       */
-
       // TODO: replace with temporal workflow creation
       const getWorkflowJobId = async (): Promise<string> => {
-        const workflowCreateResponse = await this.WorkflowManager.pushToQueue(
-          WorkflowNames.GENERATE_PORTFOLIO_HISTORY,
-          [uuid4()]
-        )
-
-        console.log({ workflowCreateResponse })
-        return await new Promise((resolve) =>
-          setTimeout(() => {
-            resolve(uuid4())
-          }, 1500)
+        try {
+          const workflowCreateResponse = await this.WorkflowManager.pushToQueue(
+            WorkflowNames.GENERATE_PORTFOLIO_HISTORY,
+            [reqID]
+          )
+          const { workflowId } = workflowCreateResponse
+          return workflowId
+        } catch (err) {
+          console.log({ err })
+        }
+        throw new InternalError(
+          "Couldn't create workflow",
+          ErrorCodes.INTERNAL_ERROR
         )
       }
 
       const workflowId = await getWorkflowJobId()
 
       const jobModel = job.toModel({
+        id: reqID,
         workflowId,
         status: JobStatusEnum.CREATED
       })
@@ -74,6 +62,7 @@ class JobService implements IJobService {
       return createJobResponse
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        console.info(e)
         if (e.code === 'P2002') {
           throw new InternalError(
             'Report with the same configuration already exists',

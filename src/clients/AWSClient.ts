@@ -1,17 +1,14 @@
 import { S3Client } from '@aws-sdk/client-s3'
-import { inject, injectable, singleton } from 'tsyringe'
-import { IServiceConfig } from '../interfaces/IServiceConfig'
+import Config from '../config'
+import { type IServiceConfig } from '../interfaces/IServiceConfig'
 import { type IAWSClient } from './IAWSClient'
 
-@injectable()
-@singleton()
 class AWSClient implements IAWSClient {
   s3: S3Client
+  private readonly config: IServiceConfig
 
-  constructor(
-    @inject('IServiceConfig')
-    private readonly config: IServiceConfig
-  ) {
+  constructor() {
+    this.config = new Config()
     this.s3 = new S3Client({
       region: this.config.AWS_REGION
     })

@@ -10,7 +10,7 @@ enum WorkflowTaskQueue {
 
 enum WorkflowNames {
   GENERATE_PORTFOLIO_HISTORY = 'GenerateReportWorkflow',
+  TEST_WORKFLOW = 'TestWorkflowFunction'
 }
 
-export { WorkflowTrigger, WorkflowTaskQueue, WorkflowNames };
-
+export { WorkflowTrigger, WorkflowTaskQueue, WorkflowNames }

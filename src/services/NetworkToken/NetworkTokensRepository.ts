@@ -1,15 +1,12 @@
-import { inject, injectable, singleton } from 'tsyringe'
-import { type HttpClient } from '../../clients/HttpClient'
+import { HttpClient } from '../../clients/HttpClient'
 import tokensList from '../../constants/TokensList.json'
 import { type INetworkTokenRepository } from './INetworkTokenRepository'
 
-@singleton()
-@injectable()
 class NetworkTokenRepository implements INetworkTokenRepository {
   private readonly httpClient: HttpClient
 
-  constructor(@inject('IHttpClient') _httpClient: HttpClient) {
-    this.httpClient = _httpClient
+  constructor() {
+    this.httpClient = new HttpClient()
   }
 
   async fetchTokens(networkId: string): Promise<string[]> {

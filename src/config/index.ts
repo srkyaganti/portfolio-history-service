@@ -1,4 +1,3 @@
-import { singleton } from 'tsyringe'
 import { CloudEnvironmentsEnum } from '../enums/CloudEnvironments'
 import { EthereumNetworksEnum } from '../enums/EthereumNetworks'
 import ErrorCodes from '../errors/ErrorCodes'
@@ -9,7 +8,6 @@ import {
 } from '../interfaces/IServiceConfig'
 import { type IEthereumNetworkConfig } from './IEvmNetworkConfig'
 
-@singleton()
 class Config implements IServiceConfig {
   private readonly INVALID_VALUES = [undefined, null, '']
 

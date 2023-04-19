@@ -3,24 +3,22 @@ import {
   type NativeConnection,
   type WorkerOptions
 } from '@temporalio/worker'
-import { inject, injectable, singleton } from 'tsyringe'
 import { ActivitiesFactory } from '../../../activities/ActivitiesFactory'
 import TemporalConnectionTypes from '../../../enums/TemporalConnectionTypes'
 import { WorkflowTaskQueue } from '../../../enums/Workflow'
 import { type ITemporalWorkers } from '../../../interfaces/ITemporalWorkers'
 import TemporalConnectionManager from '../connection'
 
-@singleton()
-@injectable()
+import dotenv from 'dotenv'
+dotenv.config()
 class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
   private readonly workers: Worker[]
-  public constructor(
-    // @inject('Logger') private readonly logger: Logger,
-    @inject('ITemporalConnectionManager')
-    private readonly temporalConnectionManager: TemporalConnectionManager,
-    @inject('ActivitiesFactory')
-    private readonly activitiesFactory: ActivitiesFactory
-  ) {
+  private readonly temporalConnectionManager: TemporalConnectionManager
+  private readonly activitiesFactory: ActivitiesFactory
+
+  constructor() {
+    this.temporalConnectionManager = new TemporalConnectionManager()
+    this.activitiesFactory = new ActivitiesFactory()
     this.workers = []
   }
 
@@ -31,7 +29,7 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
 
     // Step 1: Register Workflows and Activities with the Worker and connect to
     // the Temporal server.
-
+    console.log({ activities: this.activitiesFactory.activities })
     const workersList: WorkerOptions[] = [
       {
         connection,
@@ -44,15 +42,6 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
         taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
         reuseV8Context: true
       }
-      // {
-      //   connection,
-      //   workflowBundle: {
-      //     codePath: require.resolve('./workflow-bundle.js')
-      //   },
-      //   activities: [],
-      //   namespace: WorkflowTaskQueue.DEFAULT,
-      //   taskQueue: WorkflowTaskQueue.DEFAULT
-      // }
     ]
 
     // Worker connects to localhost by default and uses console.error for logging.
@@ -81,4 +70,4 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
   }
 }
 
-export default TemporalWorkerLifecycleHandler
+export { TemporalWorkerLifecycleHandler }

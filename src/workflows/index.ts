@@ -2,28 +2,32 @@ import {
   WorkflowClient,
   type WorkflowHandleWithFirstExecutionRunId
 } from '@temporalio/client'
-import { inject, injectable, singleton } from 'tsyringe'
+import { uuid4 } from '@temporalio/workflow'
 import TemporalConnectionTypes from '../enums/TemporalConnectionTypes'
 import {
   WorkflowNames,
   WorkflowTaskQueue,
   WorkflowTrigger
 } from '../enums/Workflow'
-import { ITemporalConnectionManager } from '../interfaces/ITemporalConnectionManager'
+import TemporalConnectionManager from '../infra/temporal/connection'
+import { type ITemporalConnectionManager } from '../interfaces/ITemporalConnectionManager'
 import { type ITemporalWorkflow } from '../interfaces/ITemporalWorkflow'
 import { type IWorkflowConfig } from './IWorkflowConfig'
 
-@singleton()
-@injectable()
 class Workflows implements ITemporalWorkflow {
   private readonly workflows: Record<string, IWorkflowConfig>
   private temporalClient: WorkflowClient
-  public constructor(
-    @inject('ITemporalConnectionManager')
-    private readonly temporalConnectionManager: ITemporalConnectionManager
-  ) {
+  private readonly temporalConnectionManager: ITemporalConnectionManager
+
+  public constructor() {
+    this.temporalConnectionManager = new TemporalConnectionManager()
+
     this.workflows = {
       [WorkflowNames.GENERATE_PORTFOLIO_HISTORY]: {
+        taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
+        trigger: WorkflowTrigger.EVENT
+      },
+      [WorkflowNames.TEST_WORKFLOW]: {
         taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
         trigger: WorkflowTrigger.EVENT
       }
@@ -48,15 +52,6 @@ class Workflows implements ITemporalWorkflow {
     throw new Error('Could not connect to temporal')
   }
 
-  // NOTE: This is a placeholder to create a workflow config registry to be inject workflows automatically
-  // public registerWorkflow(name: string, config: IWorkflowConfig): void {
-  //   this.workflows[name] = config
-  // }
-
-  // public getWorkflows(): Record<string, IWorkflowConfig> {
-  //   return this.workflows
-  // }
-
   public async pushToQueue(
     workflowName: string,
     args: any[]
@@ -66,9 +61,16 @@ class Workflows implements ITemporalWorkflow {
       case WorkflowNames.GENERATE_PORTFOLIO_HISTORY: {
         return await client.start(workflowName, {
           // TODO: args[0] is not compile time/unit testable, we need to find a way to make it safe
-          args,
           taskQueue: this.workflows[workflowName].taskQueue,
-          workflowId: args[0]
+          workflowId: `${workflowName}_${args[0]}`,
+          args
+        })
+      }
+      case WorkflowNames.TEST_WORKFLOW: {
+        return await client.start(workflowName, {
+          taskQueue: this.workflows[workflowName].taskQueue,
+          workflowId: `${workflowName}_${uuid4()}`,
+          args
         })
       }
       default: {

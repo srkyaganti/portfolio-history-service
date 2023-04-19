@@ -1,18 +1,17 @@
-import { inject, injectable } from 'tsyringe'
 import { InterActivityFileTypes } from '../../enums/InterActivityFileTypes'
-import { IFileService } from '../../services/File/IFileService'
+import { FileService } from '../../services/File/FileService'
+import { type IFileService } from '../../services/File/IFileService'
 import {
   type IInterActivityFileFactory,
   type IInterActivityFileFactoryGetFileReturnType
 } from '../interfaces/IInterActivityFileFactory'
 import { type IPrepareReportInputDataActivityResponse } from '../PrepareReportInputDataActivityResponseDTO'
 
-@injectable()
 class InterActivityFileFactory implements IInterActivityFileFactory {
-  constructor(
-    @inject('IFileService')
-    private readonly fileService: IFileService
-  ) {}
+  private readonly fileService: IFileService
+  constructor() {
+    this.fileService = new FileService()
+  }
 
   async getFile(
     fileId: string,

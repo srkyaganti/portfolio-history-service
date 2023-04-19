@@ -45,7 +45,7 @@ class JobRequestDTO {
   metadata: any
 
   toModel(
-    params?: Partial<{ workflowId: string; status: JobStatusEnum }>
+    params?: Partial<{ id: string; workflowId: string; status: JobStatusEnum }>
   ): Prisma.JobsCreateInput {
     const workflowId = params?.workflowId ?? uuid4()
     const status = params?.status ?? JobStatusEnum.CREATED
@@ -58,13 +58,14 @@ class JobRequestDTO {
       currencies: this.currencies
     }
     return {
-      config: JSON.stringify(orderedConfig, null, 2),
+      id: params?.id ?? uuid4(),
+      config: JSON.parse(JSON.stringify(orderedConfig)),
       workflowId,
       status,
       clientRefId: this.clientRefId,
       subTenantId: this.subTenantId,
       tenant: this.tenant,
-      metadata: this.metadata
+      metadata: JSON.parse(JSON.stringify(this.metadata))
     }
   }
 }

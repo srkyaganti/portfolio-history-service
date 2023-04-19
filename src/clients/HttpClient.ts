@@ -1,6 +1,5 @@
 import axios from 'axios'
 import axiosRetry from 'axios-retry'
-import { singleton } from 'tsyringe'
 
 export enum HttpMethod {
   GET = 'GET',
@@ -12,24 +11,19 @@ export enum HttpMethod {
 
 export interface IHttpRetryConfig {
   retries: number
-
   backoffCoefficient: number
 }
 
 export interface IHttpConfig {
   timeout?: number
-
   retryConfig?: IHttpRetryConfig
 }
 
 export interface IHttpRequest<T> {
   url: string
-
   method: HttpMethod
   headers?: Record<string, string | number>
-
   data?: T
-
   config?: IHttpConfig
 }
 
@@ -43,8 +37,7 @@ export interface IHttpClient {
   call: <T, R>(request: IHttpRequest<T>) => Promise<IHttpResponse<R>>
 }
 
-@singleton()
-export class HttpClient implements IHttpClient {
+class HttpClient implements IHttpClient {
   private readonly defaultTimeout = 100_000 // 100 seconds
   private readonly defaultRetries = 5
   private readonly defaultBackoffCoefficient = 1
@@ -65,10 +58,6 @@ export class HttpClient implements IHttpClient {
       },
       retries: config?.retryConfig?.retries ?? this.defaultRetries,
       retryCondition: (error) => {
-        // if (axiosRetry.isRetryableError(error)) {
-        //   return true
-        // }
-
         return [202, 429].includes(Number(error.response?.status))
       },
       retryDelay: (retryCount: number, error) => {
@@ -90,13 +79,6 @@ export class HttpClient implements IHttpClient {
         err.config = response.config
         err.response = response
         throw err
-        // throw new AxiosError(
-        //   'Pending response',
-        //   'PENDING_RESPONSE',
-        //   response.config,
-        //   response.request,
-        //   response
-        // )
       }
       return response
     })
@@ -119,3 +101,5 @@ export class HttpClient implements IHttpClient {
     }
   }
 }
+
+export { HttpClient }

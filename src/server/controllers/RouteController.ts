@@ -5,20 +5,15 @@
 //  DELETE /api/v1/jobs/:id
 
 import { type FastifyInstance } from 'fastify'
-import { inject, injectable, singleton } from 'tsyringe'
 import JobController from './JobController'
 import WorkflowController from './WorkflowController'
 
-@injectable()
-@singleton()
 class RouteController {
-  public constructor(
-    // Inject more controllers here as needed
-    @inject('IJobController') private readonly jobController: JobController,
-    @inject('IWorkflowController')
-    private readonly workflowController: WorkflowController
-  ) {
-    this.jobController = jobController
+  private readonly jobController: JobController
+  private readonly workflowController: WorkflowController
+  public constructor() {
+    this.jobController = new JobController()
+    this.workflowController = new WorkflowController()
   }
 
   async setupRoutes(server: FastifyInstance): Promise<void> {

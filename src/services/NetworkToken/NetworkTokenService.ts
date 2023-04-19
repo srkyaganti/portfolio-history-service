@@ -1,15 +1,10 @@
-import { inject, injectable } from 'tsyringe'
 import { type INetworkTokenService } from './INetworkTokenService'
 import { NetworkTokenRepository } from './NetworkTokensRepository'
 
-@injectable()
 class NetworkTokenService implements INetworkTokenService {
-  tokenRepository: NetworkTokenRepository
-  constructor(
-    @inject('INetworkTokenRepository')
-    private readonly _NetworkTokenRepository: NetworkTokenRepository
-  ) {
-    this.tokenRepository = _NetworkTokenRepository
+  private readonly tokenRepository: NetworkTokenRepository
+  constructor() {
+    this.tokenRepository = new NetworkTokenRepository()
   }
 
   async fetchTokensList(

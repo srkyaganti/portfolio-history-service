@@ -1,27 +1,18 @@
-import { container } from 'tsyringe'
-import { type IGetTokenBalancesActivity } from './activities/interfaces/IGetTokenBalancesActivity'
-import { type IGetTokenPricingActivity } from './activities/interfaces/IGetTokenPricingActivity'
-import { type IPrepareReportInputDataActivity } from './activities/interfaces/IPrepareReportInputDataActivity'
-import { type ISaveReportDataActivity } from './activities/interfaces/ISaveReportDataActivity'
+import { GetTokenBalancesActivity } from './activities/GetTokenBalancesActivity'
+import { GetTokenPricingActivity } from './activities/GetTokenPricingActivity'
+import { PrepareReportInputDataActivity } from './activities/PrepareReportInputDataActivity'
+import { SaveReportDataActivity } from './activities/SaveReportDataActivity'
 
 async function dummyDriver(jobId?: string): Promise<void> {
   if (jobId === undefined) return
 
-  const aPrepareReportInputDataActivity =
-    container.resolve<IPrepareReportInputDataActivity>(
-      'IPrepareReportInputDataActivity'
-    )
+  const aPrepareReportInputDataActivity = new PrepareReportInputDataActivity()
 
-  const aGetTokenBalancesActivity =
-    container.resolve<IGetTokenBalancesActivity>('IGetTokenBalancesActivity')
+  const aGetTokenBalancesActivity = new GetTokenBalancesActivity()
 
-  const aGetTokenPricingActivity = container.resolve<IGetTokenPricingActivity>(
-    'IGetTokenPricingActivity'
-  )
+  const aGetTokenPricingActivity = new GetTokenPricingActivity()
 
-  const aSaveReportDataActivity = container.resolve<ISaveReportDataActivity>(
-    'ISaveReportDataActivity'
-  )
+  const aSaveReportDataActivity = new SaveReportDataActivity()
 
   const resActivity1 = await aPrepareReportInputDataActivity.run({
     data: {

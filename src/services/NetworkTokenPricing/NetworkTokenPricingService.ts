@@ -1,15 +1,14 @@
-import { inject, injectable } from 'tsyringe'
 import { CurrencyEnum } from '../../enums/Currency'
-import { INetworkTokenPricingRepository } from './INetworkTokenPricingRepository'
+import { type INetworkTokenPricingRepository } from './INetworkTokenPricingRepository'
 import { type INetworkTokenPricingService } from './INetworkTokenPricingService'
+import { NetworkTokenPricingRepository } from './NetworkTokenPricingRepository'
 import type TokenPriceDTO from './TokenPriceDTO'
 
-@injectable()
 class NetworkTokenPricingService implements INetworkTokenPricingService {
-  constructor(
-    @inject('INetworkTokenPricingRepository')
-    readonly networkTokenPricingRepository: INetworkTokenPricingRepository
-  ) {}
+  private readonly networkTokenPricingRepository: INetworkTokenPricingRepository
+  constructor() {
+    this.networkTokenPricingRepository = new NetworkTokenPricingRepository()
+  }
 
   async getTokenPriceAtNearestTimestamp(
     networkId: string,

@@ -1,16 +1,14 @@
 import { type Jobs, type Prisma } from '@prisma/client'
-import { inject, injectable, singleton } from 'tsyringe'
 import { type JobStatusEnum } from '../../enums/Jobs'
-import CSPrismaClient from '../../infra/database/Prisma'
+import PrismaFactory from '../../infra/database/Prisma'
 import { type IJobRepository } from './IJobRepository'
 
-@injectable()
-@singleton()
 class JobRepository implements IJobRepository {
   private readonly ormInstance
 
-  constructor(@inject('CSPrismaClient') private readonly ORM: CSPrismaClient) {
-    this.ormInstance = ORM.instance
+  constructor() {
+    const PrismaFactoryInstance = new PrismaFactory()
+    this.ormInstance = PrismaFactoryInstance.instance
   }
 
   async findAll(args?: Prisma.JobsFindManyArgs): Promise<Jobs[]> {

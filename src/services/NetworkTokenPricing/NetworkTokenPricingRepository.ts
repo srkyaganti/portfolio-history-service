@@ -1,9 +1,13 @@
 import { AxiosError } from 'axios'
 import { formatISO } from 'date-fns'
-import { inject, injectable, singleton } from 'tsyringe'
-import { HttpMethod, IHttpClient } from '../../clients/HttpClient'
+import {
+  HttpClient,
+  HttpMethod,
+  type IHttpClient
+} from '../../clients/HttpClient'
+import Config from '../../config'
 import { type CurrencyEnum } from '../../enums/Currency'
-import { IServiceConfig } from '../../interfaces/IServiceConfig'
+import { type IServiceConfig } from '../../interfaces/IServiceConfig'
 import { type INetworkTokenPricingRepository } from './INetworkTokenPricingRepository'
 import {
   type INetworkTokenPricingRequest,
@@ -11,15 +15,13 @@ import {
 } from './INetworkTokenPricingService'
 import TokenPriceDTO from './TokenPriceDTO'
 
-@singleton()
-@injectable()
 class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
-  constructor(
-    @inject('IHttpClient')
-    private readonly httpClient: IHttpClient,
-    @inject('IServiceConfig')
-    private readonly config: IServiceConfig
-  ) {}
+  private readonly httpClient: IHttpClient
+  private readonly config: IServiceConfig
+  constructor() {
+    this.httpClient = new HttpClient()
+    this.config = new Config()
+  }
 
   async getPricingByNetworkIdTokenAddressTimestamp(
     networkId: string,
