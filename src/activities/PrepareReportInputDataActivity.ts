@@ -58,6 +58,7 @@ class PrepareReportInputDataActivity
     this.networkTokenService = new NetworkTokenService()
     this.fileService = new FileService()
     this.dateUtils = new DateUtils()
+    // console.log({ jobService: this.jobService })
   }
 
   private async getFinalTokenMap(

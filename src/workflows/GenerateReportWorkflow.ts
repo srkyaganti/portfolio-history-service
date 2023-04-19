@@ -79,13 +79,6 @@ class GenerateReportWorkflow implements IWorkflow<IGenerateReportWorkflow> {
     })
 
     console.log({ resActivity4 })
-
-    // await this.activities.prepareReportInputDataActivity({
-    //   data: {
-    //     jobId,
-    //     workflowId: jobId
-    //   }
-    // })
   }
 }
 
