@@ -15,11 +15,12 @@ import { type IInterActivityFileFactory } from './interfaces/IInterActivityFileF
 
 import { type Prisma } from '@prisma/client'
 import { endOfDay } from 'date-fns'
-import { v4 as uuid4 } from 'uuid'
 import InternalError from '../errors/InternalError'
 import { BalanceSnapshotService } from '../services/BalanceSnapshot/BalanceSnapshotService'
 import BlockDaterService from '../services/BlockchainBlocks/BlockDaterService'
+import { type BlockDTO } from '../services/BlockchainBlocks/BlockDTO'
 import { FileService } from '../services/File/FileService'
+import { type IAccount } from '../services/Job/IAccount'
 import JobService from '../services/Job/JobService'
 import { MultiCallService } from '../services/Web3Service/MultiCallService'
 import { BigNumberUtils } from '../utils/bigNumber'
@@ -52,6 +53,36 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
     this.dateUtils = new DateUtils()
   }
 
+  private getBlockTimestamp(
+    resolvedBlocks: BlockDTO[],
+    blockNumber: number
+  ): number {
+    const foundBlock = resolvedBlocks.find(
+      ({ blockNumber: currBlockNumber }) => currBlockNumber === blockNumber
+    )
+
+    if (foundBlock === undefined || foundBlock === null) {
+      throw new InternalError('Block not found', ErrorCodes.BLOCK_NOT_FOUND)
+    }
+
+    return foundBlock.blockTimestamp
+  }
+
+  private getAccountRefId(
+    accountAddress: string,
+    accounts: IAccount[]
+  ): string | null {
+    const foundAccount = accounts.find(
+      ({ address }) => address.toLowerCase() === accountAddress.toLowerCase()
+    )
+
+    if (foundAccount === undefined || foundAccount === null) {
+      return null
+    }
+
+    return foundAccount.accountRefId
+  }
+
   public async run(
     input: IActivityRequest<IGetTokenBalancesActivityRequest>
   ): Promise<IActivityResponse<IGetTokenBalancesActivityResponse>> {
@@ -74,7 +105,7 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
       fileType
     )
 
-    const balanceRequests: Array<Promise<IBalanceMulticallRequest[]>> = []
+    const balanceRequests: IBalanceMulticallRequest[][] = []
     const {
       tokens: tokenMap,
       blocks: resolvedBlocks,
@@ -82,36 +113,28 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
       jobId
     } = jobContextData
 
-    resolvedBlocks.forEach(({ blockNumber, networkId }) => {
+    // eslint-disable-next-line no-loops/no-loops
+    for (const { blockNumber, networkId } of resolvedBlocks) {
       const currentAccounts = accounts
         .filter((account) => account.networkId === networkId)
         .map((account) => account.address)
 
-      balanceRequests.push(
-        this.multiCallService.getBalanceAtBlockForAccountsAndTokens(
+      console.log(
+        `fetching balance for :: ${blockNumber} on network ${networkId}`
+      )
+
+      const balanceResponse =
+        await this.multiCallService.getBalanceAtBlockForAccountsAndTokens(
           networkId,
           currentAccounts,
           tokenMap[networkId],
           blockNumber
         )
-      )
-    })
-
-    const getBlockTimestamp = (blockNumber: number): number => {
-      const foundBlock = resolvedBlocks.find(
-        ({ blockNumber: currBlockNumber }) => currBlockNumber === blockNumber
-      )
-
-      if (foundBlock === undefined || foundBlock === null) {
-        throw new InternalError('Block not found', ErrorCodes.BLOCK_NOT_FOUND)
-      }
-
-      return foundBlock.blockTimestamp
+      balanceRequests.push(balanceResponse)
     }
 
-    const balanceResponses = (await Promise.all(balanceRequests)).flat(2)
-
-    const modifiedBalanceResponses = balanceResponses
+    const modifiedBalanceResponses = balanceRequests
+      .flat(2)
       .filter(({ tokenBalance }) => {
         // filter out undefined and null balances --
         // these are contracts that have not been created by the time of the block
@@ -127,14 +150,17 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
         const tokenPriceHash = `${networkId}#${tokenAddress}#${blockNumber}`
 
         const numBlockNumber = this.bigNumberUtils.from(blockNumber).toNumber()
-        const blockTimestamp = getBlockTimestamp(numBlockNumber)
+        const blockTimestamp = this.getBlockTimestamp(
+          resolvedBlocks,
+          numBlockNumber
+        )
 
         const tokenBalanceBN = this.bigNumberUtils.from(tokenBalance)
         const balanceSnapshot = plainToClass(
           BalanceSnapshotDTO,
           {
             accountAddress,
-            accountRefId: uuid4(), // TODO: getAccountRefId from jobDetails Metadata
+            accountRefId: this.getAccountRefId(accountAddress, accounts), // TODO: getAccountRefId from jobDetails Metadata
             blockNumber: numBlockNumber,
             blockTimestamp,
             endOfDayTimestamp: endOfDay(blockTimestamp).getTime(),

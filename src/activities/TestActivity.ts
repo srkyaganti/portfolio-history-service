@@ -15,10 +15,6 @@ class TestActivity implements ITestActivity {
   public async run(
     input: IActivityRequest<{ jobId: string }>
   ): Promise<IActivityResponse<{ jobId: string }>> {
-    const { jobId } = input.data
-    // const job = await this.jobService.getJobById(jobId)
-    // console.log({ job })
-    console.log('Hello world from TestActivity:: ', jobId)
     return { success: false, output: { jobId: input.data.jobId } }
   }
 }

@@ -158,31 +158,41 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
       `Total ${pricingRequestsParams.length} pricing requests to make`
     )
 
-    const pricingRequestChunks = chunk(pricingRequestsParams, 400)
+    const pricingRequestChunks = chunk(pricingRequestsParams, 10)
 
-    const chunkResponses: Array<Promise<any>> = []
+    const chunkResponses: TokenPriceDTO[] = []
     const chunksLength = pricingRequestChunks.length
-    pricingRequestChunks.forEach((chunk, i) => {
+
+    // eslint-disable-next-line no-loops/no-loops
+    for (const [i, chunk] of pricingRequestChunks.entries()) {
       const pricingRequests: Array<Promise<TokenPriceDTO | null>> = []
 
-      chunk.forEach(({ networkId, tokenAddress, blockTimestamp }) => {
-        pricingRequests.push(
+      // eslint-disable-next-line no-loops/no-loops
+      for (const { networkId, tokenAddress, blockTimestamp } of chunk) {
+        const chunkRequ =
           this.networkTokenPricingService.getTokenPriceAtNearestTimestamp(
             networkId,
             tokenAddress,
             blockTimestamp
           )
-        )
-      })
-      chunkResponses.push(Promise.all(pricingRequests))
-      console.log(`${i}/${chunksLength} chunks processed`)
-    })
 
-    const awaitAllChunks = await Promise.all(chunkResponses)
+        pricingRequests.push(chunkRequ)
+      }
+      console.log(
+        `starting to process ${i}/${chunksLength} :: at`,
+        performance.now()
+      )
 
-    const pricingResponses = (await Promise.all(awaitAllChunks)).flat(
-      2
-    ) as TokenPriceDTO[]
+      const eachChunkResponse = await Promise.all(pricingRequests)
+      chunkResponses.push(eachChunkResponse as any)
+
+      console.log(
+        `${i}/${chunksLength} chunks processed :: at`,
+        performance.now()
+      )
+    }
+
+    const pricingResponses = (await Promise.all(chunkResponses)).flat(2)
 
     const updatedBalanceSnapshotsQueries =
       this.buildUpdateDiffOfBalanceSnapshots(

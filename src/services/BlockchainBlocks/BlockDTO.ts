@@ -11,4 +11,4 @@ class BlockDTO {
   networkId: string
 }
 
-export default BlockDTO
+export { BlockDTO }

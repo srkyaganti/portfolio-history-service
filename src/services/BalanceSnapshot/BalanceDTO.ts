@@ -44,7 +44,7 @@ class BalanceSnapshotDTO {
   currency: CurrencyEnum
 
   @Expose()
-  tokenDetails: IPricingTokenResponse
+  tokenDetails?: IPricingTokenResponse
 
   @Expose()
   toModel(): Prisma.BalanceSnapshotsCreateManyInput {

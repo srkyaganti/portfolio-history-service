@@ -38,9 +38,6 @@ const server = Fastify({
     if (process.env.NODE_ENV !== 'production') {
       const dotenv = await import('dotenv')
       dotenv.config()
-
-      // run some dummies
-      // await dummyDriver('62a161e1-7466-487d-8029-5a3320fd753a')
     }
 
     const routeController = new RouteController()
@@ -52,8 +49,8 @@ const server = Fastify({
     server.log.error(err)
     process.exit(1)
   }
-})().catch((err) => {
-  console.log(err)
+})().catch((srcErr) => {
+  console.log({ srcErr })
 })
 
 declare module 'fastify' {

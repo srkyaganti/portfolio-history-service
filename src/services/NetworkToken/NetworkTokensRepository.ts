@@ -12,7 +12,10 @@ class NetworkTokenRepository implements INetworkTokenRepository {
   async fetchTokens(networkId: string): Promise<string[]> {
     // TODO: replace with real API call
     return tokensList
-      .filter(({ networkId: tokenNetworkId }) => tokenNetworkId === networkId)
+      .filter(
+        ({ networkId: tokenNetworkId, isActive }) =>
+          tokenNetworkId === networkId && isActive
+      )
       .map(({ address }) => address)
   }
 }

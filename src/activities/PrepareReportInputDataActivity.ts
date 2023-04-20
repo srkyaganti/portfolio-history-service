@@ -9,7 +9,7 @@ import { JobStatusEnum } from '../enums/Jobs'
 import ErrorCodes from '../errors/ErrorCodes'
 import NonRetryableActivityError from '../errors/NonRetryableActivityError'
 import BlockDaterService from '../services/BlockchainBlocks/BlockDaterService'
-import type BlockDTO from '../services/BlockchainBlocks/BlockDTO'
+import { type BlockDTO } from '../services/BlockchainBlocks/BlockDTO'
 import { type IBlockDaterService } from '../services/BlockchainBlocks/IBlockDaterService'
 import { FileService } from '../services/File/FileService'
 import { type IFileService } from '../services/File/IFileService'
@@ -27,7 +27,7 @@ import {
   type IPrepareReportInputDataRequest,
   type IPrepareReportInputDataResponse
 } from './interfaces/IPrepareReportInputDataActivity'
-import { PrepareReportInputDataActivityResponseDTO } from './PrepareReportInputDataActivityResponseDTO'
+import { PrepareReportInputDataActivityResponseDTO } from './utils/PrepareReportInputDataActivityResponseDTO'
 
 /**
  * usable fields, others should not be used
@@ -81,8 +81,10 @@ class PrepareReportInputDataActivity
         ;(includesTokensByNetwork[networkId] ?? []).forEach(({ address }) => {
           tokenSet.add(address)
         })
+        const tokensArray = Array.from(tokenSet.values())
+        resultTokensNetworkMap.set(networkId, tokensArray)
 
-        resultTokensNetworkMap.set(networkId, Array.from(tokenSet.values()))
+        console.log(`Tokens count for ${networkId}:: ${tokensArray.length}`)
       })
     )
 
@@ -96,6 +98,8 @@ class PrepareReportInputDataActivity
   ): Promise<BlockDTO[]> {
     const blocksRequestList = [] as Array<Promise<BlockDTO[]>>
     networksList.forEach((networkId) => {
+      console.log(`Fetching block numbers for networkId:: ${networkId}`)
+
       blocksRequestList.push(
         this.blockDaterService.getBlockNumbersInRange(
           networkId,
@@ -120,9 +124,6 @@ class PrepareReportInputDataActivity
      */
     // const { taskToken, activityId } = Context.current().info
     const { jobId, workflowId } = input.data
-
-    console.log({ jobservice: this.jobService })
-
     const jobData = await this.jobService.getJobById(jobId)
 
     if (jobData == null) {

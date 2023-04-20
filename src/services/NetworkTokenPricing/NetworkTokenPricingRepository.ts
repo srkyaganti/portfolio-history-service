@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-unused-vars, @typescript-eslint/no-unused-vars
 import { AxiosError } from 'axios'
 import { formatISO } from 'date-fns'
 import {
@@ -46,6 +47,11 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
           currency,
           timestamp: formatISO(new Date(timestamp)),
           include_token_info: true
+        },
+        config: {
+          retryConfig: {
+            maxRetries: 10
+          }
         }
       })
 
@@ -56,13 +62,10 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
         })
       }
     } catch (error: AxiosError | any | unknown) {
-      if (error instanceof AxiosError) {
-        if (error.response !== null) {
-          console.log(error.response)
-        }
-      }
-      console.log('getPricingByNetworkIdTokenAddressTimestamp')
-      console.log({ error })
+      console.log(
+        'error in getPricingByNetworkIdTokenAddressTimestamp:: ',
+        error
+      )
     }
     return null
   }

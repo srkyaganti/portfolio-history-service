@@ -35,8 +35,8 @@ class FileRepository implements IFileRepository {
       const response = await this.awsClient.s3.send(command)
       console.log({ response })
       return fileKey
-    } catch (error) {
-      console.log(error)
+    } catch (saveFileError) {
+      console.log({ saveFileError })
       throw new Error('Failed to save file to S3')
     }
   }
@@ -52,8 +52,8 @@ class FileRepository implements IFileRepository {
       const responseString = await response.Body?.transformToString('utf-8')
 
       return Buffer.from(responseString as string, 'utf-8')
-    } catch (error) {
-      console.log(error)
+    } catch (getFileError) {
+      console.log({ getFileError })
       throw new Error('Failed to get file from S3')
     }
   }

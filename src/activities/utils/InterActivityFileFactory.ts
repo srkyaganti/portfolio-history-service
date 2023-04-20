@@ -5,7 +5,7 @@ import {
   type IInterActivityFileFactory,
   type IInterActivityFileFactoryGetFileReturnType
 } from '../interfaces/IInterActivityFileFactory'
-import { type IPrepareReportInputDataActivityResponse } from '../PrepareReportInputDataActivityResponseDTO'
+import { type IPrepareReportInputDataActivityResponse } from './PrepareReportInputDataActivityResponseDTO'
 
 class InterActivityFileFactory implements IInterActivityFileFactory {
   private readonly fileService: IFileService

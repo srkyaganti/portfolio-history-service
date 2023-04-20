@@ -31,6 +31,13 @@ class JobRepository implements IJobRepository {
     return await this.ormInstance.jobs.upsert(job)
   }
 
+  async updateWorkflowId(workflowId: string, id: string): Promise<Jobs> {
+    return await this.ormInstance.jobs.update({
+      where: { id },
+      data: { workflowId }
+    })
+  }
+
   async updateFileId(fileId: string, id: string): Promise<Jobs> {
     return await this.ormInstance.jobs.update({
       where: { id },

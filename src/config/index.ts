@@ -33,6 +33,11 @@ class Config implements IServiceConfig {
   readonly AWS_PORTFOLIO_HISTORY_BUCKET_NAME: string
   readonly AWS_PORTFOLIO_HISTORY_DIRECTORY_PATH: string
 
+  readonly chunkConfiguration: {
+    readonly chunkSize: number
+    readonly chunkInterval: number
+  }
+
   private validateAndReturn(key: string, value: string | undefined): string {
     if (this.INVALID_VALUES.includes(value)) {
       throw new PortfolioHistoryServiceNonRetryableError(

@@ -1,7 +1,7 @@
-import { type CurrencyEnum } from '../enums/Currency'
-import { type JobIntervalEnum } from '../enums/Jobs'
-import type BlockDTO from '../services/BlockchainBlocks/BlockDTO'
-import { type IAccount } from '../services/Job/IAccount'
+import { type CurrencyEnum } from '../../enums/Currency'
+import { type JobIntervalEnum } from '../../enums/Jobs'
+import { type BlockDTO } from '../../services/BlockchainBlocks/BlockDTO'
+import { type IAccount } from '../../services/Job/IAccount'
 
 export interface IPrepareReportInputDataActivityResponse {
   accounts: IAccount[]

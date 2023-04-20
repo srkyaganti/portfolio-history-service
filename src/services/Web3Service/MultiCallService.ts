@@ -9,7 +9,6 @@ import { BalanceSnapshotService } from '../BalanceSnapshot/BalanceSnapshotServic
 import { type IBalanceSnapshotService } from '../BalanceSnapshot/IBalanceSnapshotService'
 import { type IBalanceMulticallRequest } from './IBalanceMulticallRequest'
 import { type IMultiCallService } from './IMultiCallService'
-
 class MultiCallService implements IMultiCallService {
   private readonly config: Config
   private readonly web3Js: IWeb3Client
@@ -71,8 +70,6 @@ class MultiCallService implements IMultiCallService {
             blockNumber
           )
           // TODO: filter out existing snapshots
-          // if (existingSnapshotHashes.includes(key)) return
-
           requests.push({
             tokenBalance: erc20Contract.methods.balanceOf(accountAddress),
             key
@@ -83,24 +80,26 @@ class MultiCallService implements IMultiCallService {
       }
     })
 
-    // console.log(`Found ${existingSnapshotHashes.length} existing records for Block:${blockNumber} on network:${networkId} and creating ${requests.length} new requests`)
-
     const chunks = chunk(requests, 300)
     const totalChunks = chunks.length
-    const asyncChunkRequest = chunks.map(async (requestChunk, idx) => {
+    const chunkResultsList = [] as any[]
+    chunks.forEach((requestChunk, idx) => {
       console.log(
         `adding chunk: ${
           idx + 1
         }/${totalChunks} for blocknumber: ${blockNumber}`
       )
-      return await multiCall.all([requestChunk as any], {
+      const chunkResults = multiCall.all([requestChunk as any], {
         blockHeight: blockNumber
       })
+
+      chunkResultsList.push(chunkResults)
     })
 
     // TODO: prepare chunked requests
-
-    const newResults = await Promise.all(asyncChunkRequest)
+    console.log(`Processing chunks for ${blockNumber} :: at`, performance.now())
+    const newResults = await Promise.all(chunkResultsList)
+    console.log(`Processed chunks for ${blockNumber} :: at`, performance.now())
 
     return newResults.flat(2)
   }

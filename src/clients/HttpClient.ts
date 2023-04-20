@@ -10,8 +10,8 @@ export enum HttpMethod {
 }
 
 export interface IHttpRetryConfig {
-  retries: number
-  backoffCoefficient: number
+  maxRetries?: number
+  backoffCoefficient?: number
 }
 
 export interface IHttpConfig {
@@ -40,7 +40,7 @@ export interface IHttpClient {
 class HttpClient implements IHttpClient {
   private readonly defaultTimeout = 100_000 // 100 seconds
   private readonly defaultRetries = 5
-  private readonly defaultBackoffCoefficient = 1
+  private readonly defaultBackoffCoefficient = 1.5
 
   private readonly defaultHeaders = {
     'Content-Type': 'application/json',
@@ -56,18 +56,16 @@ class HttpClient implements IHttpClient {
         const { data } = config
         console.log(`:: Retry attempt #${retryCount} :: `, data)
       },
-      retries: config?.retryConfig?.retries ?? this.defaultRetries,
+      retries: config?.retryConfig?.maxRetries ?? this.defaultRetries,
       retryCondition: (error) => {
         return [202, 429].includes(Number(error.response?.status))
       },
       retryDelay: (retryCount: number, error) => {
-        // TODO: build better retry delay strategy based on error @rakhi2104
         // for example, if error is 429, we should wait for the time specified in the Retry-After header
         return (
           (config?.retryConfig?.backoffCoefficient ??
             this.defaultBackoffCoefficient) *
-          Math.pow(2, retryCount) *
-          1000
+          (2 * retryCount * 1000) // wait for multiples of 2 * 1.5 * retryCount seconds
         )
       }
     })

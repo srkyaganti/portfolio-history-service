@@ -1,5 +1,5 @@
 import { type InterActivityFileTypes } from '../../enums/InterActivityFileTypes'
-import { type IPrepareReportInputDataActivityResponse } from '../PrepareReportInputDataActivityResponseDTO'
+import { type IPrepareReportInputDataActivityResponse } from '../utils/PrepareReportInputDataActivityResponseDTO'
 
 type IInterActivityFileFactoryGetFileReturnType =
   Promise<IPrepareReportInputDataActivityResponse>

@@ -48,11 +48,16 @@ class JobController {
           excludeExtraneousValues: true,
           excludePrefixes: ['_']
         })
-        console.log({ jobObject })
-        const newJob = await this.jobService.createJob(jobObject)
+        try {
+          const newJob = await this.jobService.createJob(jobObject)
+          return await reply.code(201).send(newJob)
+        } catch (createJobError) {
+          return await reply
+            .code(500)
+            .send({ message: 'internal error', error: createJobError })
+        }
 
         // TODO: construct JobResponseDTO
-        return await reply.code(201).send(newJob)
       }
     },
     {

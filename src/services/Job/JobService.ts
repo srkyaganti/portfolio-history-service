@@ -50,16 +50,25 @@ class JobService implements IJobService {
         )
       }
 
-      const workflowId = await getWorkflowJobId()
-
       const jobModel = job.toModel({
         id: reqID,
-        workflowId,
         status: JobStatusEnum.CREATED
       })
-
       const createJobResponse = await this.jobRepository.create(jobModel)
-      return createJobResponse
+      const workflowId = await getWorkflowJobId()
+
+      const updateJobResponse = await this.jobRepository.updateWorkflowId(
+        workflowId,
+        createJobResponse.id
+      )
+      if (updateJobResponse === null) {
+        throw new InternalError(
+          `Could not update workflow id for job id ${createJobResponse.id}`,
+          ErrorCodes.INTERNAL_ERROR
+        )
+      }
+
+      return updateJobResponse
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError) {
         console.info(e)

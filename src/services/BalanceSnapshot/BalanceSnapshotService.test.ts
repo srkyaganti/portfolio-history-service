@@ -28,7 +28,7 @@ describe('BalanceSnapshotService', () => {
   })
 
   describe('- should create BalanceSnapshot', () => {
-    const balanceSnapshotData: BalanceSnapshotDTO = {
+    const balanceSnapshotData = {
       accountAddress: '0x4258728f8f49691e93b66dca848465bee6811d74',
       blockNumber: 26609542,
       blockTimestamp: 1648800644000,

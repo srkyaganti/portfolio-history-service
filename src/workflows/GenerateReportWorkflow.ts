@@ -1,5 +1,7 @@
 import { proxyActivities } from '@temporalio/workflow'
 import { type ActivitiesFactory } from '../activities/ActivitiesFactory'
+import ErrorCodes from '../errors/ErrorCodes'
+import NonRetryableWorkflowError from '../errors/NonRetryableWorkflowError'
 import { type IGenerateReportWorkflow } from './IGenerateReportWorkflow'
 import { type IWorkflow } from './IWorkflow'
 
@@ -21,6 +23,7 @@ class GenerateReportWorkflow implements IWorkflow<IGenerateReportWorkflow> {
 
   public async execute(args: IGenerateReportWorkflow): Promise<void> {
     const jobId = args
+
     const aPrepareReportInputDataActivity =
       this.activities.prepareReportInputDataActivity
 
@@ -82,9 +85,18 @@ class GenerateReportWorkflow implements IWorkflow<IGenerateReportWorkflow> {
   }
 }
 
-async function GenerateReportWorkflowFunction(args: any): Promise<void> {
-  const generateReportWorkflow = new GenerateReportWorkflow()
-  await generateReportWorkflow.execute(args)
+async function GenerateReportWorkflowFunction(jobId: string): Promise<void> {
+  try {
+    const generateReportWorkflow = new GenerateReportWorkflow()
+    await generateReportWorkflow.execute(jobId)
+  } catch (error) {
+    console.log(`GenerateReportWorkflowFunction error:`, error)
+    throw new NonRetryableWorkflowError(
+      'Workflow failed',
+      ErrorCodes.WORKFLOW_ERROR,
+      error
+    )
+  }
 }
 
 export { GenerateReportWorkflowFunction as GenerateReportWorkflow }

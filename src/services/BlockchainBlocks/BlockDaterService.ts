@@ -3,7 +3,7 @@ import { getTime } from 'date-fns'
 import EthDater from 'ethereum-block-by-date'
 import Web3Client from '../../clients/Web3Client'
 import Config from '../../config'
-import BlockDTO from './BlockDTO'
+import { BlockDTO } from './BlockDTO'
 import { type IBlockDaterService } from './IBlockDaterService'
 
 class BlockDaterService implements IBlockDaterService {
@@ -31,7 +31,7 @@ class BlockDaterService implements IBlockDaterService {
       formattedStartDate,
       formattedEndDate,
       1,
-      false,
+      false, // boolean to get the block after given timestamp
       false
     )
 
