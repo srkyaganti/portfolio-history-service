@@ -2,8 +2,14 @@ import { bundleWorkflowCode } from '@temporalio/worker'
 import { writeFileSync } from 'fs'
 import path from 'path'
 import { type ITemporalUtils } from '../../../../interfaces/ITemporalUtils'
+import { CSLogger } from '../../../../logger/Logger'
 
 class TemporalWorkerBundler implements ITemporalUtils {
+  private readonly logger: CSLogger
+  constructor() {
+    this.logger = new CSLogger()
+  }
+
   bundle = async (): Promise<void> => {
     const { code } = await bundleWorkflowCode({
       workflowsPath: require.resolve(
@@ -26,7 +32,7 @@ class TemporalWorkerBundler implements ITemporalUtils {
     const codePath = path.join(__dirname, '../workflow-bundle.js')
 
     writeFileSync(codePath, code)
-    console.log('Wrote workflow bundle to', codePath)
+    this.logger.info(`Wrote workflow bundle to ${codePath}`)
   }
 }
 

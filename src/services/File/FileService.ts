@@ -8,9 +8,17 @@ class FileService implements IFileService {
     this.fileRepository = new FileRepository()
   }
 
-  async saveFile(fileId: string, data: any): Promise<string> {
+  async saveFile(
+    fileId: string,
+    data: any,
+    appendTimestamp = false
+  ): Promise<string> {
     const dataBuffer = Buffer.from(JSON.stringify(data))
-    return await this.fileRepository.saveFile(fileId, dataBuffer)
+    return await this.fileRepository.saveFile(
+      fileId,
+      dataBuffer,
+      appendTimestamp
+    )
   }
 
   async getFile(filePath: string): Promise<Buffer> {

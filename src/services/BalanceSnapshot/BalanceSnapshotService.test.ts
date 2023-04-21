@@ -19,8 +19,7 @@ describe('BalanceSnapshotService', () => {
   const BalanceSnapshotRepo = new BalanceSnapshotRepository()
 
   before(async () => {
-    console.log('Resetting Database state:: ')
-    await Prisma.instance.balanceSnapshots.deleteMany({})
+    // await Prisma.instance.balanceSnapshots.deleteMany({})
   })
 
   after(async () => {

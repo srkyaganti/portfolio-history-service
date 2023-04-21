@@ -6,7 +6,6 @@ import { type IPrepareReportInputDataActivity } from './interfaces/IPrepareRepor
 import { type ISaveReportDataActivity } from './interfaces/ISaveReportDataActivity'
 import { PrepareReportInputDataActivity } from './PrepareReportInputDataActivity'
 import { SaveReportDataActivity } from './SaveReportDataActivity'
-import { TestActivity, type ITestActivity } from './TestActivity'
 
 class ActivitiesFactory {
   public readonly activities
@@ -14,17 +13,12 @@ class ActivitiesFactory {
   private readonly getTokenBalancesActivity: IGetTokenBalancesActivity
   private readonly getTokenPricingActivity: IGetTokenPricingActivity
   private readonly saveReportDataActivity: ISaveReportDataActivity
-  private readonly testActivity: ITestActivity
 
   constructor() {
     this.prepareReportInputDataActivity = new PrepareReportInputDataActivity()
     this.getTokenBalancesActivity = new GetTokenBalancesActivity()
     this.getTokenPricingActivity = new GetTokenPricingActivity()
     this.saveReportDataActivity = new SaveReportDataActivity()
-
-    // const jobService = new JobService()
-    // this.testActivity = new TestActivity(jobService)
-    this.testActivity = new TestActivity()
 
     this.activities = Object.freeze({
       prepareReportInputDataActivity:
@@ -39,8 +33,7 @@ class ActivitiesFactory {
       ),
       saveReportDataActivity: this.saveReportDataActivity.run.bind(
         this.saveReportDataActivity
-      ),
-      testActivity: this.testActivity.run.bind(this.testActivity)
+      )
     })
   }
 }

@@ -1,10 +1,11 @@
-import { Prisma, type Jobs } from '@prisma/client'
+import { type Jobs } from '@prisma/client'
 import { uuid4 } from '@temporalio/workflow'
 import { JobStatusEnum } from '../../enums/Jobs'
 import { WorkflowNames } from '../../enums/Workflow'
 import ErrorCodes from '../../errors/ErrorCodes'
 import InternalError from '../../errors/InternalError'
 import { type ITemporalWorkflow } from '../../interfaces/ITemporalWorkflow'
+import { CSLogger } from '../../logger/Logger'
 import Workflows from '../../workflows'
 import { FileService } from '../File/FileService'
 import { type IFileService } from '../File/IFileService'
@@ -17,11 +18,12 @@ class JobService implements IJobService {
   private readonly jobRepository: IJobRepository
   private readonly fileService: IFileService
   private readonly WorkflowManager: ITemporalWorkflow
-
+  private readonly logger: CSLogger
   public constructor() {
     this.jobRepository = new JobRepository()
     this.fileService = new FileService()
     this.WorkflowManager = new Workflows()
+    this.logger = new CSLogger()
   }
 
   public async createJob(job: JobRequestDTO): Promise<Jobs | null> {
@@ -42,12 +44,12 @@ class JobService implements IJobService {
           const { workflowId } = workflowCreateResponse
           return workflowId
         } catch (err) {
-          console.log({ err })
+          this.logger.error({ err })
+          throw new InternalError(
+            "Couldn't create workflow",
+            ErrorCodes.INTERNAL_ERROR
+          )
         }
-        throw new InternalError(
-          "Couldn't create workflow",
-          ErrorCodes.INTERNAL_ERROR
-        )
       }
 
       const jobModel = job.toModel({
@@ -70,20 +72,10 @@ class JobService implements IJobService {
 
       return updateJobResponse
     } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError) {
-        console.info(e)
-        if (e.code === 'P2002') {
-          throw new InternalError(
-            'Report with the same configuration already exists',
-            ErrorCodes.DUPLICATE_REQUEST
-          )
-        }
-        throw new InternalError(
-          'Error creating job. Please try again later.',
-          ErrorCodes.INTERNAL_ERROR
-        )
-      }
-      return await Promise.reject(e)
+      throw new InternalError(
+        'Error creating job. Please try again later.',
+        ErrorCodes.INTERNAL_ERROR
+      )
     }
   }
 

@@ -1,8 +1,8 @@
 interface ILogger {
-  info: (message: any) => void
-  error: (message: any) => void
-  debug: (message: any) => void
-  warn: (message: any) => void
+  info: (obj: any, ...args: any[]) => void
+  error: (obj: any, ...args: any[]) => void
+  debug: (obj: any, ...args: any[]) => void
+  warn: (obj: any, ...args: any[]) => void
 }
 
 export type { ILogger }

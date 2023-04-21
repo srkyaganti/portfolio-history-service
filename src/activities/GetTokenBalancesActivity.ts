@@ -15,7 +15,8 @@ import { type IInterActivityFileFactory } from './interfaces/IInterActivityFileF
 
 import { type Prisma } from '@prisma/client'
 import { endOfDay } from 'date-fns'
-import InternalError from '../errors/InternalError'
+import NonRetryableActivityError from '../errors/NonRetryableActivityError'
+import { CSLogger } from '../logger/Logger'
 import { BalanceSnapshotService } from '../services/BalanceSnapshot/BalanceSnapshotService'
 import BlockDaterService from '../services/BlockchainBlocks/BlockDaterService'
 import { type BlockDTO } from '../services/BlockchainBlocks/BlockDTO'
@@ -42,6 +43,8 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
   private readonly activityFileService: IInterActivityFileFactory
   private readonly dateUtils: IDateUtils
 
+  private readonly logger: CSLogger
+
   constructor() {
     this.jobService = new JobService()
     this.blockDaterService = new BlockDaterService()
@@ -51,6 +54,7 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
     this.fileService = new FileService()
     this.activityFileService = new InterActivityFileFactory()
     this.dateUtils = new DateUtils()
+    this.logger = new CSLogger()
   }
 
   private getBlockTimestamp(
@@ -62,7 +66,10 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
     )
 
     if (foundBlock === undefined || foundBlock === null) {
-      throw new InternalError('Block not found', ErrorCodes.BLOCK_NOT_FOUND)
+      throw new NonRetryableActivityError(
+        'Block not found',
+        ErrorCodes.BLOCK_NOT_FOUND
+      )
     }
 
     return foundBlock.blockTimestamp
@@ -90,7 +97,6 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
      * for each network
      * - perform tokens x accounts per blockNumber -> Record<blockNumber, [{ token, account }]>
      * - for each blockNumber, chunk the above data into chunks of 1000
-     * - filter out chunks that have already been processed
      * - pack each chunk into multicall
      * - perform 10 multicalls at a time using Promise.all
      * - save to db b/w iterations
@@ -119,7 +125,7 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
         .filter((account) => account.networkId === networkId)
         .map((account) => account.address)
 
-      console.log(
+      this.logger.info(
         `fetching balance for :: ${blockNumber} on network ${networkId}`
       )
 
@@ -179,21 +185,33 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
         return balanceSnapshot
       })
 
-    // Save all snapshots to DB
-    const balanceSnapshotCreateRequests =
-      await this.balanceSnapshotService.createBalanceSnapshot(
-        modifiedBalanceResponses as unknown as Prisma.BalanceSnapshotsCreateManyInput
-      )
+    try {
+      // Save all snapshots to DB
+      const balanceSnapshotCreateRequests =
+        await this.balanceSnapshotService.createBalanceSnapshot(
+          modifiedBalanceResponses as unknown as Prisma.BalanceSnapshotsCreateManyInput
+        )
 
-    const { count } = balanceSnapshotCreateRequests
+      const { count } = balanceSnapshotCreateRequests
 
-    console.log(`Saved ${count} balance snapshots`)
+      this.logger.info(`Saved ${count} balance snapshots`)
 
-    return {
-      success: true,
-      output: {
-        jobId,
-        workflowId
+      return {
+        success: true,
+        output: {
+          jobId,
+          workflowId
+        }
+      }
+    } catch (err) {
+      this.logger.error(err)
+      return {
+        success: false,
+        errorCode: ErrorCodes.INTERNAL_ERROR,
+        output: {
+          jobId,
+          workflowId
+        }
       }
     }
   }

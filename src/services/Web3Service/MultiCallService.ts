@@ -5,18 +5,17 @@ import erc20ABI from '../../abis/evm/erc20.json'
 import { type IWeb3Client } from '../../clients/IWeb3Client'
 import Web3Client from '../../clients/Web3Client'
 import Config from '../../config'
-import { BalanceSnapshotService } from '../BalanceSnapshot/BalanceSnapshotService'
-import { type IBalanceSnapshotService } from '../BalanceSnapshot/IBalanceSnapshotService'
+import { CSLogger } from '../../logger/Logger'
 import { type IBalanceMulticallRequest } from './IBalanceMulticallRequest'
 import { type IMultiCallService } from './IMultiCallService'
 class MultiCallService implements IMultiCallService {
   private readonly config: Config
   private readonly web3Js: IWeb3Client
-  private readonly balanceSnapshotService: IBalanceSnapshotService
+  private readonly logger: CSLogger
   constructor() {
     this.config = new Config()
     this.web3Js = new Web3Client()
-    this.balanceSnapshotService = new BalanceSnapshotService()
+    this.logger = new CSLogger()
   }
 
   private readonly getHashKey = (
@@ -76,7 +75,7 @@ class MultiCallService implements IMultiCallService {
           })
         })
       } catch (e) {
-        console.log(e)
+        this.logger.error(e)
       }
     })
 
@@ -84,7 +83,7 @@ class MultiCallService implements IMultiCallService {
     const totalChunks = chunks.length
     const chunkResultsList = [] as any[]
     chunks.forEach((requestChunk, idx) => {
-      console.log(
+      this.logger.info(
         `adding chunk: ${
           idx + 1
         }/${totalChunks} for blocknumber: ${blockNumber}`
@@ -97,9 +96,9 @@ class MultiCallService implements IMultiCallService {
     })
 
     // TODO: prepare chunked requests
-    console.log(`Processing chunks for ${blockNumber} :: at`, performance.now())
+    this.logger.info(`Processing chunks for ${blockNumber} :: at ${Date.now()}`)
     const newResults = await Promise.all(chunkResultsList)
-    console.log(`Processed chunks for ${blockNumber} :: at`, performance.now())
+    this.logger.info(`Processed chunks for ${blockNumber} :: at ${Date.now()}`)
 
     return newResults.flat(2)
   }

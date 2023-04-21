@@ -10,6 +10,8 @@ interface ISaveReportDataActivityRequest {
 
 interface ISaveReportDataActivityResponse {
   jobId: string
+  reportId: string
+  workflowId: string
 }
 
 interface ISaveReportDataActivity

@@ -81,7 +81,7 @@ class GenerateReportWorkflow implements IWorkflow<IGenerateReportWorkflow> {
       }
     })
 
-    console.log({ resActivity4 })
+    console.info({ resActivity4 })
   }
 }
 
@@ -90,7 +90,8 @@ async function GenerateReportWorkflowFunction(jobId: string): Promise<void> {
     const generateReportWorkflow = new GenerateReportWorkflow()
     await generateReportWorkflow.execute(jobId)
   } catch (error) {
-    console.log(`GenerateReportWorkflowFunction error:`, error)
+    console.error(`GenerateReportWorkflowFunction error:`)
+    console.info(error)
     throw new NonRetryableWorkflowError(
       'Workflow failed',
       ErrorCodes.WORKFLOW_ERROR,

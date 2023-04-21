@@ -1,5 +1,6 @@
 import axios from 'axios'
 import axiosRetry from 'axios-retry'
+import { type CSLogger } from '../logger/Logger'
 
 export enum HttpMethod {
   GET = 'GET',
@@ -41,6 +42,7 @@ class HttpClient implements IHttpClient {
   private readonly defaultTimeout = 100_000 // 100 seconds
   private readonly defaultRetries = 5
   private readonly defaultBackoffCoefficient = 1.5
+  private readonly logger: CSLogger
 
   private readonly defaultHeaders = {
     'Content-Type': 'application/json',
@@ -54,7 +56,7 @@ class HttpClient implements IHttpClient {
     axiosRetry(axios, {
       onRetry: (retryCount, _, config) => {
         const { data } = config
-        console.log(`:: Retry attempt #${retryCount} :: `, data)
+        this.logger.info(`:: Retry attempt #${retryCount} :: ${data}`)
       },
       retries: config?.retryConfig?.maxRetries ?? this.defaultRetries,
       retryCondition: (error) => {

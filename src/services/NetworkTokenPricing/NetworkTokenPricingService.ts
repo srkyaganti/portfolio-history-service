@@ -1,4 +1,5 @@
 import { CurrencyEnum } from '../../enums/Currency'
+import { CSLogger } from '../../logger/Logger'
 import { type INetworkTokenPricingRepository } from './INetworkTokenPricingRepository'
 import { type INetworkTokenPricingService } from './INetworkTokenPricingService'
 import { NetworkTokenPricingRepository } from './NetworkTokenPricingRepository'
@@ -6,8 +7,10 @@ import type TokenPriceDTO from './TokenPriceDTO'
 
 class NetworkTokenPricingService implements INetworkTokenPricingService {
   private readonly networkTokenPricingRepository: INetworkTokenPricingRepository
+  private readonly logger: CSLogger
   constructor() {
     this.networkTokenPricingRepository = new NetworkTokenPricingRepository()
+    this.logger = new CSLogger()
   }
 
   async getTokenPriceAtNearestTimestamp(
@@ -16,7 +19,6 @@ class NetworkTokenPricingService implements INetworkTokenPricingService {
     timestamp: number,
     currency = CurrencyEnum.USD
   ): Promise<TokenPriceDTO | null> {
-    // console.log('fetching token price for: ', tokenAddress, timestamp, symbol)
     const tokenPriceData =
       await this.networkTokenPricingRepository.getPricingByNetworkIdTokenAddressTimestamp(
         networkId,
@@ -25,7 +27,7 @@ class NetworkTokenPricingService implements INetworkTokenPricingService {
         currency
       )
     if (tokenPriceData === null) {
-      console.log(
+      this.logger.info(
         `Couldn't find ${currency} token price for ${tokenAddress} at ${timestamp}`
       )
     }

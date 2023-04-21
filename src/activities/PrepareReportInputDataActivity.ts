@@ -2,12 +2,14 @@
  * NOTE: Here report refers to getting balances from chain and prices from pricing-service
  * for given accounts, token settings and time range with given granularity.
  */
+import { Context } from '@temporalio/activity'
 import { groupBy } from 'lodash'
 import { type IConfig } from '../config/IConfig'
 import { InterActivityFileTypes } from '../enums/InterActivityFileTypes'
 import { JobStatusEnum } from '../enums/Jobs'
 import ErrorCodes from '../errors/ErrorCodes'
 import NonRetryableActivityError from '../errors/NonRetryableActivityError'
+import { CSLogger } from '../logger/Logger'
 import BlockDaterService from '../services/BlockchainBlocks/BlockDaterService'
 import { type BlockDTO } from '../services/BlockchainBlocks/BlockDTO'
 import { type IBlockDaterService } from '../services/BlockchainBlocks/IBlockDaterService'
@@ -51,6 +53,7 @@ class PrepareReportInputDataActivity
   private readonly networkTokenService: INetworkTokenService
   private readonly fileService: IFileService
   private readonly dateUtils: IDateUtils
+  private readonly logger: CSLogger
 
   constructor() {
     this.jobService = new JobService()
@@ -58,7 +61,7 @@ class PrepareReportInputDataActivity
     this.networkTokenService = new NetworkTokenService()
     this.fileService = new FileService()
     this.dateUtils = new DateUtils()
-    // console.log({ jobService: this.jobService })
+    this.logger = new CSLogger()
   }
 
   private async getFinalTokenMap(
@@ -84,7 +87,9 @@ class PrepareReportInputDataActivity
         const tokensArray = Array.from(tokenSet.values())
         resultTokensNetworkMap.set(networkId, tokensArray)
 
-        console.log(`Tokens count for ${networkId}:: ${tokensArray.length}`)
+        this.logger.info(
+          `Tokens count for ${networkId}:: ${tokensArray.length}`
+        )
       })
     )
 
@@ -98,7 +103,7 @@ class PrepareReportInputDataActivity
   ): Promise<BlockDTO[]> {
     const blocksRequestList = [] as Array<Promise<BlockDTO[]>>
     networksList.forEach((networkId) => {
-      console.log(`Fetching block numbers for networkId:: ${networkId}`)
+      this.logger.info(`Fetching block numbers for networkId:: ${networkId}`)
 
       blocksRequestList.push(
         this.blockDaterService.getBlockNumbersInRange(
@@ -122,8 +127,9 @@ class PrepareReportInputDataActivity
      * 4. package the file and store it in a file store
      * 5. return the file id and type
      */
-    // const { taskToken, activityId } = Context.current().info
-    const { jobId, workflowId } = input.data
+    const { workflowExecution } = Context.current().info
+    const workflowId = workflowExecution.workflowId
+    const { jobId } = input.data
     const jobData = await this.jobService.getJobById(jobId)
 
     if (jobData == null) {
@@ -182,10 +188,11 @@ class PrepareReportInputDataActivity
       tokens: Object.fromEntries(finalTokensMap.entries())
     })
 
-    const fileKey = `activity_${jobId}_${Date.now()}`
+    const fileKey = `activity_${jobId}_${workflowId}_${workflowExecution.runId}`
     const savedFileId = await this.fileService.saveFile(
       fileKey,
-      workflowDataSnapshot
+      workflowDataSnapshot,
+      false
     )
 
     if (savedFileId == null) {

@@ -2,13 +2,14 @@ import {
   WorkflowClient,
   type WorkflowHandleWithFirstExecutionRunId
 } from '@temporalio/client'
-import { uuid4 } from '@temporalio/workflow'
 import TemporalConnectionTypes from '../enums/TemporalConnectionTypes'
 import {
   WorkflowNames,
   WorkflowTaskQueue,
   WorkflowTrigger
 } from '../enums/Workflow'
+import ErrorCodes from '../errors/ErrorCodes'
+import InternalError from '../errors/InternalError'
 import TemporalConnectionManager from '../infra/temporal/connection'
 import { type ITemporalConnectionManager } from '../interfaces/ITemporalConnectionManager'
 import { type ITemporalWorkflow } from '../interfaces/ITemporalWorkflow'
@@ -24,10 +25,6 @@ class Workflows implements ITemporalWorkflow {
 
     this.workflows = {
       [WorkflowNames.GENERATE_PORTFOLIO_HISTORY]: {
-        taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
-        trigger: WorkflowTrigger.EVENT
-      },
-      [WorkflowNames.TEST_WORKFLOW]: {
         taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
         trigger: WorkflowTrigger.EVENT
       }
@@ -66,15 +63,11 @@ class Workflows implements ITemporalWorkflow {
           args
         })
       }
-      case WorkflowNames.TEST_WORKFLOW: {
-        return await client.start(workflowName, {
-          taskQueue: this.workflows[workflowName].taskQueue,
-          workflowId: `${workflowName}_${uuid4()}`,
-          args
-        })
-      }
       default: {
-        throw new Error('Invalid workflow name')
+        throw new InternalError(
+          'Invalid workflow name',
+          ErrorCodes.WORKFLOW_NOT_FOUND
+        )
       }
     }
   }

@@ -2,6 +2,7 @@ import { type BalanceSnapshots, type Prisma } from '@prisma/client'
 import { getTime } from 'date-fns'
 import { chunk } from 'lodash'
 import ErrorCodes from '../errors/ErrorCodes'
+import { CSLogger } from '../logger/Logger'
 import { BalanceSnapshotService } from '../services/BalanceSnapshot/BalanceSnapshotService'
 import { type IBalanceSnapshotService } from '../services/BalanceSnapshot/IBalanceSnapshotService'
 import { type INetworkTokenPricingService } from '../services/NetworkTokenPricing/INetworkTokenPricingService'
@@ -17,20 +18,17 @@ import {
   type IGetTokenPricingActivityRequest,
   type IGetTokenPricingActivityResponse
 } from './interfaces/IGetTokenPricingActivity'
-import { type IInterActivityFileFactory } from './interfaces/IInterActivityFileFactory'
-import { InterActivityFileFactory } from './utils/InterActivityFileFactory'
 
 class GetTokenPricingActivity implements IGetTokenPricingActivity {
   private readonly networkTokenPricingService: INetworkTokenPricingService
-  private readonly activityFileService: IInterActivityFileFactory
   private readonly balanceSnapshotService: IBalanceSnapshotService
   private readonly bigNumberUtils: IBigNumberUtils
-
+  private readonly logger: CSLogger
   constructor() {
-    this.activityFileService = new InterActivityFileFactory()
     this.networkTokenPricingService = new NetworkTokenPricingService()
     this.balanceSnapshotService = new BalanceSnapshotService()
     this.bigNumberUtils = new BigNumberUtils()
+    this.logger = new CSLogger()
   }
 
   private getFiatBalanceFromTokenBalance(
@@ -113,19 +111,12 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
       data: { jobId, fileId, fileType, workflowId }
     } = input
 
-    // const jobContextData = await this.activityFileService.getFile(
-    //   fileId,
-    //   fileType
-    // )
-
     const pricingRequestsParams: Array<{
       networkId: string
       tokenAddress: string
       blockNumber: number
       blockTimestamp: number
     }> = []
-
-    // const { jobId } = jobContextData
 
     const balanceResponses =
       await this.balanceSnapshotService.getBalanceSnapshotsByJobId(jobId)
@@ -154,7 +145,7 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
       }
     )
 
-    console.log(
+    this.logger.info(
       `Total ${pricingRequestsParams.length} pricing requests to make`
     )
 
@@ -178,17 +169,15 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
 
         pricingRequests.push(chunkRequ)
       }
-      console.log(
-        `starting to process ${i}/${chunksLength} :: at`,
-        performance.now()
+      this.logger.info(
+        `starting to process ${i}/${chunksLength} :: at ${Date.now()}`
       )
 
       const eachChunkResponse = await Promise.all(pricingRequests)
       chunkResponses.push(eachChunkResponse as any)
 
-      console.log(
-        `${i}/${chunksLength} chunks processed :: at`,
-        performance.now()
+      this.logger.info(
+        `finished to process ${i}/${chunksLength} chunks processed :: at ${Date.now()}`
       )
     }
 
@@ -211,10 +200,10 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
         )
 
       updateResponse.forEach((updateItem) => {
-        console.log(`Updated ${updateItem.count} balance snapshots`)
+        this.logger.info(`Updated ${updateItem.count} balance snapshots`)
       })
     } catch (updateError) {
-      console.log({ updateError })
+      this.logger.info({ updateError })
     }
 
     return {

@@ -4,24 +4,33 @@ import { AWSClient } from '../../clients/AWSClient'
 import { type IAWSClient } from '../../clients/IAWSClient'
 import Config from '../../config'
 import { type IServiceConfig } from '../../interfaces/IServiceConfig'
+import { CSLogger } from '../../logger/Logger'
 import { type IFileRepository } from './IFileRepository'
 
 class FileRepository implements IFileRepository {
   private readonly bucketName: string
   private readonly config: IServiceConfig
   private readonly awsClient: IAWSClient
+  private readonly logger: CSLogger
   constructor() {
     this.config = new Config()
     this.awsClient = new AWSClient()
     this.bucketName = this.config.AWS_PORTFOLIO_HISTORY_BUCKET_NAME
+    this.logger = new CSLogger()
   }
 
   // private async saveFileToDisk(file: File): Promise<void> {}
-  private async saveFileToS3(fileId: string, file: Buffer): Promise<string> {
+  private async saveFileToS3(
+    fileId: string,
+    file: Buffer,
+    appendTimestamp = false
+  ): Promise<string> {
     const now = Date.now()
     const directoryPath = this.config.AWS_PORTFOLIO_HISTORY_DIRECTORY_PATH
 
-    const fileKey = `${directoryPath}/${fileId}_${now}.json`
+    const fileKey = `${directoryPath}/${fileId}${
+      appendTimestamp ? `_${now}` : ''
+    }.json`
     // TODO: try multipart upload
     const command = new PutObjectCommand({
       Bucket: this.bucketName,
@@ -32,11 +41,9 @@ class FileRepository implements IFileRepository {
     })
 
     try {
-      const response = await this.awsClient.s3.send(command)
-      console.log({ response })
+      await this.awsClient.s3.send(command)
       return fileKey
     } catch (saveFileError) {
-      console.log({ saveFileError })
       throw new Error('Failed to save file to S3')
     }
   }
@@ -53,7 +60,7 @@ class FileRepository implements IFileRepository {
 
       return Buffer.from(responseString as string, 'utf-8')
     } catch (getFileError) {
-      console.log({ getFileError })
+      this.logger.info({ getFileError })
       throw new Error('Failed to get file from S3')
     }
   }
@@ -71,13 +78,17 @@ class FileRepository implements IFileRepository {
     })
   }
 
-  async saveFile(fileId: string, file: Buffer): Promise<string> {
+  async saveFile(
+    fileId: string,
+    file: Buffer,
+    appendTimestamp = false
+  ): Promise<string> {
     // if (this.config.env === CloudEnvironmentsEnum.LOCAL) {
     //   await this.saveFileToDisk(file, path)
     // } else {
     //   await this.saveFileToS3(file, path)
     // }
-    return await this.saveFileToS3(fileId, file)
+    return await this.saveFileToS3(fileId, file, appendTimestamp)
   }
 
   async getFile(filePath: string): Promise<Buffer> {

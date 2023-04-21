@@ -1,5 +1,8 @@
 import { JobStatusEnum } from '../enums/Jobs'
 import ErrorCodes from '../errors/ErrorCodes'
+import NonRetryableActivityError from '../errors/NonRetryableActivityError'
+import RetryableActivityError from '../errors/RetryableActivityError'
+import { CSLogger } from '../logger/Logger'
 import { BalanceSnapshotService } from '../services/BalanceSnapshot/BalanceSnapshotService'
 import { type IBalanceSnapshotService } from '../services/BalanceSnapshot/IBalanceSnapshotService'
 import { FileService } from '../services/File/FileService'
@@ -18,10 +21,12 @@ class SaveReportDataActivity implements ISaveReportDataActivity {
   private readonly jobService: IJobService
   private readonly balanceSnapshotService: IBalanceSnapshotService
   private readonly fileService: IFileService
+  private readonly logger: CSLogger
   constructor() {
     this.jobService = new JobService()
     this.balanceSnapshotService = new BalanceSnapshotService()
     this.fileService = new FileService()
+    this.logger = new CSLogger()
   }
 
   async run(
@@ -34,7 +39,10 @@ class SaveReportDataActivity implements ISaveReportDataActivity {
     const jobDetails = await this.jobService.getJobById(jobId)
 
     if (jobDetails === null) {
-      throw new Error('Job not found')
+      throw new NonRetryableActivityError(
+        'Job not found',
+        ErrorCodes.JOB_NOT_FOUND
+      )
     }
 
     const snapshots =
@@ -58,33 +66,52 @@ class SaveReportDataActivity implements ISaveReportDataActivity {
     }
 
     const fileId = `report_${jobId}_${workflowId}`
-    const saveFileResponse = await this.fileService.saveFile(fileId, reportData)
 
-    let jobStatusResponse
-
-    if (saveFileResponse !== null) {
-      const fileIdUpdateResponse = await this.jobService.updateJobFileId(
-        saveFileResponse,
-        jobId
+    try {
+      const saveFileResponse = await this.fileService.saveFile(
+        fileId,
+        reportData
       )
-      if (fileIdUpdateResponse !== null) {
-        jobStatusResponse = await this.jobService.updateJobStatus(
-          JobStatusEnum.COMPLETED,
+
+      if (saveFileResponse !== null) {
+        const fileIdUpdateResponse = await this.jobService.updateJobFileId(
+          saveFileResponse,
           jobId
         )
+
+        if (fileIdUpdateResponse !== null) {
+          await this.jobService.updateJobStatus(JobStatusEnum.COMPLETED, jobId)
+        } else {
+          throw new RetryableActivityError(
+            'Failed to update file id',
+            ErrorCodes.INTERNAL_ERROR
+          )
+        }
+      } else {
+        throw new RetryableActivityError(
+          'Failed to save report',
+          ErrorCodes.FAILED_TO_SAVE_FILE
+        )
       }
-    } else {
-      jobStatusResponse = await this.jobService.updateJobStatus(
-        JobStatusEnum.FAILED,
-        jobId
-      )
-    }
 
-    console.log({ jobStatusResponse })
+      // TODO: fire SQS Event to Notify Coinshift Notification Service
 
-    return {
-      success: false,
-      errorCode: ErrorCodes.ACTIVITY_NOT_IMPLEMENTED
+      return {
+        success: true,
+        output: {
+          reportId: saveFileResponse,
+          jobId,
+          workflowId
+        }
+      }
+    } catch (fileError) {
+      this.logger.error('Error saving file', fileError)
+      await this.jobService.updateJobStatus(JobStatusEnum.FAILED, jobId)
+
+      return {
+        success: false,
+        errorCode: ErrorCodes.FAILED_TO_SAVE_FILE
+      }
     }
   }
 }

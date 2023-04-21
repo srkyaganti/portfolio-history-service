@@ -9,6 +9,7 @@ import {
 import Config from '../../config'
 import { type CurrencyEnum } from '../../enums/Currency'
 import { type IServiceConfig } from '../../interfaces/IServiceConfig'
+import { CSLogger } from '../../logger/Logger'
 import { type INetworkTokenPricingRepository } from './INetworkTokenPricingRepository'
 import {
   type INetworkTokenPricingRequest,
@@ -19,9 +20,11 @@ import TokenPriceDTO from './TokenPriceDTO'
 class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
   private readonly httpClient: IHttpClient
   private readonly config: IServiceConfig
+  private readonly logger: CSLogger
   constructor() {
     this.httpClient = new HttpClient()
     this.config = new Config()
+    this.logger = new CSLogger()
   }
 
   async getPricingByNetworkIdTokenAddressTimestamp(
@@ -62,7 +65,7 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
         })
       }
     } catch (error: AxiosError | any | unknown) {
-      console.log(
+      this.logger.error(
         'error in getPricingByNetworkIdTokenAddressTimestamp:: ',
         error
       )

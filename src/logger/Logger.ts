@@ -10,7 +10,7 @@ class Logger implements ILogger {
   public constructor() {
     this.config = new Config()
     // create logger based on env variable
-    if (CloudEnvironmentsEnum.LOCAL === this.config.env) {
+    if (this.config.env === CloudEnvironmentsEnum.LOCAL) {
       this.logger = pino({
         transport: {
           target: 'pino-pretty',
@@ -35,23 +35,23 @@ class Logger implements ILogger {
   }
 
   // TODO: add meta info support
-  public info(message: any): void {
-    this.logger.info(message)
+  public info(obj: any, ...args: any[]): void {
+    this.logger.info(obj, ...args)
   }
 
   // TODO: add meta info support
-  public error(message: any): void {
-    this.logger.error(message)
+  public error(obj: any, ...args: any[]): void {
+    this.logger.error(obj, ...args)
   }
 
   // TODO: add meta info support
-  public debug(message: any): void {
-    this.logger.debug(message)
+  public debug(obj: any, ...args: any[]): void {
+    this.logger.debug(obj, ...args)
   }
 
   // TODO: add meta info support
-  public warn(message: any): void {
-    this.logger.warn(message)
+  public warn(obj: any, ...args: any[]): void {
+    this.logger.warn(obj, ...args)
   }
 }
 

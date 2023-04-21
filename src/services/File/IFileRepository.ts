@@ -1,5 +1,9 @@
 interface IFileRepository {
-  saveFile: (fileId: string, file: Buffer) => Promise<string>
+  saveFile: (
+    fileId: string,
+    file: Buffer,
+    appendTimestamp?: boolean
+  ) => Promise<string>
   getFile: (filePath: string) => Promise<Buffer>
   getSignedFileUrl: (path: string) => Promise<string>
 }

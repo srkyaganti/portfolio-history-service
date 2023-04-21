@@ -16,10 +16,9 @@ const server = Fastify({
   }
 })
 
+const Logger = new CSLogger()
 /** Run the server! */
 ;(async (): Promise<void> => {
-  const Logger = new CSLogger()
-
   try {
     /** Build Temporal Bundle */
     Logger.info('Started building Temporal bundle')
@@ -50,7 +49,7 @@ const server = Fastify({
     process.exit(1)
   }
 })().catch((srcErr) => {
-  console.log({ srcErr })
+  Logger.info({ srcErr })
 })
 
 declare module 'fastify' {
