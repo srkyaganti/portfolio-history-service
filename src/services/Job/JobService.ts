@@ -99,8 +99,19 @@ class JobService implements IJobService {
     return await this.fileService.getSignedFileUrl(jobDetails.s3FileID)
   }
 
-  public async getAllJobs(): Promise<Jobs[]> {
-    return await this.jobRepository.findAll()
+  public async getAllJobs({
+    tenant,
+    subTenantId
+  }: {
+    tenant: string
+    subTenantId: string
+  }): Promise<Jobs[]> {
+    return await this.jobRepository.findAll({
+      where: {
+        tenant,
+        subTenantId
+      }
+    })
   }
 
   public async getAllJobsByTenantId(tenantId: string): Promise<Jobs[]> {

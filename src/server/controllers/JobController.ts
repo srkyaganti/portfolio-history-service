@@ -1,4 +1,5 @@
 import { type Prisma } from '@prisma/client'
+import { type HttpStatusCode } from 'axios'
 import { plainToClass } from 'class-transformer'
 import {
   type FastifyInstance,
@@ -22,17 +23,51 @@ class JobController {
     this.jobService = new JobService()
   }
 
+  private decorateResponse(payload: any, code: HttpStatusCode): any {
+    return {
+      data: payload,
+      code
+    }
+  }
+
   private readonly routes = [
     {
       method: 'GET',
       url: '/',
       schema: {},
-      handler: async (request: FastifyRequest, reply: FastifyReply) => {
-        const result = await this.jobService.getAllJobs()
-        if (result !== null) {
-          return await reply.code(200).send(result)
+      handler: async (
+        request: FastifyRequest<{
+          Querystring: { tenant: string; subTenantId: string }
+        }>,
+        reply: FastifyReply
+      ) => {
+        const { subTenantId, tenant } = request.query
+        console.log({ tenant, subTenantId })
+        if (
+          tenant === undefined ||
+          subTenantId === undefined ||
+          tenant === '' ||
+          subTenantId === ''
+        ) {
+          return await reply.code(400).send(
+            this.decorateResponse(
+              {
+                message: 'Query params `tenant` and `subTenantId` are required'
+              },
+              400
+            )
+          )
         }
-        return await reply.code(200).send({ message: 'No jobs found' })
+        const result = await this.jobService.getAllJobs({
+          tenant,
+          subTenantId
+        })
+        if (result !== null) {
+          return await reply.code(200).send(this.decorateResponse(result, 200))
+        }
+        return await reply
+          .code(400)
+          .send(this.decorateResponse({ message: 'No jobs found' }, 400))
       }
     },
     {
@@ -50,11 +85,16 @@ class JobController {
         })
         try {
           const newJob = await this.jobService.createJob(jobObject)
-          return await reply.code(201).send(newJob)
+          return await reply.code(201).send(this.decorateResponse(newJob, 200))
         } catch (createJobError) {
           return await reply
             .code(500)
-            .send({ message: 'internal error', error: createJobError })
+            .send(
+              this.decorateResponse(
+                { message: 'internal error', error: createJobError },
+                500
+              )
+            )
         }
 
         // TODO: construct JobResponseDTO
@@ -70,9 +110,13 @@ class JobController {
       ) => {
         const response = await this.jobService.getJobById(request.params.id)
         if (response !== null) {
-          return await reply.code(200).send(response)
+          return await reply
+            .code(200)
+            .send(this.decorateResponse(response, 200))
         }
-        return await reply.code(404).send({ message: 'Job not found' })
+        return await reply
+          .code(404)
+          .send(this.decorateResponse({ message: 'Job not found' }, 404))
       }
     },
     {
@@ -85,9 +129,13 @@ class JobController {
       ) => {
         const response = await this.jobService.getJobDataById(request.params.id)
         if (response !== null) {
-          return await reply.code(200).send(response)
+          return await reply
+            .code(200)
+            .send(this.decorateResponse(response, 200))
         }
-        return await reply.code(404).send({ message: 'Job not found' })
+        return await reply
+          .code(404)
+          .send(this.decorateResponse({ message: 'Job not found' }, 404))
       }
     },
     {
@@ -103,7 +151,9 @@ class JobController {
       ) => {
         const { status } = request.body
         if (status === null) {
-          return await reply.code(400).send({ message: 'Status is required' })
+          return await reply
+            .code(400)
+            .send(this.decorateResponse({ message: 'Status is required' }, 400))
         }
 
         const response = await this.jobService.updateJobStatus(
@@ -111,9 +161,13 @@ class JobController {
           request.params.id
         )
         if (response !== null) {
-          return await reply.code(200).send(response)
+          return await reply
+            .code(200)
+            .send(this.decorateResponse(response, 200))
         }
-        return await reply.code(404).send({ message: 'Job not found' })
+        return await reply
+          .code(404)
+          .send(this.decorateResponse({ message: 'Job not found' }, 404))
       }
     }
   ] as IRoute[]

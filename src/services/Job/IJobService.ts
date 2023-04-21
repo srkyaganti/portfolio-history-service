@@ -6,7 +6,13 @@ interface IJobService {
   createJob: (job: JobRequestDTO) => Promise<Jobs | null>
   getJobById: (id: string) => Promise<Jobs | null>
   getJobDataById: (id: string) => Promise<string>
-  getAllJobs: () => Promise<Jobs[]>
+  getAllJobs: ({
+    subTenantId,
+    tenant
+  }: {
+    subTenantId: string
+    tenant: string
+  }) => Promise<Jobs[]>
   updateJobFileId: (fileId: string, id: string) => Promise<Jobs>
   updateJobStatus: (status: JobStatusEnum, id: string) => Promise<Jobs>
   getAllPendingJobs: () => Promise<Jobs[]>
