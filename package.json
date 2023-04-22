@@ -16,7 +16,8 @@
     "prepare": "husky install",
     "postinstall": "husky install",
     "prepack": "pinst --disable",
-    "postpack": "pinst --enable"
+    "postpack": "pinst --enable",
+    "prisma:generate": "prisma generate"
   },
   "engines": {
     "node": ">=18.0.0"
@@ -78,7 +79,6 @@
     "nyc": "^15.1.0",
     "pinst": "^3.0.0",
     "prettier": "^2.8.7",
-    "prisma": "^4.12.0",
     "typescript": "^4.9.5"
   },
   "dependencies": {
@@ -110,6 +110,8 @@
     "mocha": "^10.2.0",
     "pino": "^8.11.0",
     "pino-pretty": "^10.0.0",
+    "prisma": "^4.12.0",
+    "reflect-metadata": "^0.1.13",
     "sinon": "^15.0.2",
     "snakecase-keys": "^5.4.5",
     "ts-node": "^10.9.1",

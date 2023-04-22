@@ -38,13 +38,13 @@ jobs:
 
       - name: 'Deploy to stage environment'
         if : ${{ steps.branch-name.outputs.current_branch == 'stage' }}
-        uses: sekassel-research/actions-rancher-update@2.0.2
+        uses: sekassel-research/actions-rancher-update@v3.0.0
         with:
           rancher_url: ${{ secrets.RANCHER_STAGE_URL }}
           rancher_token: ${{ secrets.RANCHER_STAGE_BEARER_TOKEN }}
           cluster_id: ${{ secrets.RANCHER_STAGE_CLUSTER_ID }}
           project_id: ${{ secrets.RANCHER_STAGE_PROJECT_ID }}
-          namespace: ${{ steps.RANCHER_STAGE_NAMESPACE }}
+          namespace: ${{ secrets.RANCHER_STAGE_NAMESPACE }}
           deployment: ${{ secrets.SERVICE_NAME }}
           docker_image: ${{ secrets.DOCKERHUB_USERNAME }}/${{ secrets.SERVICE_NAME }}:${{ steps.branch-name.outputs.current_branch }}
 
@@ -56,6 +56,6 @@ jobs:
           rancher_token: ${{ secrets.RANCHER_PROD_BEARER_TOKEN }}
           cluster_id: ${{ secrets.RANCHER_PROD_CLUSTER_ID }}
           project_id: ${{ secrets.RANCHER_PROD_PROJECT_ID }}
-          namespace: ${{ steps.RANCHER_PROD_NAMESPACE }}
+          namespace: ${{ secrets.RANCHER_PROD_NAMESPACE }}
           deployment: ${{ secrets.SERVICE_NAME }}
           docker_image: ${{ secrets.DOCKERHUB_USERNAME }}/${{ secrets.SERVICE_NAME }}:${{ steps.branch-name.outputs.current_branch }}

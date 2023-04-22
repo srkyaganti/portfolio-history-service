@@ -1,21 +1,35 @@
 FROM node:18-bullseye-slim AS build
 
+USER root
+
 WORKDIR /usr/src/app
 
-COPY package.json ./
-COPY yarn.lock ./
+COPY package.json yarn.lock ./
 
-RUN yarn install --prod
+RUN yarn install --frozen-lockfile
 
-COPY . /usr/src/app
+copy . .
 
+RUN yarn prisma:generate
+
+RUN yarn build
+
+RUN rm -rf node_modules
+
+RUN yarn install --prod --frozen-lockfile
+
+RUN yarn prisma:generate
+
+USER node
 
 FROM gcr.io/distroless/nodejs:18
 
 COPY --from=build /usr/src/app /usr/src/app
 
+COPY --from=build /lib/x86_64-linux-gnu/libz.so.1 /lib/x86_64-linux-gnu/libz.so.1
+
 WORKDIR /usr/src/app
 
-EXPOSE 3000
+EXPOSE 3030
 
 CMD ["dist/src/index.js"]

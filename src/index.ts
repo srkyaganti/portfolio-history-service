@@ -1,6 +1,8 @@
 import Fastify from 'fastify'
+import Config from './config'
 import { TemporalWorkerLifecycleHandler } from './infra/temporal/workers/TemporalWorkerLifecycleHandler'
 import { TemporalWorkerBundler } from './infra/temporal/workers/utils'
+import { type IServiceConfig } from './interfaces/IServiceConfig'
 import { CSLogger } from './logger/Logger'
 import { RouteController } from './server/controllers/RouteController'
 
@@ -20,6 +22,9 @@ const Logger = new CSLogger()
 /** Run the server! */
 ;(async (): Promise<void> => {
   try {
+    // test prisma
+    const config: IServiceConfig = new Config()
+
     /** Build Temporal Bundle */
     Logger.info('Started building Temporal bundle')
     const temporalUtils = new TemporalWorkerBundler()
@@ -42,7 +47,7 @@ const Logger = new CSLogger()
     const routeController = new RouteController()
     await routeController.setupRoutes(server)
 
-    await server.listen({ port: 3030 })
+    await server.listen({ port: config.port, host: '0.0.0.0' })
     await temporalWorkerHandler.initWorkers()
   } catch (err) {
     server.log.error(err)
