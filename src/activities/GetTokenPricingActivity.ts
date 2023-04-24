@@ -146,7 +146,7 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
     )
 
     this.logger.info(
-      `Total ${pricingRequestsParams.length} pricing requests to make`
+      `Total ${pricingRequestsParams.length} pricing requests to make workflowId: ${workflowId} jobId: ${jobId}`
     )
 
     const pricingRequestChunks = chunk(pricingRequestsParams, 10)
@@ -170,14 +170,14 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
         pricingRequests.push(chunkRequ)
       }
       this.logger.info(
-        `starting to process ${i}/${chunksLength} :: at ${Date.now()}`
+        `starting to process ${i}/${chunksLength} :: at ${Date.now()} workflowId: ${workflowId} jobId: ${jobId}`
       )
 
       const eachChunkResponse = await Promise.all(pricingRequests)
       chunkResponses.push(eachChunkResponse as any)
 
       this.logger.info(
-        `finished to process ${i}/${chunksLength} chunks processed :: at ${Date.now()}`
+        `finished to process ${i}/${chunksLength} chunks processed :: at ${Date.now()} workflowId: ${workflowId} jobId: ${jobId}`
       )
     }
 
@@ -200,7 +200,9 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
         )
 
       updateResponse.forEach((updateItem) => {
-        this.logger.info(`Updated ${updateItem.count} balance snapshots`)
+        this.logger.info(
+          `Updated ${updateItem.count} balance snapshots for workflowId: ${workflowId} jobId: ${jobId}}`
+        )
       })
     } catch (updateError) {
       this.logger.info({ updateError })

@@ -5,7 +5,9 @@ interface IMultiCallService {
     networkId: string,
     accountsList: string[],
     tokens: string[],
-    blockNumber: number
+    blockNumber: number,
+    workflowId: string,
+    jobId: string
   ) => Promise<IBalanceMulticallRequest[]>
 }
 

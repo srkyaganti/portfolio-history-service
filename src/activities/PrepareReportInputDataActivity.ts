@@ -66,7 +66,9 @@ class PrepareReportInputDataActivity
 
   private async getFinalTokenMap(
     tokens: IRequestToken[],
-    networksList: string[]
+    networksList: string[],
+    workflowId: string,
+    jobId: string
   ): Promise<Map<string, string[]>> {
     const includesTokensByNetwork = groupBy(tokens, 'networkId')
     const resultTokensNetworkMap = new Map<string, string[]>()
@@ -88,7 +90,7 @@ class PrepareReportInputDataActivity
         resultTokensNetworkMap.set(networkId, tokensArray)
 
         this.logger.info(
-          `Tokens count for ${networkId}:: ${tokensArray.length}`
+          `Tokens count for ${networkId}:: ${tokensArray.length} workflowId: ${workflowId} jobId: ${jobId}`
         )
       })
     )
@@ -163,7 +165,9 @@ class PrepareReportInputDataActivity
 
     const finalTokensMap = await this.getFinalTokenMap(
       jobDataConfig.tokens,
-      uniqueNetworkListArray
+      uniqueNetworkListArray,
+      workflowId,
+      jobId
     )
     const dateList = this.dateUtils.getStartOfMonthDateList(
       jobDataConfig.startDate,

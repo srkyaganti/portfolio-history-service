@@ -126,7 +126,7 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
         .map((account) => account.address)
 
       this.logger.info(
-        `fetching balance for :: ${blockNumber} on network ${networkId}`
+        `fetching balance for :: ${blockNumber} on network ${networkId}  workflowId: ${workflowId} jobId: ${jobId}`
       )
 
       const balanceResponse =
@@ -134,7 +134,9 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
           networkId,
           currentAccounts,
           tokenMap[networkId],
-          blockNumber
+          blockNumber,
+          workflowId,
+          jobId
         )
       balanceRequests.push(balanceResponse)
     }
@@ -194,7 +196,9 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
 
       const { count } = balanceSnapshotCreateRequests
 
-      this.logger.info(`Saved ${count} balance snapshots`)
+      this.logger.info(
+        `Saved ${count} balance snapshots workflowId: ${workflowId} jobId: ${jobId}`
+      )
 
       return {
         success: true,

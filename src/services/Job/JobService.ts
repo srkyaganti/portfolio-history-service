@@ -26,7 +26,7 @@ class JobService implements IJobService {
     this.logger = new CSLogger()
   }
 
-  public async getAllJobsByTenantId(tenantId: string): Promise<Jobs[]> {
+  public async getAllJobsBySubTenantId(tenantId: string): Promise<Jobs[]> {
     return await this.jobRepository.findAll({
       where: {
         subTenantId: tenantId
@@ -60,7 +60,7 @@ class JobService implements IJobService {
         }
       }
 
-      const tenantJobs = await this.getAllJobsByTenantId(job.tenant)
+      const tenantJobs = await this.getAllJobsBySubTenantId(job.subTenantId)
 
       const jobModel = job.toModel({
         id: reqID,
@@ -96,7 +96,7 @@ class JobService implements IJobService {
 
   public async getJobDataById(
     id: string
-  ): Promise<Jobs | { reportUrl: string }> {
+  ): Promise<Jobs & { reportUrl: string }> {
     const jobDetails = await this.getJobById(id)
     if (jobDetails === null) {
       throw new InternalError('Job not found', ErrorCodes.JOB_NOT_FOUND)
@@ -111,7 +111,8 @@ class JobService implements IJobService {
     const reportUrl = await this.fileService.getSignedFileUrl(
       jobDetails.s3FileID
     )
-    return { ...jobDetails, reportUrl }
+
+    return { reportUrl, ...jobDetails }
   }
 
   public async getAllJobs({

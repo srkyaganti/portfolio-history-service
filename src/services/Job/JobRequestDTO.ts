@@ -73,7 +73,7 @@ class JobRequestDTO {
       clientRefId: this.clientRefId,
       subTenantId: this.subTenantId,
       tenant: this.tenant,
-      reportSequence: this.reportSequence,
+      reportSequence: params?.reportSequence ?? 0,
       metadata: JSON.parse(JSON.stringify(this.metadata))
     }
   }

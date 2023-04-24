@@ -105,25 +105,6 @@ class JobController {
         request: FastifyRequest<{ Params: IGetJobByIdRequest }>,
         reply: FastifyReply
       ) => {
-        const response = await this.jobService.getJobById(request.params.id)
-        if (response !== null) {
-          return await reply
-            .code(200)
-            .send(this.decorateResponse(response, 200))
-        }
-        return await reply
-          .code(404)
-          .send(this.decorateResponse({ message: 'Job not found' }, 404))
-      }
-    },
-    {
-      method: 'GET',
-      url: '/:id/data',
-      schema: {},
-      handler: async (
-        request: FastifyRequest<{ Params: IGetJobByIdRequest }>,
-        reply: FastifyReply
-      ) => {
         const response = await this.jobService.getJobDataById(request.params.id)
         if (response !== null) {
           return await reply
@@ -132,7 +113,12 @@ class JobController {
         }
         return await reply
           .code(404)
-          .send(this.decorateResponse({ message: 'Job not found' }, 404))
+          .send(
+            this.decorateResponse(
+              { message: `Job ${request.params.id} not found` },
+              404
+            )
+          )
       }
     },
     {
@@ -164,7 +150,12 @@ class JobController {
         }
         return await reply
           .code(404)
-          .send(this.decorateResponse({ message: 'Job not found' }, 404))
+          .send(
+            this.decorateResponse(
+              { message: `Job ${request.params.id} not found` },
+              404
+            )
+          )
       }
     }
   ] as IRoute[]

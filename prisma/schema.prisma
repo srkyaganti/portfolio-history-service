@@ -12,7 +12,7 @@ datasource db {
 model Jobs {
   id               String             @id @unique @default(uuid()) @db.VarChar(45)
   config           Json               @db.Json
-  reportSequence   BigInt?            @map("report_sequence") @db.UnsignedBigInt
+  reportSequence   Int?               @map("report_sequence") @db.UnsignedInt
   // configHash       String             @unique(map: "config_hash_UNIQUE") @map("config_hash") @db.VarChar(250)
   status           String?            @default("CREATED") @db.VarChar(45) // ENUM managed in Code
   workflowId       String?            @map("workflow_id") @db.VarChar(120)

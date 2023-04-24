@@ -41,7 +41,9 @@ class MultiCallService implements IMultiCallService {
     networkId: string,
     accounts: string[],
     tokens: string[],
-    blockNumber: number
+    blockNumber: number,
+    workflowId: string,
+    jobId: string
   ): Promise<IBalanceMulticallRequest[]> => {
     const mutliCallContractAddress = this.getMultiCallContractAddress(networkId)
     const rpcInstance = this.web3Js.getRpcInstance(
@@ -96,7 +98,9 @@ class MultiCallService implements IMultiCallService {
     })
 
     // TODO: prepare chunked requests
-    this.logger.info(`Processing chunks for ${blockNumber} :: at ${Date.now()}`)
+    this.logger.info(
+      `Processing chunks for ${blockNumber} :: at ${Date.now()} workflowId: ${workflowId} jobId: ${jobId}`
+    )
     const newResults = await Promise.all(chunkResultsList)
     this.logger.info(`Processed chunks for ${blockNumber} :: at ${Date.now()}`)
 
