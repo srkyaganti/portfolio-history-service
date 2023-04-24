@@ -5,7 +5,7 @@ import type JobRequestDTO from './JobRequestDTO'
 interface IJobService {
   createJob: (job: JobRequestDTO) => Promise<Jobs | null>
   getJobById: (id: string) => Promise<Jobs | null>
-  getJobDataById: (id: string) => Promise<string>
+  getJobDataById: (id: string) => Promise<Jobs | { reportUrl: string }>
   getAllJobs: ({
     subTenantId,
     tenant

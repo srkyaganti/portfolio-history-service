@@ -11,7 +11,8 @@ class GenerateReportWorkflow implements IWorkflow<IGenerateReportWorkflow> {
   constructor() {
     this.activities = proxyActivities<typeof this.activitiesFactory.activities>(
       {
-        startToCloseTimeout: 1000 * 60 * 60 * 5, // 5 hours in milliseconds
+        startToCloseTimeout: '1h',
+        scheduleToCloseTimeout: '1h',
         retry: {
           maximumAttempts: 2,
           nonRetryableErrorTypes: ['NonRetryableActivityError'],

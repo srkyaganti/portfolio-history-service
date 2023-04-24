@@ -42,7 +42,6 @@ class JobController {
         reply: FastifyReply
       ) => {
         const { subTenantId, tenant } = request.query
-        console.log({ tenant, subTenantId })
         if (
           tenant === undefined ||
           subTenantId === undefined ||
@@ -96,8 +95,6 @@ class JobController {
               )
             )
         }
-
-        // TODO: construct JobResponseDTO
       }
     },
     {

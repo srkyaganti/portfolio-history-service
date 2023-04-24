@@ -66,8 +66,7 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
       }
     } catch (error: AxiosError | any | unknown) {
       this.logger.error(
-        'error in getPricingByNetworkIdTokenAddressTimestamp:: ',
-        error
+        `error in getPricingByNetworkIdTokenAddressTimestamp:: ${error}`
       )
     }
     return null

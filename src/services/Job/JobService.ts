@@ -26,6 +26,14 @@ class JobService implements IJobService {
     this.logger = new CSLogger()
   }
 
+  public async getAllJobsByTenantId(tenantId: string): Promise<Jobs[]> {
+    return await this.jobRepository.findAll({
+      where: {
+        subTenantId: tenantId
+      }
+    })
+  }
+
   public async createJob(job: JobRequestDTO): Promise<Jobs | null> {
     const reqID = uuid4()
     try {
@@ -52,9 +60,12 @@ class JobService implements IJobService {
         }
       }
 
+      const tenantJobs = await this.getAllJobsByTenantId(job.tenant)
+
       const jobModel = job.toModel({
         id: reqID,
-        status: JobStatusEnum.CREATED
+        status: JobStatusEnum.CREATED,
+        reportSequence: tenantJobs.length + 1
       })
       const createJobResponse = await this.jobRepository.create(jobModel)
       const workflowId = await getWorkflowJobId()
@@ -83,12 +94,13 @@ class JobService implements IJobService {
     return await this.jobRepository.findById(id)
   }
 
-  public async getJobDataById(id: string): Promise<string> {
+  public async getJobDataById(
+    id: string
+  ): Promise<Jobs | { reportUrl: string }> {
     const jobDetails = await this.getJobById(id)
     if (jobDetails === null) {
       throw new InternalError('Job not found', ErrorCodes.JOB_NOT_FOUND)
     }
-
     if (
       jobDetails.status !== JobStatusEnum.COMPLETED ||
       jobDetails.s3FileID === null
@@ -96,7 +108,10 @@ class JobService implements IJobService {
       throw new InternalError('Job not ready', ErrorCodes.JOB_NOT_READY)
     }
 
-    return await this.fileService.getSignedFileUrl(jobDetails.s3FileID)
+    const reportUrl = await this.fileService.getSignedFileUrl(
+      jobDetails.s3FileID
+    )
+    return { ...jobDetails, reportUrl }
   }
 
   public async getAllJobs({
@@ -110,14 +125,6 @@ class JobService implements IJobService {
       where: {
         tenant,
         subTenantId
-      }
-    })
-  }
-
-  public async getAllJobsByTenantId(tenantId: string): Promise<Jobs[]> {
-    return await this.jobRepository.findAll({
-      where: {
-        subTenantId: tenantId
       }
     })
   }

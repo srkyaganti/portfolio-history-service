@@ -44,8 +44,16 @@ class JobRequestDTO {
   @Expose()
   metadata: any
 
+  @Expose()
+  reportSequence: number
+
   toModel(
-    params?: Partial<{ id: string; workflowId: string; status: JobStatusEnum }>
+    params?: Partial<{
+      id: string
+      reportSequence: number
+      workflowId: string
+      status: JobStatusEnum
+    }>
   ): Prisma.JobsCreateInput {
     const workflowId = params?.workflowId ?? uuid4()
     const status = params?.status ?? JobStatusEnum.CREATED
@@ -65,6 +73,7 @@ class JobRequestDTO {
       clientRefId: this.clientRefId,
       subTenantId: this.subTenantId,
       tenant: this.tenant,
+      reportSequence: this.reportSequence,
       metadata: JSON.parse(JSON.stringify(this.metadata))
     }
   }
