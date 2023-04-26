@@ -1,5 +1,4 @@
 import { type BalanceSnapshots, type Prisma } from '@prisma/client'
-import { getTime } from 'date-fns'
 import { chunk } from 'lodash'
 import ErrorCodes from '../errors/ErrorCodes'
 import { CSLogger } from '../logger/Logger'
@@ -10,6 +9,7 @@ import { type IPricingTokenResponse } from '../services/NetworkTokenPricing/IPri
 import { NetworkTokenPricingService } from '../services/NetworkTokenPricing/NetworkTokenPricingService'
 import type TokenPriceDTO from '../services/NetworkTokenPricing/TokenPriceDTO'
 import { BigNumberUtils } from '../utils/bigNumber'
+import DateUtils from '../utils/DateUtils'
 import { type IBigNumberUtils } from '../utils/IBigNumberUtils'
 import { type IActivityRequest } from './interfaces/IActivityRequest'
 import { type IActivityResponse } from './interfaces/IActivityResponse'
@@ -24,11 +24,13 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
   private readonly balanceSnapshotService: IBalanceSnapshotService
   private readonly bigNumberUtils: IBigNumberUtils
   private readonly logger: CSLogger
+  private readonly dateUtils: DateUtils
   constructor() {
     this.networkTokenPricingService = new NetworkTokenPricingService()
     this.balanceSnapshotService = new BalanceSnapshotService()
     this.bigNumberUtils = new BigNumberUtils()
     this.logger = new CSLogger()
+    this.dateUtils = new DateUtils()
   }
 
   private getFiatBalanceFromTokenBalance(
@@ -58,8 +60,11 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
 
       const pricingResponse = pricingResponses.find((pricingResponseItem) => {
         const blockTimestampAsNumber = Number(blockTimestamp)
-        const blockTimestampMillis = getTime(new Date(blockTimestampAsNumber))
-
+        // const blockTimestampMillis = getTime(new Date(blockTimestampAsNumber))
+        const nearest5MinTimestamp = this.dateUtils.getNearestRoundedTimestamp(
+          blockTimestampAsNumber,
+          '1d'
+        )
         const pricingTokenAddress =
           pricingResponseItem.tokenDetails.address.toLowerCase()
         const tokenAddressLowerCase = tokenAddress.toLowerCase()
@@ -67,7 +72,7 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
         return (
           pricingTokenAddress === tokenAddressLowerCase &&
           pricingResponseItem.tokenDetails.chain_id === networkId &&
-          pricingResponseItem.timestamp === blockTimestampMillis
+          pricingResponseItem.timestamp === nearest5MinTimestamp
         )
       })
 

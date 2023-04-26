@@ -102,19 +102,14 @@ class SaveReportDataActivity implements ISaveReportDataActivity {
         )
       }
 
-      // TODO: fire SQS Event to Notify Coinshift Notification Service
-
-      const notificationReponse =
-        await this.notificationService.publishNotification(
-          NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_SUCCESSFUL,
-          {
-            userId: jobDetails.clientRefId,
-            organisationId: jobDetails.subTenantId,
-            notificationType: NotificationChannelEnum.PUSH
-          }
-        )
-
-      console.log({ notificationReponse })
+      await this.notificationService.publishNotification(
+        NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_SUCCESSFUL,
+        {
+          userId: jobDetails.clientRefId,
+          organisationId: jobDetails.subTenantId,
+          notificationType: NotificationChannelEnum.PUSH
+        }
+      )
 
       return {
         success: true,

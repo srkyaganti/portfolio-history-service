@@ -25,7 +25,7 @@ class NetworkTokenPricingService implements INetworkTokenPricingService {
   ): Promise<TokenPriceDTO | null> {
     const nearest5MinTimestamp = this.dateUtils.getNearestRoundedTimestamp(
       timestamp,
-      '5m'
+      '1d'
     )
     this.logger.info(
       `Fetching ${currency} token price for ${networkId}_${tokenAddress} at ${timestamp} (nearest 5 min timestamp: ${nearest5MinTimestamp})`
