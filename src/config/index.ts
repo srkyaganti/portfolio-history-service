@@ -26,6 +26,7 @@ class Config implements IServiceConfig {
 
   readonly multicallContractMap: Record<EthereumNetworksEnum, string>
   readonly coinshiftPricingAPIBaseUrl: string
+  readonly coinshiftCoreAPIBaseUrl: string
 
   readonly AWS_REGION: string
   readonly AWS_ACCESS_KEY_ID: string
@@ -63,6 +64,11 @@ class Config implements IServiceConfig {
     this.coinshiftPricingAPIBaseUrl = this.validateAndReturn(
       'COINSHIFT_PRICING_API_BASE_URL',
       process.env.COINSHIFT_PRICING_API_BASE_URL
+    )
+
+    this.coinshiftCoreAPIBaseUrl = this.validateAndReturn(
+      'COINSHIFT_CORE_BASE_URL',
+      process.env.COINSHIFT_CORE_BASE_URL
     )
 
     this.AWS_ACCESS_KEY_ID = this.validateAndReturn(

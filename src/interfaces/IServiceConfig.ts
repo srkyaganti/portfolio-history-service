@@ -20,6 +20,7 @@ interface IServiceConfig {
   >
   readonly multicallContractMap: Record<EthereumNetworksEnum, string>
   readonly coinshiftPricingAPIBaseUrl: string
+  readonly coinshiftCoreAPIBaseUrl: string
 
   readonly AWS_REGION: string
   readonly AWS_ACCESS_KEY_ID: string

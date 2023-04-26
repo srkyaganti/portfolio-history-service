@@ -1,6 +1,6 @@
 import axios from 'axios'
 import axiosRetry from 'axios-retry'
-import { type CSLogger } from '../logger/Logger'
+import { CSLogger } from '../logger/Logger'
 
 export enum HttpMethod {
   GET = 'GET',
@@ -43,6 +43,10 @@ class HttpClient implements IHttpClient {
   private readonly defaultRetries = 5
   private readonly defaultBackoffCoefficient = 1.5
   private readonly logger: CSLogger
+
+  constructor() {
+    this.logger = new CSLogger()
+  }
 
   private readonly defaultHeaders = {
     'Content-Type': 'application/json',

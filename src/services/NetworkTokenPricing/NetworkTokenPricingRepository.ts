@@ -59,14 +59,16 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
       })
 
       if (priceResponse.statusCode === 200) {
+        console.log(JSON.stringify(priceResponse, null, 2))
         return new TokenPriceDTO({
           ...priceResponse.data.price_data,
           token: priceResponse.data.token
         })
       }
     } catch (error: AxiosError | any | unknown) {
+      console.log(error)
       this.logger.error(
-        `error in getPricingByNetworkIdTokenAddressTimestamp:: ${error}`
+        `error in getPricingByNetworkIdTokenAddressTimestamp to fetch ${networkId} ${tokenAddress} nearest ${timestamp}:: ${error}`
       )
     }
     return null

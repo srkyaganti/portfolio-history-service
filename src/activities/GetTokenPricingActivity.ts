@@ -165,6 +165,7 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
             networkId,
             tokenAddress,
             blockTimestamp
+            // placeholder param for currency
           )
 
         pricingRequests.push(chunkRequ)

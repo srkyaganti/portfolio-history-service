@@ -1,7 +1,13 @@
 import { differenceInCalendarMonths, startOfMonth } from 'date-fns'
+import ms from 'ms'
 import { type IDateUtils } from './IDateUtils'
 
 class DateUtils implements IDateUtils {
+  getNearestRoundedTimestamp(timestamp: number, round: string): number {
+    const roundingValue = ms(round)
+    return Math.floor(timestamp / roundingValue) * roundingValue
+  }
+
   getToday(): Date {
     return new Date()
   }

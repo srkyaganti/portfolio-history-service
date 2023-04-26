@@ -1,6 +1,10 @@
 import { type Jobs } from '@prisma/client'
 import { uuid4 } from '@temporalio/workflow'
 import { JobStatusEnum } from '../../enums/Jobs'
+import {
+  NotificationChannelEnum,
+  NotificationEventsEnum
+} from '../../enums/Notifications'
 import { WorkflowNames } from '../../enums/Workflow'
 import ErrorCodes from '../../errors/ErrorCodes'
 import InternalError from '../../errors/InternalError'
@@ -9,6 +13,8 @@ import { CSLogger } from '../../logger/Logger'
 import Workflows from '../../workflows'
 import { FileService } from '../File/FileService'
 import { type IFileService } from '../File/IFileService'
+import { type INotificationService } from '../Notification/INotificationService'
+import { NotificationService } from '../Notification/NotificationService'
 import { type IJobRepository } from './IJobRepository'
 import { type IJobService } from './IJobService'
 import { JobRepository } from './JobRepository'
@@ -17,6 +23,7 @@ import type JobRequestDTO from './JobRequestDTO'
 class JobService implements IJobService {
   private readonly jobRepository: IJobRepository
   private readonly fileService: IFileService
+  private readonly notificationService: INotificationService
   private readonly WorkflowManager: ITemporalWorkflow
   private readonly logger: CSLogger
   public constructor() {
@@ -24,6 +31,7 @@ class JobService implements IJobService {
     this.fileService = new FileService()
     this.WorkflowManager = new Workflows()
     this.logger = new CSLogger()
+    this.notificationService = new NotificationService()
   }
 
   public async getAllJobsBySubTenantId(tenantId: string): Promise<Jobs[]> {
@@ -80,6 +88,18 @@ class JobService implements IJobService {
           ErrorCodes.INTERNAL_ERROR
         )
       }
+
+      const notificationReponse =
+        await this.notificationService.publishNotification(
+          NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_SUBMITTED,
+          {
+            userId: job.clientRefId,
+            organisationId: job.subTenantId,
+            notificationType: NotificationChannelEnum.PUSH
+          }
+        )
+
+      console.log(JSON.stringify({ notificationReponse }))
 
       return updateJobResponse
     } catch (e) {

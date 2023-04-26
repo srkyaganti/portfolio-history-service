@@ -1,4 +1,8 @@
 import { JobStatusEnum } from '../enums/Jobs'
+import {
+  NotificationChannelEnum,
+  NotificationEventsEnum
+} from '../enums/Notifications'
 import ErrorCodes from '../errors/ErrorCodes'
 import NonRetryableActivityError from '../errors/NonRetryableActivityError'
 import RetryableActivityError from '../errors/RetryableActivityError'
@@ -9,6 +13,8 @@ import { FileService } from '../services/File/FileService'
 import { type IFileService } from '../services/File/IFileService'
 import { type IJobService } from '../services/Job/IJobService'
 import JobService from '../services/Job/JobService'
+import { type INotificationService } from '../services/Notification/INotificationService'
+import { NotificationService } from '../services/Notification/NotificationService'
 import { type IActivityRequest } from './interfaces/IActivityRequest'
 import { type IActivityResponse } from './interfaces/IActivityResponse'
 import {
@@ -21,12 +27,14 @@ class SaveReportDataActivity implements ISaveReportDataActivity {
   private readonly jobService: IJobService
   private readonly balanceSnapshotService: IBalanceSnapshotService
   private readonly fileService: IFileService
+  private readonly notificationService: INotificationService
   private readonly logger: CSLogger
   constructor() {
     this.jobService = new JobService()
     this.balanceSnapshotService = new BalanceSnapshotService()
     this.fileService = new FileService()
     this.logger = new CSLogger()
+    this.notificationService = new NotificationService()
   }
 
   async run(
@@ -95,6 +103,18 @@ class SaveReportDataActivity implements ISaveReportDataActivity {
       }
 
       // TODO: fire SQS Event to Notify Coinshift Notification Service
+
+      const notificationReponse =
+        await this.notificationService.publishNotification(
+          NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_SUCCESSFUL,
+          {
+            userId: jobDetails.clientRefId,
+            organisationId: jobDetails.subTenantId,
+            notificationType: NotificationChannelEnum.PUSH
+          }
+        )
+
+      console.log({ notificationReponse })
 
       return {
         success: true,
