@@ -5,7 +5,7 @@ import { type IDateUtils } from './IDateUtils'
 class DateUtils implements IDateUtils {
   getNearestRoundedTimestamp(timestamp: number, round: string): number {
     const roundingValue = ms(round)
-    return Math.floor(timestamp / roundingValue) * roundingValue
+    return Math.round(timestamp / roundingValue) * roundingValue
   }
 
   getToday(): Date {
