@@ -14,7 +14,6 @@ enum AllowedCurrenciesEnum {
 enum JobStatusEnum {
   CREATED = 'CREATED',
   PENDING = 'PENDING',
-  RUNNING = 'RUNNING',
   COMPLETED = 'COMPLETED',
   SUCCESS = 'SUCCESS',
   FAILED = 'FAILED',

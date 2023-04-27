@@ -147,7 +147,6 @@ class PrepareReportInputDataActivity
           await this.jobService.updateJobStatus(JobStatusEnum.PENDING, jobId)
           break
         case JobStatusEnum.PENDING:
-        case JobStatusEnum.RUNNING:
           throw new Error('Job is already running')
         case JobStatusEnum.COMPLETED:
           throw new Error('Job is already completed')

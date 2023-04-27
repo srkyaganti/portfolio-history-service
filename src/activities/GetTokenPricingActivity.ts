@@ -4,6 +4,7 @@ import ErrorCodes from '../errors/ErrorCodes'
 import { CSLogger } from '../logger/Logger'
 import { BalanceSnapshotService } from '../services/BalanceSnapshot/BalanceSnapshotService'
 import { type IBalanceSnapshotService } from '../services/BalanceSnapshot/IBalanceSnapshotService'
+import { type INetworkToken } from '../services/NetworkToken/INetworkTokenRepository'
 import { type INetworkTokenPricingService } from '../services/NetworkTokenPricing/INetworkTokenPricingService'
 import { type IPricingTokenResponse } from '../services/NetworkTokenPricing/IPricingTokenResponse'
 import { NetworkTokenPricingService } from '../services/NetworkTokenPricing/NetworkTokenPricingService'
@@ -18,6 +19,7 @@ import {
   type IGetTokenPricingActivityRequest,
   type IGetTokenPricingActivityResponse
 } from './interfaces/IGetTokenPricingActivity'
+import { InterActivityFileFactory } from './utils/InterActivityFileFactory'
 
 class GetTokenPricingActivity implements IGetTokenPricingActivity {
   private readonly networkTokenPricingService: INetworkTokenPricingService
@@ -25,7 +27,9 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
   private readonly bigNumberUtils: IBigNumberUtils
   private readonly logger: CSLogger
   private readonly dateUtils: DateUtils
+  private readonly activityFileService: InterActivityFileFactory
   constructor() {
+    this.activityFileService = new InterActivityFileFactory()
     this.networkTokenPricingService = new NetworkTokenPricingService()
     this.balanceSnapshotService = new BalanceSnapshotService()
     this.bigNumberUtils = new BigNumberUtils()
@@ -65,7 +69,8 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
   private buildUpdateDiffOfBalanceSnapshots(
     jobId: string,
     balanceResponses: BalanceSnapshots[],
-    pricingResponses: TokenPriceDTO[]
+    pricingResponses: TokenPriceDTO[],
+    tokenList: Record<string, INetworkToken[]>
   ): Prisma.BalanceSnapshotsUpdateManyArgs[] {
     const updateDiff: Prisma.BalanceSnapshotsUpdateManyArgs[] = []
 
@@ -90,24 +95,33 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
           pricingResponseItem.timestamp === nearest5MinTimestamp
         )
       })
-
+      let priceDataDiff
       if (pricingResponse === null || pricingResponse === undefined) {
-        return
-      }
-      const { tokenDetails, ...priceSnapshot } = pricingResponse
-      const priceDataDiff = {
-        fiatBalance: this.getFiatBalanceFromTokenBalance(
-          tokenBalance,
-          pricingResponse.price,
-          pricingResponse.tokenDetails
-        ),
-        priceSnapshot: priceSnapshot ?? null,
-        tokenDetails:
-          pricingResponse.tokenDetails ??
-          this.getTokenDetailsFromTokenList(tokenAddress, networkId),
-        currency: pricingResponse.currency
-      }
+        // fetch token details from existing token list InterActivity snapshot in S3
+        const tokenDetails = tokenList[networkId].find(
+          ({ address: existingTokenAddress }) => {
+            return (
+              tokenAddress.toLowerCase() === existingTokenAddress.toLowerCase()
+            )
+          }
+        )
 
+        priceDataDiff = {
+          tokenDetails
+        }
+      } else {
+        const { tokenDetails, ...priceSnapshot } = pricingResponse
+        priceDataDiff = {
+          fiatBalance: this.getFiatBalanceFromTokenBalance(
+            tokenBalance,
+            pricingResponse.price,
+            pricingResponse.tokenDetails
+          ),
+          priceSnapshot: priceSnapshot ?? null,
+          tokenDetails: pricingResponse.tokenDetails,
+          currency: pricingResponse.currency
+        }
+      }
       updateDiff.push({
         where: {
           hashKey,
@@ -115,6 +129,10 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
         },
         data: priceDataDiff as any
       })
+
+      // if (pricingResponse === null || pricingResponse === undefined) {
+      //   return
+      // }
     })
 
     return updateDiff
@@ -206,13 +224,19 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
 
     const pricingResponses = (await Promise.all(chunkResponses)).flat(2)
 
+    const { tokens: tokenList } = await this.activityFileService.getFile(
+      fileId,
+      fileType
+    )
+
     const updatedBalanceSnapshotsQueries =
       this.buildUpdateDiffOfBalanceSnapshots(
         jobId,
         balanceResponses,
         pricingResponses.filter(
           (priceResponseItem) => priceResponseItem !== null
-        )
+        ),
+        tokenList
       )
 
     try {
