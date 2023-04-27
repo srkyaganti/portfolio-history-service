@@ -14,7 +14,7 @@ import { type IActivityResponse } from './interfaces/IActivityResponse'
 import { type IInterActivityFileFactory } from './interfaces/IInterActivityFileFactory'
 
 import { type Prisma } from '@prisma/client'
-import { endOfDay } from 'date-fns'
+import { endOfDay, startOfDay } from 'date-fns'
 import NonRetryableActivityError from '../errors/NonRetryableActivityError'
 import { CSLogger } from '../logger/Logger'
 import { BalanceSnapshotService } from '../services/BalanceSnapshot/BalanceSnapshotService'
@@ -172,6 +172,7 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
             blockNumber: numBlockNumber,
             blockTimestamp,
             endOfDayTimestamp: endOfDay(blockTimestamp).getTime(),
+            startOfDayTimestamp: startOfDay(blockTimestamp).getTime(),
             hashKey: key,
             jobsId: jobId,
             networkId,

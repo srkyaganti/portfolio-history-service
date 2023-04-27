@@ -20,6 +20,9 @@ class BalanceSnapshotDTO {
   endOfDayTimestamp: number
 
   @Expose()
+  startOfDayTimestamp: number
+
+  @Expose()
   hashKey: string
 
   @Expose()
@@ -55,6 +58,7 @@ class BalanceSnapshotDTO {
       blockTimestamp: this.blockTimestamp,
       currency: this.currency ?? null,
       endOfDayTimestamp: this.endOfDayTimestamp,
+      startOfDayTimestamp: this.startOfDayTimestamp,
       fiatBalance: this.fiatBalance ?? null,
       hashKey: this.hashKey,
       jobsId: this.jobsId,

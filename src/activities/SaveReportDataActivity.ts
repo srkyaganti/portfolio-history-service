@@ -64,7 +64,8 @@ class SaveReportDataActivity implements ISaveReportDataActivity {
         ...snapshot,
         blockNumber: Number(snapshot.blockNumber),
         blockTimestamp: Number(snapshot.blockTimestamp),
-        endOfDayTimestamp: Number(snapshot.endOfDayTimestamp)
+        endOfDayTimestamp: Number(snapshot.endOfDayTimestamp),
+        startOfDayTimestamp: Number(snapshot.startOfDayTimestamp)
       })),
       jobId: jobDetails.id,
       metadata: jobDetails.metadata,
