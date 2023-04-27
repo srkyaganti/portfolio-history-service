@@ -49,8 +49,8 @@ class NotificationRepository implements INotificationRepository {
       if (notificationResponse !== undefined || notificationResponse !== null) {
         return notificationResponse
       }
-    } catch (err) {
-      console.log({ notificationErr: err })
+    } catch (notificationErr) {
+      this.logger.error({ notificationErr })
     }
   }
 }

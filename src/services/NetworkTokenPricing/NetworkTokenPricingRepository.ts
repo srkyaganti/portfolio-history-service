@@ -41,8 +41,8 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
         method: HttpMethod.POST,
         url: `${this.config.coinshiftPricingAPIBaseUrl}/convert/`,
         headers: {
-          'X-CLIENT-ID': 'api_user',
-          'X-CLIENT-SECRET': 'api_secret'
+          'X-CLIENT-ID': this.config.COINSHIFT_PRICING_API_ID,
+          'X-CLIENT-SECRET': this.config.COINSHIFT_PRICING_API_SECRET
         },
         data: {
           chain_id: networkId,
@@ -59,16 +59,14 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
       })
 
       if (priceResponse.statusCode === 200) {
-        console.log(JSON.stringify(priceResponse, null, 2))
         return new TokenPriceDTO({
           ...priceResponse.data.price_data,
           token: priceResponse.data.token
         })
       }
     } catch (error: AxiosError | any | unknown) {
-      console.log(error)
       this.logger.error(
-        `error in getPricingByNetworkIdTokenAddressTimestamp to fetch ${networkId} ${tokenAddress} nearest ${timestamp}:: ${error}`
+        `error in getPricingByNetworkIdTokenAddressTimestamp to fetch networkId: ${networkId} tokenAddress: ${tokenAddress} nearest ${timestamp}:: ${error}`
       )
     }
     return null

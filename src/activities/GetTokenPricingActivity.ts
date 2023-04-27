@@ -47,6 +47,21 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
     return fiatBalanceBN.toFixed(8)
   }
 
+  private getTokenDetailsFromTokenList(
+    tokenAddress: string,
+    networkId: string
+  ): IPricingTokenResponse {
+    return {
+      address: tokenAddress,
+      chain_id: networkId,
+      decimals: 18,
+      name: 'Unknown',
+      symbol: 'Unknown',
+      logo_url: 'U',
+      token_type: 'ERC20'
+    }
+  }
+
   private buildUpdateDiffOfBalanceSnapshots(
     jobId: string,
     balanceResponses: BalanceSnapshots[],
@@ -60,13 +75,13 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
 
       const pricingResponse = pricingResponses.find((pricingResponseItem) => {
         const blockTimestampAsNumber = Number(blockTimestamp)
-        // const blockTimestampMillis = getTime(new Date(blockTimestampAsNumber))
         const nearest5MinTimestamp = this.dateUtils.getNearestRoundedTimestamp(
           blockTimestampAsNumber,
           '1d'
         )
         const pricingTokenAddress =
           pricingResponseItem.tokenDetails.address.toLowerCase()
+
         const tokenAddressLowerCase = tokenAddress.toLowerCase()
 
         return (
@@ -86,8 +101,10 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
           pricingResponse.price,
           pricingResponse.tokenDetails
         ),
-        priceSnapshot,
-        tokenDetails: pricingResponse.tokenDetails,
+        priceSnapshot: priceSnapshot ?? null,
+        tokenDetails:
+          pricingResponse.tokenDetails ??
+          this.getTokenDetailsFromTokenList(tokenAddress, networkId),
         currency: pricingResponse.currency
       }
 

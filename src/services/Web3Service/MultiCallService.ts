@@ -1,11 +1,14 @@
 import { MultiCall } from 'eth-multicall'
 import { chunk } from 'lodash'
+import type Web3 from 'web3'
 import { type AbiItem } from 'web3-utils'
 import erc20ABI from '../../abis/evm/erc20.json'
 import { type IWeb3Client } from '../../clients/IWeb3Client'
 import Web3Client from '../../clients/Web3Client'
 import Config from '../../config'
+import { NetworkTokenTypeEnum } from '../../enums/NetworkToken'
 import { CSLogger } from '../../logger/Logger'
+import { type INetworkToken } from '../NetworkToken/INetworkTokenRepository'
 import { type IBalanceMulticallRequest } from './IBalanceMulticallRequest'
 import { type IMultiCallService } from './IMultiCallService'
 class MultiCallService implements IMultiCallService {
@@ -37,14 +40,40 @@ class MultiCallService implements IMultiCallService {
     return this.config.multicallContractMap[networkEnumFromId]
   }
 
-  public getBalanceAtBlockForAccountsAndTokens = async (
+  private async getNativeTokenBalances(
+    accounts: string[],
+    nativeTokenAddress: INetworkToken,
+    blockNumber: number,
+    networkId: string,
+    rpcInstance: Web3
+  ): Promise<IBalanceMulticallRequest[]> {
+    const resultNativeBalances: IBalanceMulticallRequest[] = []
+    // eslint-disable-next-line no-loops/no-loops
+    for (const accountAddress of accounts) {
+      const key = this.getHashKey(
+        networkId,
+        nativeTokenAddress.address,
+        accountAddress,
+        blockNumber
+      )
+      const balance = await rpcInstance.eth.getBalance(
+        accountAddress,
+        blockNumber
+      )
+      resultNativeBalances.push({ tokenBalance: balance, key })
+    }
+
+    return resultNativeBalances
+  }
+
+  public async getBalanceAtBlockForAccountsAndTokens(
     networkId: string,
     accounts: string[],
-    tokens: string[],
+    tokens: INetworkToken[],
     blockNumber: number,
     workflowId: string,
     jobId: string
-  ): Promise<IBalanceMulticallRequest[]> => {
+  ): Promise<IBalanceMulticallRequest[]> {
     const mutliCallContractAddress = this.getMultiCallContractAddress(networkId)
     const rpcInstance = this.web3Js.getRpcInstance(
       this.config.getNetworkEnumFromId(networkId)
@@ -52,33 +81,47 @@ class MultiCallService implements IMultiCallService {
     const multiCall = new MultiCall(rpcInstance, mutliCallContractAddress)
 
     const requests: IBalanceMulticallRequest[] = []
-
     tokens.forEach((token) => {
-      const tokenAddress = this.web3Js.toChecksum(token)
+      const tokenAddress = this.web3Js.toChecksum(token.address)
 
       if (tokenAddress === false) return
 
-      try {
-        const erc20Contract = this.web3Js.contract(
-          erc20ABI as AbiItem[],
-          tokenAddress
+      if (
+        [NetworkTokenTypeEnum.ERC20, NetworkTokenTypeEnum.SUPER_TOKEN].includes(
+          token.tokenType
         )
-        accounts.forEach((accountAddress) => {
-          const key = this.getHashKey(
-            networkId,
-            tokenAddress,
-            accountAddress,
-            blockNumber
+      ) {
+        try {
+          const erc20Contract = this.web3Js.contract(
+            erc20ABI as AbiItem[],
+            tokenAddress
           )
-          // TODO: filter out existing snapshots
-          requests.push({
-            tokenBalance: erc20Contract.methods.balanceOf(accountAddress),
-            key
+          accounts.forEach((accountAddress) => {
+            const key = this.getHashKey(
+              networkId,
+              tokenAddress,
+              accountAddress,
+              blockNumber
+            )
+            // TODO: filter out existing snapshots
+            requests.push({
+              tokenBalance: erc20Contract.methods.balanceOf(accountAddress),
+              key
+            })
           })
-        })
-      } catch (e) {
-        this.logger.error(e)
+        } catch (e) {
+          this.logger.error(e)
+        }
       }
+      // else if (
+      //   [NetworkTokenTypeEnum.NATIVE_TOKEN].includes(token.tokenType)
+      // ) {
+      //   this.logger.info('---checking later---')
+      // } else {
+      //   this.logger.error(
+      //     `Unsupported token type: ${token.tokenType} for token: ${tokenAddress}`
+      //   )
+      // }
     })
 
     const chunks = chunk(requests, 300)
@@ -102,9 +145,25 @@ class MultiCallService implements IMultiCallService {
       `Processing chunks for ${blockNumber} :: at ${Date.now()} workflowId: ${workflowId} jobId: ${jobId}`
     )
     const newResults = await Promise.all(chunkResultsList)
-    this.logger.info(`Processed chunks for ${blockNumber} :: at ${Date.now()}`)
 
-    return newResults.flat(2)
+    const nativeBalances = [] as any[]
+    // eslint-disable-next-line no-loops/no-loops
+    for (const token of tokens) {
+      if (token.tokenType === NetworkTokenTypeEnum.NATIVE_TOKEN) {
+        const balances = await this.getNativeTokenBalances(
+          accounts,
+          token,
+          blockNumber,
+          networkId,
+          rpcInstance
+        )
+
+        nativeBalances.push(balances)
+      }
+    }
+
+    this.logger.info(`Processed chunks for ${blockNumber} :: at ${Date.now()}`)
+    return [].concat(...newResults.flat(2), ...nativeBalances.flat(2))
   }
 }
 

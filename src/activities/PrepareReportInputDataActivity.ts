@@ -3,7 +3,6 @@
  * for given accounts, token settings and time range with given granularity.
  */
 import { Context } from '@temporalio/activity'
-import { groupBy } from 'lodash'
 import { type IConfig } from '../config/IConfig'
 import { InterActivityFileTypes } from '../enums/InterActivityFileTypes'
 import { JobStatusEnum } from '../enums/Jobs'
@@ -17,7 +16,10 @@ import { FileService } from '../services/File/FileService'
 import { type IFileService } from '../services/File/IFileService'
 import { type IJobService } from '../services/Job/IJobService'
 import JobService from '../services/Job/JobService'
-import { type IRequestToken } from '../services/NetworkToken/INetworkTokenRepository'
+import {
+  type INetworkToken,
+  type IRequestToken
+} from '../services/NetworkToken/INetworkTokenRepository'
 import { type INetworkTokenService } from '../services/NetworkToken/INetworkTokenService'
 import { NetworkTokenService } from '../services/NetworkToken/NetworkTokenService'
 import DateUtils from '../utils/DateUtils'
@@ -33,8 +35,6 @@ import { PrepareReportInputDataActivityResponseDTO } from './utils/PrepareReport
 
 /**
  * usable fields, others should not be used
- * TODO: may be create another interface to enforce the above statement
- *
  *   tokens: {
  *     includes: Array<{ address: string, networkId: string }>
  *   }
@@ -69,23 +69,23 @@ class PrepareReportInputDataActivity
     networksList: string[],
     workflowId: string,
     jobId: string
-  ): Promise<Map<string, string[]>> {
-    const includesTokensByNetwork = groupBy(tokens, 'networkId')
-    const resultTokensNetworkMap = new Map<string, string[]>()
+  ): Promise<Map<string, INetworkToken[]>> {
+    const resultTokensNetworkMap = new Map<string, INetworkToken[]>()
     await Promise.all(
       networksList.map(async (networkId) => {
-        const tokenSet = new Set<string>()
+        const tokenSet = new Set<INetworkToken>()
         // fetch tokens for each network
         const networkTokensList =
           await this.networkTokenService.fetchTokensList(networkId)
-        networkTokensList.forEach((tokenAddress) => {
-          tokenSet.add(tokenAddress)
+        networkTokensList.forEach((tokenItem) => {
+          tokenSet.add(tokenItem)
         })
 
-        // add tokens from custom includes
-        ;(includesTokensByNetwork[networkId] ?? []).forEach(({ address }) => {
-          tokenSet.add(address)
-        })
+        // TODO: add tokens from custom includes
+        // const includesTokensByNetwork = groupBy(tokens, 'networkId')
+        // ;(includesTokensByNetwork[networkId] ?? []).forEach(({ address }) => {
+        //   tokenSet.add(address)
+        // })
         const tokensArray = Array.from(tokenSet.values())
         resultTokensNetworkMap.set(networkId, tokensArray)
 
@@ -129,7 +129,7 @@ class PrepareReportInputDataActivity
      * 4. package the file and store it in a file store
      * 5. return the file id and type
      */
-    const { workflowExecution } = Context.current().info
+    const { workflowExecution, attempt } = Context.current().info
     const workflowId = workflowExecution.workflowId
     const { jobId } = input.data
     const jobData = await this.jobService.getJobById(jobId)
@@ -141,18 +141,21 @@ class PrepareReportInputDataActivity
       )
     }
 
-    switch (jobData.status) {
-      case JobStatusEnum.CREATED:
-        await this.jobService.updateJobStatus(JobStatusEnum.RUNNING, jobId)
-        break
-      case JobStatusEnum.RUNNING:
-        throw new Error('Job is already running')
-      case JobStatusEnum.COMPLETED:
-        throw new Error('Job is already completed')
-      case JobStatusEnum.FAILED:
-        throw new Error('Job has failed')
-      default:
-        throw new Error('Job has an invalid status')
+    if (attempt <= 1) {
+      switch (jobData.status) {
+        case JobStatusEnum.CREATED:
+          await this.jobService.updateJobStatus(JobStatusEnum.PENDING, jobId)
+          break
+        case JobStatusEnum.PENDING:
+        case JobStatusEnum.RUNNING:
+          throw new Error('Job is already running')
+        case JobStatusEnum.COMPLETED:
+          throw new Error('Job is already completed')
+        case JobStatusEnum.FAILED:
+          throw new Error('Job has failed')
+        default:
+          throw new Error('Job has an invalid status')
+      }
     }
 
     const jobDataConfig = JSON.parse(JSON.stringify(jobData.config)) as IConfig
@@ -173,6 +176,9 @@ class PrepareReportInputDataActivity
       jobDataConfig.startDate,
       jobDataConfig.endDate
     )
+
+    this.logger.info(`Date list for job ${jobId}:: \n${dateList.join('\n')}`)
+
     const blocksRequestList = await this.getBlockRequests(
       jobDataConfig.startDate,
       jobDataConfig.endDate,
@@ -205,6 +211,10 @@ class PrepareReportInputDataActivity
         errorCode: ErrorCodes.FAILED_TO_SAVE_FILE
       }
     }
+
+    this.logger.info(
+      `[PrepareReportInputDataActivity] saved data to file id:: ${savedFileId}`
+    )
 
     return {
       success: false,

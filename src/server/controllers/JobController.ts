@@ -7,11 +7,16 @@ import {
   type FastifyRequest
 } from 'fastify'
 import { type JobStatusEnum } from '../../enums/Jobs'
+import {
+  NotificationChannelEnum,
+  NotificationEventsEnum
+} from '../../enums/Notifications'
 
 import { type IRoute } from '../../interfaces/IRoute'
 import { type IJobService } from '../../services/Job/IJobService'
 import JobRequestDTO from '../../services/Job/JobRequestDTO'
 import JobService from '../../services/Job/JobService'
+import { NotificationService } from '../../services/Notification/NotificationService'
 import {
   type IGetJobByIdRequest,
   type IPostNewJobRequest
@@ -19,8 +24,10 @@ import {
 
 class JobController {
   private readonly jobService: IJobService
+  private readonly notificationService: NotificationService
   constructor() {
     this.jobService = new JobService()
+    this.notificationService = new NotificationService()
   }
 
   private decorateResponse(payload: any, code: HttpStatusCode): any {
@@ -31,6 +38,26 @@ class JobController {
   }
 
   private readonly routes = [
+    {
+      method: 'POST',
+      url: '/notification',
+      schema: {},
+      handler: async () => {
+        const job = await require('./dummyJob.json')
+
+        await this.notificationService.publishNotification(
+          NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_PROCESSING,
+          {
+            userId: job.clientRefId,
+            user: {
+              id: job.clientRefId
+            },
+            organisationId: job.subTenantId,
+            notificationType: NotificationChannelEnum.PUSH
+          }
+        )
+      }
+    },
     {
       method: 'GET',
       url: '/',

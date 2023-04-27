@@ -1,3 +1,4 @@
+import { type INetworkToken } from './INetworkTokenRepository'
 import { type INetworkTokenService } from './INetworkTokenService'
 import { NetworkTokenRepository } from './NetworkTokensRepository'
 
@@ -10,7 +11,7 @@ class NetworkTokenService implements INetworkTokenService {
   async fetchTokensList(
     networkId: string,
     tenantId?: string
-  ): Promise<string[]> {
+  ): Promise<INetworkToken[]> {
     return await this.tokenRepository.fetchTokens(networkId)
   }
 }

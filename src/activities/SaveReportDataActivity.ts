@@ -102,14 +102,29 @@ class SaveReportDataActivity implements ISaveReportDataActivity {
         )
       }
 
-      await this.notificationService.publishNotification(
-        NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_SUCCESSFUL,
-        {
-          userId: jobDetails.clientRefId,
-          organisationId: jobDetails.subTenantId,
-          notificationType: NotificationChannelEnum.PUSH
-        }
-      )
+      try {
+        await this.notificationService.publishNotification(
+          NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_SUCCESSFUL,
+          {
+            userId: jobDetails.clientRefId,
+            organisationId: jobDetails.subTenantId,
+            notificationType: NotificationChannelEnum.PUSH
+          }
+        )
+        await this.notificationService.publishNotification(
+          NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_SUCCESSFUL,
+          {
+            userId: jobDetails.clientRefId,
+            organisationId: jobDetails.subTenantId,
+            notificationType: NotificationChannelEnum.SLACK
+          }
+        )
+      } catch (notificationErr) {
+        this.logger.error(
+          `Could not publish ${NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_SUCCESSFUL} notification`,
+          notificationErr
+        )
+      }
 
       return {
         success: true,

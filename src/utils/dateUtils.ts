@@ -1,4 +1,6 @@
-import { differenceInCalendarMonths, startOfMonth } from 'date-fns'
+/* eslint-disable no-loops/no-loops */
+import { addMonths, isAfter, isBefore, isEqual, startOfMonth } from 'date-fns'
+import { utcToZonedTime, zonedTimeToUtc } from 'date-fns-tz'
 import ms from 'ms'
 import { type IDateUtils } from './IDateUtils'
 
@@ -8,30 +10,42 @@ class DateUtils implements IDateUtils {
     return Math.round(timestamp / roundingValue) * roundingValue
   }
 
-  getToday(): Date {
-    return new Date()
-  }
-
-  getStartOfMonthTimestamp(timestamp: number | Date): Date {
-    return startOfMonth(new Date(timestamp).getTime())
-  }
-
   getStartOfMonthDateList(startDate: number, endDate: number): number[] {
-    const dateList = []
-    const firstStartOfMonth = this.getStartOfMonthTimestamp(startDate)
-    const lastStartOfMonth = this.getStartOfMonthTimestamp(endDate)
-    const diff = differenceInCalendarMonths(lastStartOfMonth, firstStartOfMonth)
+    // Convert input timestamps to Date objects
+    const start = utcToZonedTime(new Date(startDate), 'Etc/UTC')
+    const end = utcToZonedTime(new Date(endDate), 'Etc/UTC')
 
-    // eslint-disable-next-line no-loops/no-loops
-    for (let i = 0; i <= diff; i++) {
-      const pickedDate = this.getStartOfMonthTimestamp(startDate).setMonth(
-        firstStartOfMonth.getMonth() + i
-      )
-      dateList.push(pickedDate)
+    // Get the first day of the month for start and end dates
+    const startFirstOfMonth = startOfMonth(start)
+    const endFirstOfMonth = startOfMonth(end)
+
+    // Initialize the current date with the first month
+    let currentDate = startFirstOfMonth
+
+    // Initialize an empty array to store the timestamps
+    const timestamps: number[] = []
+
+    // Iterate through the months and add the timestamps to the array
+    while (
+      isBefore(currentDate, endFirstOfMonth) ||
+      isEqual(currentDate, endFirstOfMonth)
+    ) {
+      timestamps.push(zonedTimeToUtc(currentDate, 'Etc/UTC').getTime())
+      currentDate = addMonths(currentDate, 1)
     }
 
-    return dateList
+    // Check if the end date is in the middle of the month and if so, add it to the timestamps array
+    if (isAfter(end, endFirstOfMonth)) {
+      timestamps.push(zonedTimeToUtc(end, 'Etc/UTC').getTime())
+    }
+
+    return timestamps
   }
 }
+
+// (function(){
+//   const d = new DateUtils();
+//   const dList = d.getStartOfMonthDateList();
+// })()
 
 export default DateUtils

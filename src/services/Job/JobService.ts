@@ -89,9 +89,9 @@ class JobService implements IJobService {
         )
       }
 
-      const notificationReponse =
+      try {
         await this.notificationService.publishNotification(
-          NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_SUBMITTED,
+          NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_PROCESSING,
           {
             userId: job.clientRefId,
             organisationId: job.subTenantId,
@@ -99,7 +99,20 @@ class JobService implements IJobService {
           }
         )
 
-      console.log(JSON.stringify({ notificationReponse }))
+        await this.notificationService.publishNotification(
+          NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_PROCESSING,
+          {
+            userId: job.clientRefId,
+            organisationId: job.subTenantId,
+            notificationType: NotificationChannelEnum.SLACK
+          }
+        )
+      } catch (notificationErr) {
+        this.logger.error(
+          `Could not publish ${NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_PROCESSING} notification`,
+          notificationErr
+        )
+      }
 
       return updateJobResponse
     } catch (e) {
@@ -142,6 +155,7 @@ class JobService implements IJobService {
     tenant: string
     subTenantId: string
   }): Promise<Jobs[]> {
+    // TODO: validate job status and mark as failed if Workflow Failed
     return await this.jobRepository.findAll({
       where: {
         tenant,

@@ -26,6 +26,12 @@ interface IServiceConfig {
   readonly AWS_ACCESS_KEY_ID: string
   readonly AWS_SECRET_ACCESS_KEY: string
 
+  readonly COINSHIFT_PRICING_API_SECRET: string
+  readonly COINSHIFT_PRICING_API_ID: string
+
+  readonly COINSHIFT_CORE_API_SECRET: string
+  readonly COINSHFIT_CORE_API_ID: string
+
   readonly AWS_PORTFOLIO_HISTORY_BUCKET_NAME: string
 
   readonly AWS_PORTFOLIO_HISTORY_DIRECTORY_PATH: string

@@ -28,7 +28,7 @@ class NetworkTokenPricingService implements INetworkTokenPricingService {
       '1d'
     )
     this.logger.info(
-      `Fetching ${currency} token price for ${networkId}_${tokenAddress} at ${timestamp} (nearest 5 min timestamp: ${nearest5MinTimestamp})`
+      `Fetching ${currency} token price for networkId:${networkId} tokenAddress:${tokenAddress} at ${timestamp} (nearest 5 min timestamp: ${nearest5MinTimestamp})`
     )
     const tokenPriceData =
       await this.networkTokenPricingRepository.getPricingByNetworkIdTokenAddressTimestamp(
@@ -39,7 +39,7 @@ class NetworkTokenPricingService implements INetworkTokenPricingService {
       )
     if (tokenPriceData === null) {
       this.logger.info(
-        `Couldn't find ${currency} token price for ${networkId}_${tokenAddress} at ${timestamp} (nearest 5 min timestamp: ${nearest5MinTimestamp})`
+        `Could not find ${currency} token price for networkId:${networkId} tokenAddress:${tokenAddress} at ${timestamp} (nearest 5 min timestamp: ${nearest5MinTimestamp})`
       )
     }
 

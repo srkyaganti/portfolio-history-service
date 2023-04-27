@@ -28,6 +28,12 @@ class Config implements IServiceConfig {
   readonly coinshiftPricingAPIBaseUrl: string
   readonly coinshiftCoreAPIBaseUrl: string
 
+  readonly COINSHIFT_PRICING_API_SECRET: string
+  readonly COINSHIFT_PRICING_API_ID: string
+
+  readonly COINSHIFT_CORE_API_SECRET: string
+  readonly COINSHFIT_CORE_API_ID: string
+
   readonly AWS_REGION: string
   readonly AWS_ACCESS_KEY_ID: string
   readonly AWS_SECRET_ACCESS_KEY: string
@@ -69,6 +75,26 @@ class Config implements IServiceConfig {
     this.coinshiftCoreAPIBaseUrl = this.validateAndReturn(
       'COINSHIFT_CORE_BASE_URL',
       process.env.COINSHIFT_CORE_BASE_URL
+    )
+
+    this.COINSHIFT_PRICING_API_SECRET = this.validateAndReturn(
+      'COINSHIFT_PRICING_API_SECRET',
+      process.env.COINSHIFT_PRICING_API_SECRET
+    )
+
+    this.COINSHIFT_PRICING_API_ID = this.validateAndReturn(
+      'COINSHIFT_PRICING_API_ID',
+      process.env.COINSHIFT_PRICING_API_ID
+    )
+
+    this.COINSHIFT_CORE_API_SECRET = this.validateAndReturn(
+      'COINSHIFT_CORE_API_SECRET',
+      process.env.COINSHIFT_CORE_API_SECRET
+    )
+
+    this.COINSHFIT_CORE_API_ID = this.validateAndReturn(
+      'COINSHFIT_CORE_API_ID',
+      process.env.COINSHFIT_CORE_API_ID
     )
 
     this.AWS_ACCESS_KEY_ID = this.validateAndReturn(

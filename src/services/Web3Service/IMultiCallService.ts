@@ -1,10 +1,11 @@
+import { type INetworkToken } from '../NetworkToken/INetworkTokenRepository'
 import { type IBalanceMulticallRequest } from './IBalanceMulticallRequest'
 
 interface IMultiCallService {
   getBalanceAtBlockForAccountsAndTokens: (
     networkId: string,
     accountsList: string[],
-    tokens: string[],
+    tokens: INetworkToken[],
     blockNumber: number,
     workflowId: string,
     jobId: string
