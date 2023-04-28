@@ -55,10 +55,8 @@ class Workflows implements ITemporalWorkflow {
 
     const workflowDescription = await client.getHandle(workflowId).describe()
 
-    const acitivitExecutionInfo = workflowDescription.raw.pendingActivities
-    const taskExecutionInfo = workflowDescription.raw.pendingWorkflowTask
-
-    console.log({ acitivitExecutionInfo, taskExecutionInfo })
+    // const acitivitExecutionInfo = workflowDescription.raw.pendingActivities
+    // const taskExecutionInfo = workflowDescription.raw.pendingWorkflowTask
 
     switch (workflowDescription.status.name) {
       case 'COMPLETED':

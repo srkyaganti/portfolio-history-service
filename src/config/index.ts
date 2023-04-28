@@ -40,6 +40,8 @@ class Config implements IServiceConfig {
   readonly AWS_PORTFOLIO_HISTORY_BUCKET_NAME: string
   readonly AWS_PORTFOLIO_HISTORY_DIRECTORY_PATH: string
 
+  readonly TEMPORAL_DEFAULT_NAMESPACE: string
+
   readonly chunkConfiguration: {
     readonly chunkSize: number
     readonly chunkInterval: number
@@ -134,6 +136,10 @@ class Config implements IServiceConfig {
         process.env.TEMPORAL_SERVER_CRT
       )
     }
+    this.TEMPORAL_DEFAULT_NAMESPACE = this.validateAndReturn(
+      'TEMPORAL_DEFAULT_NAMESPACE',
+      process.env.TEMPORAL_DEFAULT_NAMESPACE
+    )
 
     this.multicallContractMap = {
       [EthereumNetworksEnum.MAINNET]:

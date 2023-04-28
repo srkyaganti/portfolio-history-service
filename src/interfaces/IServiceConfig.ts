@@ -36,6 +36,8 @@ interface IServiceConfig {
 
   readonly AWS_PORTFOLIO_HISTORY_DIRECTORY_PATH: string
 
+  readonly TEMPORAL_DEFAULT_NAMESPACE: string
+
   getNetworkEnumFromId: (networkId: string) => EthereumNetworksEnum
 }
 

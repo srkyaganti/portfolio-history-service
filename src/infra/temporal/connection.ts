@@ -16,7 +16,6 @@ class TemporalConnectionManager implements ITemporalConnectionManager {
 
   public constructor() {
     this.config = new Config()
-    console.log('TemporalConnectionManager: ', __dirname)
     const fClientCrt = fs.readFileSync(`certs/certificate.pem`)
     const fClientKey = fs.readFileSync(`certs/private_key_nopass.pem`)
     const fServerCrt = fs.readFileSync(`certs/certificate_chain.pem`)
