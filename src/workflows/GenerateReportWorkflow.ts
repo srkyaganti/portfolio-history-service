@@ -36,8 +36,7 @@ class GenerateReportWorkflow implements IWorkflow<IGenerateReportWorkflow> {
 
     const resActivity1 = await aPrepareReportInputDataActivity({
       data: {
-        jobId,
-        workflowId: 'test-job'
+        jobId
       }
     })
 

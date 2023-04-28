@@ -3,15 +3,7 @@ import { type IActivity } from './IActivity'
 
 interface IPrepareReportInputDataRequest {
   jobId: string
-  workflowId: string
 }
-
-// TODO: convert this to implement interface IInterActivityFile
-// type _PrepareReportInputDataResponse = Record<string, {
-//   tokens: string[]
-//   accounts: string[]
-//   blockNumbers: number[]
-// }>
 
 interface IPrepareReportInputDataResponse {
   fileId: string

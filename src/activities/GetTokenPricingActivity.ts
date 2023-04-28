@@ -96,16 +96,15 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
         )
       })
       let priceDataDiff
+      const tokenDetails = tokenList[networkId].find(
+        ({ address: existingTokenAddress }) => {
+          return (
+            tokenAddress.toLowerCase() === existingTokenAddress.toLowerCase()
+          )
+        }
+      )
       if (pricingResponse === null || pricingResponse === undefined) {
         // fetch token details from existing token list InterActivity snapshot in S3
-        const tokenDetails = tokenList[networkId].find(
-          ({ address: existingTokenAddress }) => {
-            return (
-              tokenAddress.toLowerCase() === existingTokenAddress.toLowerCase()
-            )
-          }
-        )
-
         priceDataDiff = {
           tokenDetails
         }
@@ -115,10 +114,10 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
           fiatBalance: this.getFiatBalanceFromTokenBalance(
             tokenBalance,
             pricingResponse.price,
-            pricingResponse.tokenDetails
+            tokenDetails
           ),
           priceSnapshot: priceSnapshot ?? null,
-          tokenDetails: pricingResponse.tokenDetails,
+          tokenDetails,
           currency: pricingResponse.currency
         }
       }

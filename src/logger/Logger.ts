@@ -10,7 +10,7 @@ class Logger implements ILogger {
   public constructor() {
     this.config = new Config()
     // create logger based on env variable
-    if (this.config.env === CloudEnvironmentsEnum.LOCAL) {
+    if (this.config.env === CloudEnvironmentsEnum.DEVELOPMENT) {
       this.logger = pino({
         transport: {
           target: 'pino-pretty',

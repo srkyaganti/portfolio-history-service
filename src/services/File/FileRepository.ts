@@ -83,11 +83,6 @@ class FileRepository implements IFileRepository {
     file: Buffer,
     appendTimestamp = false
   ): Promise<string> {
-    // if (this.config.env === CloudEnvironmentsEnum.LOCAL) {
-    //   await this.saveFileToDisk(file, path)
-    // } else {
-    //   await this.saveFileToS3(file, path)
-    // }
     return await this.saveFileToS3(fileId, file, appendTimestamp)
   }
 

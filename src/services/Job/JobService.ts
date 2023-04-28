@@ -163,18 +163,18 @@ class JobService implements IJobService {
         subTenantId
       }
     })
-    const workflowStausPromises: string[] = []
+    // const workflowStausPromises: string[] = []
 
-    // todo: get workflow status and update job status
-    // eslint-disable-next-line no-loops/no-loops
-    for (const job of allJobs) {
-      const jobStatus = await this.WorkflowManager.getStatus(
-        job.workflowId as string
-      )
-      workflowStausPromises.push(jobStatus)
-    }
-    const workflowStatusResults = await Promise.all(workflowStausPromises)
-    console.log({ workflowStatusResults })
+    // // todo: get workflow status and update job status
+    // // eslint-disable-next-line no-loops/no-loops
+    // for (const job of allJobs) {
+    //   const jobStatus = await this.WorkflowManager.getStatus(
+    //     job.workflowId as string
+    //   )
+    //   workflowStausPromises.push(jobStatus)
+    // }
+    // const workflowStatusResults = await Promise.all(workflowStausPromises)
+    // console.log({ workflowStatusResults })
 
     return allJobs
   }

@@ -5,6 +5,7 @@ import {
 } from '@temporalio/worker'
 import fs from 'fs'
 import Config from '../../config'
+import { CloudEnvironmentsEnum } from '../../enums/CloudEnvironments'
 import TemporalConnectionTypes from '../../enums/TemporalConnectionTypes'
 import ErrorCodes from '../../errors/ErrorCodes'
 import PortfolioHistoryServiceNonRetryableError from '../../errors/PortfolioHistoryServiceNonRetryableError'
@@ -16,23 +17,29 @@ class TemporalConnectionManager implements ITemporalConnectionManager {
 
   public constructor() {
     this.config = new Config()
-    const fClientCrt = fs.readFileSync(`certs/certificate.pem`)
-    const fClientKey = fs.readFileSync(`certs/private_key_nopass.pem`)
-    // const fServerCrt = fs.readFileSync(`certs/certificate_chain.pem`)
+    if (this.config.env === CloudEnvironmentsEnum.DEVELOPMENT) {
+      this.connectionOptions = {
+        address: this.config.temporalConfig.clusterAddress
+      }
+    } else {
+      const fClientCrt = fs.readFileSync(`certs/certificate.pem`)
+      const fClientKey = fs.readFileSync(`certs/private_key_nopass.pem`)
+      // const fServerCrt = fs.readFileSync(`certs/certificate_chain.pem`)
 
-    const { temporalConfig } = this.config
-    const clientCrt: Buffer = fClientCrt
-    const clientKey: Buffer = fClientKey
-    // const serverCaCrt: Buffer = fServerCrt
+      const { temporalConfig } = this.config
+      const clientCrt: Buffer = fClientCrt
+      const clientKey: Buffer = fClientKey
+      // const serverCaCrt: Buffer = fServerCrt
 
-    this.connectionOptions = {
-      address: temporalConfig.clusterAddress,
-      tls: {
-        clientCertPair: {
-          crt: clientCrt,
-          key: clientKey
+      this.connectionOptions = {
+        address: temporalConfig.clusterAddress,
+        tls: {
+          clientCertPair: {
+            crt: clientCrt,
+            key: clientKey
+          }
+          // serverRootCACertificate: serverCaCrt
         }
-        // serverRootCACertificate: serverCaCrt
       }
     }
   }
