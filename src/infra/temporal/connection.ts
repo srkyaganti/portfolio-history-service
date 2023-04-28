@@ -4,7 +4,6 @@ import {
   type NativeConnectionOptions
 } from '@temporalio/worker'
 import fs from 'fs'
-import path from 'path'
 import Config from '../../config'
 import TemporalConnectionTypes from '../../enums/TemporalConnectionTypes'
 import ErrorCodes from '../../errors/ErrorCodes'
@@ -17,19 +16,10 @@ class TemporalConnectionManager implements ITemporalConnectionManager {
 
   public constructor() {
     this.config = new Config()
-    const pwd = process.env.PWD
-    if (pwd === undefined) {
-      throw new Error('Present working directory PWD is undefined')
-    }
-    const fClientCrt = fs.readFileSync(
-      path.join(pwd, `src/infra/temporal/certs/certificate.pem`)
-    )
-    const fClientKey = fs.readFileSync(
-      path.join(pwd, `src/infra/temporal/certs/private_key_nopass.pem`)
-    )
-    const fServerCrt = fs.readFileSync(
-      path.join(pwd, `src/infra/temporal/certs/certificate_chain.pem`)
-    )
+    console.log('TemporalConnectionManager: ', __dirname)
+    const fClientCrt = fs.readFileSync(`certs/certificate.pem`)
+    const fClientKey = fs.readFileSync(`certs/private_key_nopass.pem`)
+    const fServerCrt = fs.readFileSync(`certs/certificate_chain.pem`)
 
     const { temporalConfig } = this.config
     const clientCrt: Buffer = fClientCrt
