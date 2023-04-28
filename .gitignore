@@ -70,3 +70,4 @@ dist/
 .nyc_**/*
 
 **/*/workflow-bundle.js
+**/*/temporal/certs/*.pem

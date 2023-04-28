@@ -39,7 +39,6 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
         workflowBundle: {
           codePath: require.resolve('./workflow-bundle.js')
         },
-        // workflowsPath: require.resolve('../../../workflows/WorkflowFactory.ts'),
         activities: this.activitiesFactory.activities,
         namespace: WorkflowTaskQueue.DEFAULT,
         taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
