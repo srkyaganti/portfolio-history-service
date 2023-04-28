@@ -10,7 +10,7 @@ import { type IPricingTokenResponse } from '../services/NetworkTokenPricing/IPri
 import { NetworkTokenPricingService } from '../services/NetworkTokenPricing/NetworkTokenPricingService'
 import type TokenPriceDTO from '../services/NetworkTokenPricing/TokenPriceDTO'
 import { BigNumberUtils } from '../utils/bigNumber'
-import DateUtils from '../utils/DateUtils'
+import DateUtils from '../utils/dateUtils'
 import { type IBigNumberUtils } from '../utils/IBigNumberUtils'
 import { type IActivityRequest } from './interfaces/IActivityRequest'
 import { type IActivityResponse } from './interfaces/IActivityResponse'

@@ -1,6 +1,6 @@
 import { CurrencyEnum } from '../../enums/Currency'
 import { CSLogger } from '../../logger/Logger'
-import DateUtils from '../../utils/DateUtils'
+import DateUtils from '../../utils/dateUtils'
 import { type INetworkTokenPricingRepository } from './INetworkTokenPricingRepository'
 import { type INetworkTokenPricingService } from './INetworkTokenPricingService'
 import { NetworkTokenPricingRepository } from './NetworkTokenPricingRepository'

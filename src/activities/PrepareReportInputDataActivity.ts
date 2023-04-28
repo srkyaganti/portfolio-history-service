@@ -22,7 +22,7 @@ import {
 } from '../services/NetworkToken/INetworkTokenRepository'
 import { type INetworkTokenService } from '../services/NetworkToken/INetworkTokenService'
 import { NetworkTokenService } from '../services/NetworkToken/NetworkTokenService'
-import DateUtils from '../utils/DateUtils'
+import DateUtils from '../utils/dateUtils'
 import { type IDateUtils } from '../utils/IDateUtils'
 import { type IActivityRequest } from './interfaces/IActivityRequest'
 import { type IActivityResponse } from './interfaces/IActivityResponse'

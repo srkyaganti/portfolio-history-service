@@ -25,7 +25,7 @@ import { type IAccount } from '../services/Job/IAccount'
 import JobService from '../services/Job/JobService'
 import { MultiCallService } from '../services/Web3Service/MultiCallService'
 import { BigNumberUtils } from '../utils/bigNumber'
-import DateUtils from '../utils/DateUtils'
+import DateUtils from '../utils/dateUtils'
 import {
   type IGetTokenBalancesActivity,
   type IGetTokenBalancesActivityRequest,
