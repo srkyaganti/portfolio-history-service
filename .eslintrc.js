@@ -3,19 +3,14 @@ module.exports = {
     es2021: true,
     node: true
   },
-  extends: [
-    'standard-with-typescript',
-  ],
-  overrides: [
-  ],
+  extends: ['standard-with-typescript', 'prettier'],
+  overrides: [],
   parserOptions: {
     project: './tsconfig.json',
-    ecmaVersion: '13',
+    ecmaVersion: 'latest',
     sourceType: 'module'
   },
-  plugins: [
-    'no-loops'
-  ],
+  plugins: ['no-loops'],
   rules: {
     'no-console': 1, // error
     'no-unused-vars': 2, // error

@@ -1,35 +1,30 @@
-import axios, { AxiosError } from 'axios'
+import axios from 'axios'
 import axiosRetry from 'axios-retry'
-import { singleton } from 'tsyringe'
+import { CSLogger } from '../logger/Logger'
 
 export enum HttpMethod {
   GET = 'GET',
   POST = 'POST',
   PUT = 'PUT',
   DELETE = 'DELETE',
-  PATCH = 'PATCH',
+  PATCH = 'PATCH'
 }
 
 export interface IHttpRetryConfig {
-  retries: number
-
-  backoffCoefficient: number
+  maxRetries?: number
+  backoffCoefficient?: number
 }
 
 export interface IHttpConfig {
   timeout?: number
-
   retryConfig?: IHttpRetryConfig
 }
 
 export interface IHttpRequest<T> {
   url: string
-
   method: HttpMethod
   headers?: Record<string, string | number>
-
   data?: T
-
   config?: IHttpConfig
 }
 
@@ -43,11 +38,15 @@ export interface IHttpClient {
   call: <T, R>(request: IHttpRequest<T>) => Promise<IHttpResponse<R>>
 }
 
-@singleton()
-export class HttpClient implements IHttpClient {
+class HttpClient implements IHttpClient {
   private readonly defaultTimeout = 100_000 // 100 seconds
-  private readonly defaultRetries = 3
-  private readonly defaultBackoffCoefficient = 0.5
+  private readonly defaultRetries = 5
+  private readonly defaultBackoffCoefficient = 1.5
+  private readonly logger: CSLogger
+
+  constructor() {
+    this.logger = new CSLogger()
+  }
 
   private readonly defaultHeaders = {
     'Content-Type': 'application/json',
@@ -59,24 +58,20 @@ export class HttpClient implements IHttpClient {
 
     // TODO: inject default config, headers
     axiosRetry(axios, {
-      onRetry: (retryCount) => {
-        console.log(`:: Retry attempt #${retryCount} ::`)
+      onRetry: (retryCount, _, config) => {
+        const { data } = config
+        this.logger.info(`:: Retry attempt #${retryCount} :: ${data}`)
       },
-      retries: (config?.retryConfig?.retries ?? this.defaultRetries),
+      retries: config?.retryConfig?.maxRetries ?? this.defaultRetries,
       retryCondition: (error) => {
-        if (axiosRetry.isNetworkOrIdempotentRequestError(error)) {
-          return true
-        }
-
         return [202, 429].includes(Number(error.response?.status))
       },
       retryDelay: (retryCount: number, error) => {
-        // TODO: build better retry delay strategy based on error @rakhi2104
         // for example, if error is 429, we should wait for the time specified in the Retry-After header
         return (
-          (config?.retryConfig?.backoffCoefficient ?? this.defaultBackoffCoefficient) *
-          Math.pow(2, retryCount) *
-          1000
+          (config?.retryConfig?.backoffCoefficient ??
+            this.defaultBackoffCoefficient) *
+          (2 * retryCount * 1000) // wait for multiples of 2 * 1.5 * retryCount seconds
         )
       }
     })
@@ -84,13 +79,10 @@ export class HttpClient implements IHttpClient {
     axios.interceptors.response.use(async (response) => {
       // workaround as axios-retry only works with errors
       if (response.status === 202) {
-        throw new AxiosError(
-          'Pending response',
-          'PENDING_RESPONSE',
-          response.config,
-          response.request,
-          response
-        )
+        const err = new Error(response.statusText) as any
+        err.config = response.config
+        err.response = response
+        throw err
       }
       return response
     })
@@ -100,7 +92,7 @@ export class HttpClient implements IHttpClient {
       url,
       headers: { ...this.defaultHeaders, ...headers }, // TODO: inject X-Request-ID
       data,
-      timeout: config?.timeout ?? this.defaultTimeout,
+      timeout: this.defaultTimeout,
       ...([HttpMethod.GET].includes(method) && { params: data })
     }
 
@@ -113,3 +105,5 @@ export class HttpClient implements IHttpClient {
     }
   }
 }
+
+export { HttpClient }

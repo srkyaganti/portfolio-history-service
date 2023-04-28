@@ -2,7 +2,7 @@ enum CloudEnvironmentsEnum {
   PRODUCTION = 'PRODUCTION',
   STAGING = 'STAGING',
   DEVELOPMENT = 'DEVELOPMENT',
-  LOCAL = 'LOCAL',
+  LOCAL = 'LOCAL'
 }
 
 export { CloudEnvironmentsEnum }

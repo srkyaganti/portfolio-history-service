@@ -6,7 +6,7 @@ enum EthereumNetworksEnum {
   GNOSIS_CHAIN = 'gnosis_chain', // 100
   POLYGON = 'polygon', // 137
   ARBITRUM = 'arbitrum', // 42161
-  AVALANCHE = 'avalanche', // 43114
+  AVALANCHE = 'avalanche' // 43114
 }
 
 export { EthereumNetworksEnum }

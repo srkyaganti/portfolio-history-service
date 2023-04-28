@@ -1,15 +1,16 @@
 import pino from 'pino'
-import { inject, singleton } from 'tsyringe'
 import Config from '../config'
 import { CloudEnvironmentsEnum } from '../enums/CloudEnvironments'
+import { type ILogger } from './ILogger'
 
-@singleton()
-class Logger {
+class Logger implements ILogger {
   private readonly logger: pino.Logger
+  private readonly config: Config
 
-  public constructor (@inject('IServiceConfig') private readonly config: Config) {
+  public constructor() {
+    this.config = new Config()
     // create logger based on env variable
-    if (CloudEnvironmentsEnum.LOCAL === config.env) {
+    if (this.config.env === CloudEnvironmentsEnum.LOCAL) {
       this.logger = pino({
         transport: {
           target: 'pino-pretty',
@@ -34,24 +35,24 @@ class Logger {
   }
 
   // TODO: add meta info support
-  public info (message: string): void {
-    this.logger.info(message)
+  public info(obj: any, ...args: any[]): void {
+    this.logger.info(obj, ...args)
   }
 
   // TODO: add meta info support
-  public error (message: string): void {
-    this.logger.error(message)
+  public error(obj: any, ...args: any[]): void {
+    this.logger.error(obj, ...args)
   }
 
   // TODO: add meta info support
-  public debug (message: string): void {
-    this.logger.debug(message)
+  public debug(obj: any, ...args: any[]): void {
+    this.logger.debug(obj, ...args)
   }
 
   // TODO: add meta info support
-  public warn (message: string): void {
-    this.logger.warn(message)
+  public warn(obj: any, ...args: any[]): void {
+    this.logger.warn(obj, ...args)
   }
 }
 
-export default Logger
+export { Logger as CSLogger }

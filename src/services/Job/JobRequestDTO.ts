@@ -1,74 +1,80 @@
 import { type Prisma } from '@prisma/client'
 import { Expose } from 'class-transformer'
-import { IsNotEmpty, IsNumber, IsString, ValidateNested } from 'class-validator'
-import md5 from 'md5'
+import { IsNotEmpty, IsNumber, ValidateNested } from 'class-validator'
 import { v4 as uuid4 } from 'uuid'
-import { JobStatusEnum, type JobGranularityEnum } from '../../enums/Jobs'
-import { type IAccount } from '../../interfaces/IAccount'
+import { type CurrencyEnum } from '../../enums/Currency'
+import { JobStatusEnum, type JobIntervalEnum } from '../../enums/Jobs'
+import { type IRequestToken } from '../NetworkToken/INetworkTokenRepository'
+import { type IAccount } from './IAccount'
 
 class JobRequestDTO {
   @Expose()
-  @IsString()
-    organisationId: string
-
-  @Expose()
   @ValidateNested()
   @IsNotEmpty()
-    accounts: IAccount[]
+  accounts: IAccount[]
 
   @Expose()
   @IsNumber()
   @IsNotEmpty()
-    startDate: number
+  startDate: number
 
   @Expose()
   @IsNumber()
   @IsNotEmpty()
-    endDate: number
+  endDate: number
 
   @Expose()
-    granularity: JobGranularityEnum
+  currencies: CurrencyEnum[]
 
-  constructor (
-    organisationId: string,
-    accounts: IAccount[],
-    startDate: number,
-    endDate: number,
-    granularity: JobGranularityEnum
-  ) {
-    this.organisationId = organisationId
-    this.accounts = accounts
-    this.startDate = startDate
-    this.endDate = endDate
-    this.granularity = granularity
-  }
+  @Expose()
+  interval: JobIntervalEnum
 
-  generateHashForConfig (): string {
-    // TODO: handle reordering of config or fields
-    return md5(JSON.stringify({
-      accounts: this.accounts,
-      startDate: this.startDate,
-      endDate: this.endDate,
-      organisationId: this.organisationId,
-      granularity: this.granularity
-    }))
-  }
+  @Expose()
+  tokens: { includes: IRequestToken[] }
 
-  toModel (params?: Partial<{ workflowId: string, status: JobStatusEnum }>): Prisma.JobsCreateInput {
+  @Expose()
+  tenant: string
+
+  @Expose()
+  subTenantId: string
+
+  @Expose()
+  clientRefId: string
+
+  @Expose()
+  metadata: any
+
+  @Expose()
+  reportSequence: number
+
+  toModel(
+    params?: Partial<{
+      id: string
+      reportSequence: number
+      workflowId: string
+      status: JobStatusEnum
+    }>
+  ): Prisma.JobsCreateInput {
     const workflowId = params?.workflowId ?? uuid4()
     const status = params?.status ?? JobStatusEnum.CREATED
     const orderedConfig = {
-      accounts: this.accounts.sort((a, b) => `${a.networkId}_${a.address}`.localeCompare(`${b.networkId}_${b.address}`)),
+      accounts: this.accounts,
+      tokens: this.tokens.includes,
       startDate: this.startDate,
-      endDate: this.endDate
+      endDate: this.endDate,
+      interval: this.interval,
+      currencies: this.currencies
     }
-    const configHash = this.generateHashForConfig()
     return {
-      organisationId: this.organisationId,
-      config: JSON.stringify(orderedConfig),
+      id: params?.id ?? uuid4(),
+      config: JSON.parse(JSON.stringify(orderedConfig)),
       workflowId,
       status,
-      configHash
+      clientRefId: this.clientRefId,
+      subTenantId: this.subTenantId,
+      tenant: this.tenant,
+      reportSequence: params?.reportSequence ?? 0,
+      metadata: JSON.parse(JSON.stringify(this.metadata))
     }
   }
 }

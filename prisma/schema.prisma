@@ -1,6 +1,5 @@
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["referentialIntegrity"]
+  provider = "prisma-client-js"
 }
 
 datasource db {
@@ -11,13 +10,17 @@ datasource db {
 
 // prisma model for all Jobs
 model Jobs {
-  id               String             @id @default(uuid()) @db.VarChar(45)
+  id               String             @id @unique @default(uuid()) @db.VarChar(45)
   config           Json               @db.Json
-  configHash       String             @unique(map: "config_hash_UNIQUE") @map("config_hash") @db.VarChar(250)
-  organisationId   String             @map("organisation_id") @db.VarChar(45)
+  reportSequence   Int?               @map("report_sequence") @db.UnsignedInt
+  // configHash       String             @unique(map: "config_hash_UNIQUE") @map("config_hash") @db.VarChar(250)
   status           String?            @default("CREATED") @db.VarChar(45) // ENUM managed in Code
-  workflowId       String?            @map("workflow_id") @db.VarChar(45)
-  s3FileID         String?            @map("s3_file_id") @db.VarChar(1000)
+  workflowId       String?            @map("workflow_id") @db.VarChar(120)
+  s3FileID         String?            @map("s3_file_id") @db.VarChar(200)
+  tenant           String             @default("DEFAULT") @db.VarChar(45)
+  subTenantId      String             @map("sub_tenant_id") @db.VarChar(45)
+  clientRefId      String             @map("client_ref_id") @db.VarChar(45)
+  metadata         Json?              @db.Json
   createdAt        DateTime           @default(now()) @map("created_at")
   updatedAt        DateTime           @default(now()) @updatedAt @map("updated_at")
   balanceSnapshots BalanceSnapshots[]
@@ -28,38 +31,27 @@ model Jobs {
 // prisma model to save the snapshot of the balances of the accounts by 
 // accountAddress, networkId, blockNumber, token, blockTimestamp
 model BalanceSnapshots {
-  id             String   @id @unique(map: "id_UNIQUE") @default(uuid()) @db.VarChar(45)
-  accountId      String?  @map("account_id") @db.VarChar(45) // TODO: optimise to remove this when adding open-account support
-  accountAddress String   @map("account_address") @db.VarChar(45)
-  blockNumber    BigInt   @map("block_number") @db.UnsignedBigInt
-  blockTimestamp BigInt   @map("block_timestamp") @db.UnsignedBigInt
-  // endOfDayTimestamp BigInt   @map("end_of_day_timestamp") @db.UnsignedBigInt
-  fiatBalance    String   @map("fiat_balance") @db.VarChar(45)
-  hashKey        String   @map("hash_key") @db.VarChar(250)
-  networkId      String   @map("network_id") @db.VarChar(10)
-  priceSnapshot  Json?    @map("price_snapshot") @db.Json // the same response from Price API
-  tokenAddress   String   @map("token_address") @db.VarChar(45)
-  tokenBalance   String   @map("token_balance") @db.VarChar(45)
-  tokenDetails   Json?    @map("token_details") @db.Json // the same response from Tokens List API
-  jobsId         String?  @map("jobs_id") @db.VarChar(45)
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
-  Jobs           Jobs?    @relation(fields: [jobsId], references: [id])
+  id                  String   @id @unique(map: "id_UNIQUE") @default(uuid()) @db.VarChar(45)
+  accountAddress      String   @map("account_address") @db.VarChar(45)
+  accountRefId        String?  @map("account_ref_id") @db.VarChar(45)
+  blockNumber         BigInt   @map("block_number") @db.UnsignedBigInt
+  blockTimestamp      BigInt   @map("block_timestamp") @db.UnsignedBigInt
+  endOfDayTimestamp   BigInt   @map("end_of_day_timestamp") @db.UnsignedBigInt
+  startOfDayTimestamp BigInt   @map("start_of_day_timestamp") @db.UnsignedBigInt
+  hashKey             String   @map("hash_key") @db.VarChar(250)
+  tokenPriceHash      String   @map("token_price_hash") @db.VarChar(250)
+  networkId           String   @map("network_id") @db.VarChar(10)
+  tokenAddress        String   @map("token_address") @db.VarChar(45)
+  tokenBalance        String   @map("token_balance") @db.VarChar(45)
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+  fiatBalance         String?  @map("fiat_balance") @db.VarChar(45) // computed on the fly
+  tokenDetails        Json?    @map("token_details") @db.Json // the same response from Price API
+  currency            String?  @db.VarChar(45)
+  priceSnapshot       Json?    @map("price_snapshot") @db.Json // the same response from Price API
+  jobsId              String?  @map("jobs_id") @db.VarChar(45)
+  Jobs                Jobs?    @relation(fields: [jobsId], references: [id])
 
-  @@unique([accountAddress, networkId, blockNumber, tokenAddress], map: "accountAddress_networkId_blockNumber_tokenAddress_UNIQUE")
+  @@unique([networkId, accountAddress, tokenAddress, blockNumber, jobsId], map: "networkId_accountAddress_tokenAddress_blockNumber_jobsId_UNIQUE")
   @@map("balance_snapshots")
-}
-
-// prisma model to save the meta information of blocks by network_id, block_number, block_timestamp
-model Blocks {
-  id                String   @id @db.VarChar(45)
-  networkId         String   @map("network_id") @db.VarChar(10)
-  endOfDayTimestamp BigInt   @map("end_of_day_timestamp") @db.UnsignedBigInt
-  blockNumber       BigInt   @map("block_number") @db.UnsignedBigInt
-  blockTimestamp    BigInt   @map("block_timestamp") @db.UnsignedBigInt
-  createdAt         DateTime @default(now()) @map("created_at")
-  updatedAt         DateTime @updatedAt @map("updated_at")
-
-  @@unique([networkId, blockNumber], map: "networkId_blockNumber_UNIQUE")
-  @@map("blocks")
 }

@@ -3,6 +3,4 @@ interface ITemporalWorkers {
   shutdownWorkers: () => Promise<void>
 }
 
-export {
-  type ITemporalWorkers
-}
+export { type ITemporalWorkers }

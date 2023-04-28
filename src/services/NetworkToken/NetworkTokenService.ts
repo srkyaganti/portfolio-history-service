@@ -1,19 +1,19 @@
-import { inject, injectable } from 'tsyringe'
-import { NetworkTokenRepository } from '../../repositories/NetworkTokensRepository'
-import type NetworkTokenDTO from './NetworkTokenDTO'
+import { type INetworkToken } from './INetworkTokenRepository'
+import { type INetworkTokenService } from './INetworkTokenService'
+import { NetworkTokenRepository } from './NetworkTokensRepository'
 
-@injectable()
-class NetworkTokenService {
-  tokenRepository: NetworkTokenRepository
-  constructor (@inject('INetworkTokenRepository') private readonly _NetworkTokenRepository: NetworkTokenRepository) {
-    this.tokenRepository = _NetworkTokenRepository
+class NetworkTokenService implements INetworkTokenService {
+  private readonly tokenRepository: NetworkTokenRepository
+  constructor() {
+    this.tokenRepository = new NetworkTokenRepository()
   }
 
-  async fetchTokensList (orgId?: string): Promise<NetworkTokenDTO[]> {
-    return await this.tokenRepository.fetchTokens()
+  async fetchTokensList(
+    networkId: string,
+    tenantId?: string
+  ): Promise<INetworkToken[]> {
+    return await this.tokenRepository.fetchTokens(networkId)
   }
 }
 
-export {
-  NetworkTokenService
-}
+export { NetworkTokenService }

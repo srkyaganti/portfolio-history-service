@@ -68,3 +68,5 @@ dist/
 /prisma/migrations
 
 .nyc_**/*
+
+**/*/workflow-bundle.js

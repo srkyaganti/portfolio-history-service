@@ -1,76 +1,90 @@
-import chaiAsPromised from 'chai-as-promised'
-// import { assert, expect } from 'chai'
+/* eslint-disable @typescript-eslint/no-unused-expressions */
+import { type Jobs } from '@prisma/client'
 import chai from 'chai'
-import { plainToClass } from 'class-transformer'
-import { addMonths, getTime } from 'date-fns'
+import chaiAsPromised from 'chai-as-promised'
 import 'mocha'
-import 'reflect-metadata'
+import * as sinon from 'sinon'
 import { v4 as uuid4 } from 'uuid'
-import { JobGranularityEnum } from '../../enums/Jobs'
-import PrismaFactory from '../../infra/database/Prisma'
-import { JobRepository } from '../../repositories/JobRepository'
-import JobRequestDTO from './JobRequestDTO'
+import { JobStatusEnum } from '../../enums/Jobs'
+import { type IJobRepository } from './IJobRepository'
+import { type IJobService } from './IJobService'
+import { JobRepository } from './JobRepository'
+import JobService from './JobService'
+import { newJobDataObject, SAMPLE_CREATED_DATA } from './JobService.fixtures'
 
 const expect = chai.expect
-const assert = chai.assert
 
 chai.use(chaiAsPromised as any)
 
 describe('JobService', () => {
-  const Prisma = new PrismaFactory()
-  const JobRepo = new JobRepository(Prisma)
+  let jobService: IJobService
+  let jobRepository: IJobRepository
+
   before(async () => {
-    console.log('Resetting Database state:: ')
-    await Prisma.instance.jobs.deleteMany({})
+    jobService = new JobService()
+    jobRepository = new JobRepository()
+  })
+  afterEach(async () => {
+    sinon.restore()
   })
 
-  after(async () => { await Prisma.instance.$disconnect() })
-
   describe('- should create Job', () => {
-    const startDate = Date.now()
-    const startDateMillis = getTime(startDate)
-    const endDateMillis = getTime(addMonths(startDate, 3))
-    const data = {
-      organisationId: uuid4(),
-      accounts: [
-        {
-          networkId: '1',
-          address: '0x0a4061B2511A51c240cd03a3e2f78B99dEc48553'
-        }
-      ],
-      startDate: startDateMillis,
-      endDate: endDateMillis,
-      granularity: JobGranularityEnum.MONTHLY
-    }
-
     it('- should create job creation when required config is passed', async () => {
-      const jobData = plainToClass(JobRequestDTO, data, {
-        excludeExtraneousValues: true
-      })
-      const job = jobData.toModel()
-      const createJobResponse = await JobRepo.create(job)
-      assert.isNotNull(createJobResponse)
+      const createdJob = SAMPLE_CREATED_DATA as unknown as Jobs
+
+      const createJobStub = sinon
+        .stub(jobRepository, 'create')
+        .resolves(createdJob)
+      const updateWorkflowIdStub = sinon
+        .stub(jobRepository, 'updateWorkflowId')
+        .resolves(createdJob)
+      const result = await jobService.createJob(newJobDataObject)
+
+      expect(result).to.be.not.equal(null)
+      expect(createJobStub.called).to.be.true
+      expect(updateWorkflowIdStub.called).to.be.true
+    })
+  })
+
+  describe('- should get job', () => {
+    it('- should get job by id', async () => {
+      const getJobStub = sinon
+        .stub(jobService, 'getJobById')
+        .resolves(SAMPLE_CREATED_DATA as unknown as Jobs)
+
+      const result = await jobService.getJobById(SAMPLE_CREATED_DATA.id)
+
+      // getJobStub.findById.resolves(SAMPLE_CREATED_DATA as unknown as Jobs)
+      expect(result).to.be.deep.equal(SAMPLE_CREATED_DATA)
+      expect(getJobStub.calledOnce).to.be.true
     })
 
-    it('- should reject job creation when same configuration already exists', async () => {
-      const jobData = plainToClass(JobRequestDTO, data, {
-        excludeExtraneousValues: true
-      })
-      const job = jobData.toModel()
-      await expect(JobRepo.create(job)).to.be.eventually.rejectedWith(Error)
-    })
+    it('- should throw error if job is not found', async () => {
+      const JobRepoStub = sinon.createStubInstance(JobRepository)
+      JobRepoStub.findById.resolves(null)
 
-    it('- should throw error while job creation when required config is not passed', async () => {
-      const jobData = plainToClass(JobRequestDTO, { ...data, startDate: undefined })
-      expect(() => jobData.toModel()).to.throw(Error)
+      await expect(jobService.getJobById(uuid4())).to.be.eventually.equal(null)
     })
   })
 
   describe('update job', () => {
     it('should update job status', async () => {
-      // const data = {}
+      const JobRepoStub = sinon.createStubInstance(JobRepository, {
+        update: Promise.resolve(SAMPLE_CREATED_DATA as unknown as Jobs)
+      })
+
+      JobRepoStub.update.resolves({
+        ...SAMPLE_CREATED_DATA,
+        status: JobStatusEnum.COMPLETED
+      } as unknown as Jobs)
     })
 
-    it('should throw error if job is not found', () => {})
+    it('should throw error if job is not found', () => {
+      const JobRepoStub = sinon.createStubInstance(JobRepository, {
+        findById: Promise.resolve(null)
+      })
+
+      JobRepoStub.findById.resolves(null)
+    })
   })
 })

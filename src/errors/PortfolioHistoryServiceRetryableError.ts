@@ -2,7 +2,7 @@ import BasePortfolioHistoryServiceError from './BasePortfolioHistoryServiceError
 import type ErrorCodes from './ErrorCodes'
 
 class PortfolioHistoryServiceRetryableError extends BasePortfolioHistoryServiceError {
-  public constructor (message: string, errorCode: ErrorCodes) {
+  public constructor(message: string, errorCode: ErrorCodes) {
     super(message, errorCode)
   }
 

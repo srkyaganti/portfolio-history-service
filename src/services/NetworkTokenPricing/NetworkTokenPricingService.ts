@@ -1,0 +1,50 @@
+import { CurrencyEnum } from '../../enums/Currency'
+import { CSLogger } from '../../logger/Logger'
+import DateUtils from '../../utils/DateUtils'
+import { type INetworkTokenPricingRepository } from './INetworkTokenPricingRepository'
+import { type INetworkTokenPricingService } from './INetworkTokenPricingService'
+import { NetworkTokenPricingRepository } from './NetworkTokenPricingRepository'
+import type TokenPriceDTO from './TokenPriceDTO'
+
+class NetworkTokenPricingService implements INetworkTokenPricingService {
+  private readonly networkTokenPricingRepository: INetworkTokenPricingRepository
+  private readonly logger: CSLogger
+
+  private readonly dateUtils: DateUtils
+  constructor() {
+    this.networkTokenPricingRepository = new NetworkTokenPricingRepository()
+    this.logger = new CSLogger()
+    this.dateUtils = new DateUtils()
+  }
+
+  async getTokenPriceAtNearestTimestamp(
+    networkId: string,
+    tokenAddress: string,
+    timestamp: number,
+    currency = CurrencyEnum.USD
+  ): Promise<TokenPriceDTO | null> {
+    const nearest5MinTimestamp = this.dateUtils.getNearestRoundedTimestamp(
+      timestamp,
+      '1d'
+    )
+    this.logger.info(
+      `Fetching ${currency} token price for networkId:${networkId} tokenAddress:${tokenAddress} at ${timestamp} (nearest 5 min timestamp: ${nearest5MinTimestamp})`
+    )
+    const tokenPriceData =
+      await this.networkTokenPricingRepository.getPricingByNetworkIdTokenAddressTimestamp(
+        networkId,
+        tokenAddress,
+        nearest5MinTimestamp,
+        currency
+      )
+    if (tokenPriceData === null) {
+      this.logger.info(
+        `Could not find ${currency} token price for networkId:${networkId} tokenAddress:${tokenAddress} at ${timestamp} (nearest 5 min timestamp: ${nearest5MinTimestamp})`
+      )
+    }
+
+    return tokenPriceData
+  }
+}
+
+export { NetworkTokenPricingService }

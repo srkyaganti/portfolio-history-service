@@ -2,6 +2,4 @@ interface ITemporalUtils {
   bundle: () => Promise<void>
 }
 
-export {
-  type ITemporalUtils
-}
+export { type ITemporalUtils }

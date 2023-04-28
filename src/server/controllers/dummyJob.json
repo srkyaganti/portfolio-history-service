@@ -1,0 +1,88 @@
+{
+  "id": "0ae2114c-8faa-4dfb-9acc-d93fc8265eba",
+  "config": {
+    "tokens": [],
+    "endDate": 1680292799999,
+    "accounts": [
+      {
+        "address": "0x5D13Df8a748e48fc843f6C749D084387449A9026",
+        "networkId": "137",
+        "accountRefId": "1f3ddc00-462f-4fb8-8c2c-29eff13d4b30"
+      },
+      {
+        "address": "0x4258728f8f49691E93b66Dca848465BEe6811d74",
+        "networkId": "137",
+        "accountRefId": "37c13242-2f06-4d76-97f8-e84e42379e51"
+      },
+      {
+        "address": "0xC5bA2baa79431483b0e3CF12D7e78F2a5a56DbF0",
+        "networkId": "1",
+        "accountRefId": "e6e28834-1483-4442-94aa-92db10805201"
+      },
+      {
+        "address": "0x5970892478aC8987B7069819eE307D0C255528cc",
+        "networkId": "1",
+        "accountRefId": "e1380aa2-cd91-4866-b98f-7f7729afebde"
+      }
+    ],
+    "interval": "MONTHLY",
+    "startDate": 1672516800000
+  },
+  "reportSequence": 71,
+  "status": "CREATED",
+  "workflowId": "GenerateReportWorkflow_0ae2114c-8faa-4dfb-9acc-d93fc8265eba",
+  "s3FileID": null,
+  "tenant": "COINSHIFT_CORE",
+  "subTenantId": "9cf75f6c-9977-46d7-aba4-66263ba3303a",
+  "clientRefId": "9723d0ef-6046-4e1d-a4b5-8ef2358e7e83",
+  "metadata": {
+    "data": {
+      "userData": {
+        "id": "9723d0ef-6046-4e1d-a4b5-8ef2358e7e83",
+        "name": "ra1",
+        "email": "",
+        "walletAddress": "0x7D88A80F7E1b1BD1fC6C77964A4C3cdE64B4D702",
+        "user_additional_info": {
+          "title": "",
+          "isVerified": 0,
+          "isAuthenticated": true
+        }
+      },
+      "accountsData": [
+        {
+          "address": "0x5D13Df8a748e48fc843f6C749D084387449A9026",
+          "accountId": "1f3ddc00-462f-4fb8-8c2c-29eff13d4b30",
+          "networkId": "137",
+          "accountName": "Gnosis Safe"
+        },
+        {
+          "address": "0x4258728f8f49691E93b66Dca848465BEe6811d74",
+          "accountId": "37c13242-2f06-4d76-97f8-e84e42379e51",
+          "networkId": "137",
+          "accountName": "Gnosis Safe"
+        },
+        {
+          "address": "0xC5bA2baa79431483b0e3CF12D7e78F2a5a56DbF0",
+          "accountId": "e6e28834-1483-4442-94aa-92db10805201",
+          "networkId": "1",
+          "accountName": "s1"
+        },
+        {
+          "address": "0x5970892478aC8987B7069819eE307D0C255528cc",
+          "accountId": "e1380aa2-cd91-4866-b98f-7f7729afebde",
+          "networkId": "1",
+          "accountName": "s2"
+        }
+      ],
+      "organisationData": {
+        "id": "9cf75f6c-9977-46d7-aba4-66263ba3303a",
+        "logo": null,
+        "name": "da1",
+        "slug": "da1-42555"
+      }
+    },
+    "version": 1
+  },
+  "createdAt": "2023-04-26T09:32:47.103Z",
+  "updatedAt": "2023-04-26T09:32:47.234Z"
+}

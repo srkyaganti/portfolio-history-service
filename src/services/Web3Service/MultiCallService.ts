@@ -1,90 +1,170 @@
 import { MultiCall } from 'eth-multicall'
 import { chunk } from 'lodash'
-import { inject, injectable, singleton } from 'tsyringe'
+import type Web3 from 'web3'
 import { type AbiItem } from 'web3-utils'
 import erc20ABI from '../../abis/evm/erc20.json'
+import { type IWeb3Client } from '../../clients/IWeb3Client'
+import Web3Client from '../../clients/Web3Client'
 import Config from '../../config'
-import { type IBalanceMulticallRequest } from '../../interfaces/IBalanceMulticallRequest'
-import { IBalanceSnapshotService } from '../../interfaces/IBalanceSnapshotService'
-import { type IMultiCallService } from '../../interfaces/IMultiCallService'
-import { type IWeb3Client } from '../../interfaces/IWeb3Client'
-import type NetworkTokenDTO from '../NetworkToken/NetworkTokenDTO'
-
-@injectable()
-@singleton()
+import { NetworkTokenTypeEnum } from '../../enums/NetworkToken'
+import { CSLogger } from '../../logger/Logger'
+import { type INetworkToken } from '../NetworkToken/INetworkTokenRepository'
+import { type IBalanceMulticallRequest } from './IBalanceMulticallRequest'
+import { type IMultiCallService } from './IMultiCallService'
 class MultiCallService implements IMultiCallService {
-  constructor (
-    @inject('IServiceConfig') private readonly config: Config,
-    @inject('IWeb3JS') private readonly web3Js: IWeb3Client,
-    @inject('IBalanceSnapshotService') private readonly balanceSnapshotService: IBalanceSnapshotService
-  ) {
+  private readonly config: Config
+  private readonly web3Js: IWeb3Client
+  private readonly logger: CSLogger
+  constructor() {
+    this.config = new Config()
+    this.web3Js = new Web3Client()
+    this.logger = new CSLogger()
   }
 
-  private readonly getHashKey = (networkId: string, tokenAddress: string, accountAddress: string, blockNumber: number): string => {
+  private readonly getHashKey = (
+    networkId: string,
+    tokenAddress: string,
+    accountAddress: string,
+    blockNumber: number
+  ): string => {
     const lowerTokenAddress = tokenAddress.toLowerCase()
     const lowerAccountAddress = accountAddress.toLowerCase()
 
     return `${networkId}#${lowerTokenAddress}#${lowerAccountAddress}#${blockNumber}`
   }
 
-  private readonly getMultiCallContractAddress = (networkId: string): string => {
+  private readonly getMultiCallContractAddress = (
+    networkId: string
+  ): string => {
     const networkEnumFromId = this.config.getNetworkEnumFromId(networkId)
     return this.config.multicallContractMap[networkEnumFromId]
   }
 
-  public getBalanceAtBlockForAccountsAndTokens = async (networkId: string, accounts: string[], tokens: NetworkTokenDTO[], blockNumber: number): Promise<IBalanceMulticallRequest[]> => {
+  private async getNativeTokenBalances(
+    accounts: string[],
+    nativeTokenAddress: INetworkToken,
+    blockNumber: number,
+    networkId: string,
+    rpcInstance: Web3
+  ): Promise<IBalanceMulticallRequest[]> {
+    const resultNativeBalances: IBalanceMulticallRequest[] = []
+    // eslint-disable-next-line no-loops/no-loops
+    for (const accountAddress of accounts) {
+      const key = this.getHashKey(
+        networkId,
+        nativeTokenAddress.address,
+        accountAddress,
+        blockNumber
+      )
+      const balance = await rpcInstance.eth.getBalance(
+        accountAddress,
+        blockNumber
+      )
+      resultNativeBalances.push({ tokenBalance: balance, key })
+    }
+
+    return resultNativeBalances
+  }
+
+  public async getBalanceAtBlockForAccountsAndTokens(
+    networkId: string,
+    accounts: string[],
+    tokens: INetworkToken[],
+    blockNumber: number,
+    workflowId: string,
+    jobId: string
+  ): Promise<IBalanceMulticallRequest[]> {
     const mutliCallContractAddress = this.getMultiCallContractAddress(networkId)
-    const rpcInstance = this.web3Js.getRpcInstance(this.config.getNetworkEnumFromId(networkId))
+    const rpcInstance = this.web3Js.getRpcInstance(
+      this.config.getNetworkEnumFromId(networkId)
+    )
     const multiCall = new MultiCall(rpcInstance, mutliCallContractAddress)
 
-    // const existingSnapshotsFilter = tokens.map(({ address: tokenAddress }) => {
-    //   return accounts.map((accountAddress) => this.getHashKey(networkId, tokenAddress, accountAddress, blockNumber))
-    // }).flat(1)
-
-    // const existingSnapshotByHash = await this.balanceSnapshotService.getBalanceSnapshotsByHashKey(existingSnapshotsFilter)
-    // const existingSnapshotHashes = existingSnapshotByHash !== null ? existingSnapshotByHash.map(({ hashKey }) => hashKey) : []
-
     const requests: IBalanceMulticallRequest[] = []
-
     tokens.forEach((token) => {
       const tokenAddress = this.web3Js.toChecksum(token.address)
 
       if (tokenAddress === false) return
 
-      try {
-        const erc20Contract = this.web3Js.contract(erc20ABI as AbiItem[], tokenAddress)
-        accounts.forEach((accountAddress) => {
-          const key = this.getHashKey(networkId, tokenAddress, accountAddress, blockNumber)
-          // TODO: filter out existing snapshots
-          // if (existingSnapshotHashes.includes(key)) return
-
-          requests.push({
-            tokenBalance: erc20Contract.methods.balanceOf(accountAddress),
-            key
+      if (
+        [NetworkTokenTypeEnum.ERC20, NetworkTokenTypeEnum.SUPER_TOKEN].includes(
+          token.tokenType
+        )
+      ) {
+        try {
+          const erc20Contract = this.web3Js.contract(
+            erc20ABI as AbiItem[],
+            tokenAddress
+          )
+          accounts.forEach((accountAddress) => {
+            const key = this.getHashKey(
+              networkId,
+              tokenAddress,
+              accountAddress,
+              blockNumber
+            )
+            // TODO: filter out existing snapshots
+            requests.push({
+              tokenBalance: erc20Contract.methods.balanceOf(accountAddress),
+              key
+            })
           })
-        })
-      } catch (e) {
-        console.log(e)
+        } catch (e) {
+          this.logger.error(e)
+        }
       }
+      // else if (
+      //   [NetworkTokenTypeEnum.NATIVE_TOKEN].includes(token.tokenType)
+      // ) {
+      //   this.logger.info('---checking later---')
+      // } else {
+      //   this.logger.error(
+      //     `Unsupported token type: ${token.tokenType} for token: ${tokenAddress}`
+      //   )
+      // }
     })
-
-    // console.log(`Found ${existingSnapshotHashes.length} existing records for Block:${blockNumber} on network:${networkId} and creating ${requests.length} new requests`)
 
     const chunks = chunk(requests, 300)
     const totalChunks = chunks.length
-    const asyncChunkRequest = chunks.map(async (requestChunk, idx) => {
-      console.log(`adding chunk: ${idx + 1}/${totalChunks} for blocknumber: ${blockNumber}`)
-      return await multiCall.all([requestChunk as any], { blockHeight: blockNumber })
+    const chunkResultsList = [] as any[]
+    chunks.forEach((requestChunk, idx) => {
+      this.logger.info(
+        `adding chunk: ${
+          idx + 1
+        }/${totalChunks} for blocknumber: ${blockNumber}`
+      )
+      const chunkResults = multiCall.all([requestChunk as any], {
+        blockHeight: blockNumber
+      })
+
+      chunkResultsList.push(chunkResults)
     })
 
     // TODO: prepare chunked requests
+    this.logger.info(
+      `Processing chunks for ${blockNumber} :: at ${Date.now()} workflowId: ${workflowId} jobId: ${jobId}`
+    )
+    const newResults = await Promise.all(chunkResultsList)
 
-    const newResults = await Promise.all(asyncChunkRequest)
+    const nativeBalances = [] as any[]
+    // eslint-disable-next-line no-loops/no-loops
+    for (const token of tokens) {
+      if (token.tokenType === NetworkTokenTypeEnum.NATIVE_TOKEN) {
+        const balances = await this.getNativeTokenBalances(
+          accounts,
+          token,
+          blockNumber,
+          networkId,
+          rpcInstance
+        )
 
-    return newResults.flat(2)
+        nativeBalances.push(balances)
+      }
+    }
+
+    this.logger.info(`Processed chunks for ${blockNumber} :: at ${Date.now()}`)
+    return [].concat(...newResults.flat(2), ...nativeBalances.flat(2))
   }
 }
 
-export {
-  MultiCallService
-}
+export { MultiCallService }

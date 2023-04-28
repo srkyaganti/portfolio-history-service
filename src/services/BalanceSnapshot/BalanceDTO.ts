@@ -1,65 +1,73 @@
 import { type Prisma } from '@prisma/client'
 import { Expose } from 'class-transformer'
+import { CurrencyEnum } from '../../enums/Currency'
+import { IPricingTokenResponse } from '../NetworkTokenPricing/IPricingTokenResponse'
 
 class BalanceSnapshotDTO {
   @Expose()
-    accountAddress: string
+  accountAddress: string
 
   @Expose()
-    accountId: string
+  accountRefId: string
 
   @Expose()
-    blockNumber: number
+  blockNumber: number
 
   @Expose()
-    blockTimestamp: number
-
-  // @Expose()
-  //   endOfDayTimestamp: number
+  blockTimestamp: number
 
   @Expose()
-    fiatBalance: string
+  endOfDayTimestamp: number
 
   @Expose()
-    hashKey: string
+  startOfDayTimestamp: number
 
   @Expose()
-    jobsId: string
+  hashKey: string
 
   @Expose()
-    networkId: string
+  jobsId: string
 
   @Expose()
-    priceSnapshot: string
+  networkId: string
 
   @Expose()
-    tokenAddress: string
+  tokenAddress: string
 
   @Expose()
-    tokenBalance: string
+  tokenBalance: string
 
   @Expose()
-    tokenDetails: string
+  tokenPriceHash: string
 
-  toModel (): Prisma.BalanceSnapshotsCreateManyInput {
+  @Expose()
+  fiatBalance: string
+
+  @Expose()
+  currency: CurrencyEnum
+
+  @Expose()
+  tokenDetails?: IPricingTokenResponse
+
+  @Expose()
+  toModel(): Prisma.BalanceSnapshotsCreateManyInput {
     return {
       accountAddress: this.accountAddress,
-      accountId: this.accountId,
+      accountRefId: this.accountRefId,
       blockNumber: this.blockNumber,
       blockTimestamp: this.blockTimestamp,
-      // endOfDayTimestamp: this.endOfDayTimestamp,
-      fiatBalance: this.fiatBalance,
+      currency: this.currency ?? null,
+      endOfDayTimestamp: this.endOfDayTimestamp,
+      startOfDayTimestamp: this.startOfDayTimestamp,
+      fiatBalance: this.fiatBalance ?? null,
       hashKey: this.hashKey,
       jobsId: this.jobsId,
       networkId: this.networkId,
-      priceSnapshot: this.priceSnapshot,
       tokenAddress: this.tokenAddress,
       tokenBalance: this.tokenBalance,
-      tokenDetails: this.tokenDetails
+      tokenPriceHash: this.tokenPriceHash
     }
   }
 }
 
-export {
-  BalanceSnapshotDTO
-}
+export { BalanceSnapshotDTO }
