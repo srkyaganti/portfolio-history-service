@@ -116,6 +116,7 @@ class JobService implements IJobService {
 
       return updateJobResponse
     } catch (e) {
+      this.logger.error(e)
       throw new InternalError(
         'Error creating job. Please try again later.',
         ErrorCodes.INTERNAL_ERROR
@@ -156,12 +157,26 @@ class JobService implements IJobService {
     subTenantId: string
   }): Promise<Jobs[]> {
     // TODO: validate job status and mark as failed if Workflow Failed
-    return await this.jobRepository.findAll({
+    const allJobs = await this.jobRepository.findAll({
       where: {
         tenant,
         subTenantId
       }
     })
+    const workflowStausPromises: string[] = []
+
+    // todo: get workflow status and update job status
+    // eslint-disable-next-line no-loops/no-loops
+    for (const job of allJobs) {
+      const jobStatus = await this.WorkflowManager.getStatus(
+        job.workflowId as string
+      )
+      workflowStausPromises.push(jobStatus)
+    }
+    const workflowStatusResults = await Promise.all(workflowStausPromises)
+    console.log({ workflowStatusResults })
+
+    return allJobs
   }
 
   public async getAllPendingJobs(): Promise<Jobs[]> {

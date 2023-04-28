@@ -7,6 +7,8 @@ interface ITemporalWorkflow {
     workflowName: string,
     args: any[]
   ) => Promise<WorkflowHandleWithFirstExecutionRunId>
+
+  getStatus: (workflowId: string) => Promise<string>
 }
 
 export { type ITemporalWorkflow }

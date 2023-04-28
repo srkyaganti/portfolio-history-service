@@ -2,6 +2,7 @@ import {
   WorkflowClient,
   type WorkflowHandleWithFirstExecutionRunId
 } from '@temporalio/client'
+import { JobStatusEnum } from '../enums/Jobs'
 import TemporalConnectionTypes from '../enums/TemporalConnectionTypes'
 import {
   WorkflowNames,
@@ -47,6 +48,31 @@ class Workflows implements ITemporalWorkflow {
       return this.temporalClient
     }
     throw new Error('Could not connect to temporal')
+  }
+
+  public async getStatus(workflowId: string): Promise<string> {
+    const client = await this.getClient()
+
+    const workflowDescription = await client.getHandle(workflowId).describe()
+
+    const acitivitExecutionInfo = workflowDescription.raw.pendingActivities
+    const taskExecutionInfo = workflowDescription.raw.pendingWorkflowTask
+
+    console.log({ acitivitExecutionInfo, taskExecutionInfo })
+
+    switch (workflowDescription.status.name) {
+      case 'COMPLETED':
+        return JobStatusEnum.COMPLETED
+      case 'TERMINATED':
+      case 'FAILED':
+      case 'TIMED_OUT':
+        return JobStatusEnum.FAILED
+      case 'UNKNOWN':
+      case 'UNSPECIFIED':
+      case 'RUNNING':
+      default:
+        return JobStatusEnum.PENDING
+    }
   }
 
   public async pushToQueue(

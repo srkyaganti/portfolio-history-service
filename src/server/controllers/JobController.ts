@@ -113,6 +113,7 @@ class JobController {
           const newJob = await this.jobService.createJob(jobObject)
           return await reply.code(201).send(this.decorateResponse(newJob, 200))
         } catch (createJobError) {
+          console.log({ createJobError })
           return await reply
             .code(500)
             .send(
