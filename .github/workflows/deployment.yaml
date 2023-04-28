@@ -45,12 +45,6 @@ jobs:
           aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws_region: us-east-1
 
-      - name: 'echo file contents'
-        run: |
-          cat ./src/infra/temporal/certs/certificate.pem
-          cat ./src/infra/temporal/certs/certificate_chain.pem
-          cat ./src/infra/temporal/certs/private_key_nopass.pem
-
       - name: 'Login to Docker Hub'
         uses: docker/login-action@v2
         with:
