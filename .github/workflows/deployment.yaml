@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@v3
 
       - name: 'Copying temporal certificates from s3 to sourcecode'
-      - uses: keithweaver/aws-s3-github-action@v1.0.0
+        uses: keithweaver/aws-s3-github-action@v1.0.0
         with:
           command: cp
           source: s3://coinshift-certificate-store/portfolio-history-service/stage/temporal-certs/
