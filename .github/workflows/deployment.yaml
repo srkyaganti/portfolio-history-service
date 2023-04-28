@@ -20,7 +20,7 @@ jobs:
         with:
           command: cp
           source: s3://coinshift-certificate-store/portfolio-history-service/stage/temporal-certs/certificate.pem
-          destination: ./src/infra/temporal/certs/certificate.pem
+          destination: ./certs/certificate.pem
           aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws_region: us-east-1
@@ -30,7 +30,7 @@ jobs:
         with:
           command: cp
           source: s3://coinshift-certificate-store/portfolio-history-service/stage/temporal-certs/private_key_nopass.pem
-          destination: ./src/infra/temporal/certs/private_key_nopass.pem
+          destination: ./certs/private_key_nopass.pem
           aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws_region: us-east-1
@@ -40,7 +40,7 @@ jobs:
         with:
           command: cp
           source: s3://coinshift-certificate-store/portfolio-history-service/stage/temporal-certs/certificate_chain.pem
-          destination: ./src/infra/temporal/certs/certificate_chain.pem
+          destination: ./certs/certificate_chain.pem
           aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws_region: us-east-1
