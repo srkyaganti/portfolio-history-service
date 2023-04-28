@@ -18,12 +18,12 @@ class TemporalConnectionManager implements ITemporalConnectionManager {
     this.config = new Config()
     const fClientCrt = fs.readFileSync(`certs/certificate.pem`)
     const fClientKey = fs.readFileSync(`certs/private_key_nopass.pem`)
-    const fServerCrt = fs.readFileSync(`certs/certificate_chain.pem`)
+    // const fServerCrt = fs.readFileSync(`certs/certificate_chain.pem`)
 
     const { temporalConfig } = this.config
     const clientCrt: Buffer = fClientCrt
     const clientKey: Buffer = fClientKey
-    const serverCaCrt: Buffer = fServerCrt
+    // const serverCaCrt: Buffer = fServerCrt
 
     this.connectionOptions = {
       address: temporalConfig.clusterAddress,
@@ -31,8 +31,8 @@ class TemporalConnectionManager implements ITemporalConnectionManager {
         clientCertPair: {
           crt: clientCrt,
           key: clientKey
-        },
-        serverRootCACertificate: serverCaCrt
+        }
+        // serverRootCACertificate: serverCaCrt
       }
     }
   }

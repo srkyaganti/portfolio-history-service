@@ -2,6 +2,7 @@ import {
   WorkflowClient,
   type WorkflowHandleWithFirstExecutionRunId
 } from '@temporalio/client'
+import Config from '../config'
 import { JobStatusEnum } from '../enums/Jobs'
 import TemporalConnectionTypes from '../enums/TemporalConnectionTypes'
 import {
@@ -12,6 +13,7 @@ import {
 import ErrorCodes from '../errors/ErrorCodes'
 import InternalError from '../errors/InternalError'
 import TemporalConnectionManager from '../infra/temporal/connection'
+import { type IServiceConfig } from '../interfaces/IServiceConfig'
 import { type ITemporalConnectionManager } from '../interfaces/ITemporalConnectionManager'
 import { type ITemporalWorkflow } from '../interfaces/ITemporalWorkflow'
 import { type IWorkflowConfig } from './IWorkflowConfig'
@@ -20,9 +22,11 @@ class Workflows implements ITemporalWorkflow {
   private readonly workflows: Record<string, IWorkflowConfig>
   private temporalClient: WorkflowClient
   private readonly temporalConnectionManager: ITemporalConnectionManager
-
+  private readonly config: IServiceConfig
   public constructor() {
     this.temporalConnectionManager = new TemporalConnectionManager()
+
+    this.config = new Config()
 
     this.workflows = {
       [WorkflowNames.GENERATE_PORTFOLIO_HISTORY]: {
@@ -43,7 +47,7 @@ class Workflows implements ITemporalWorkflow {
     if (connection !== null) {
       this.temporalClient = new WorkflowClient({
         connection: connection as any,
-        namespace: WorkflowTaskQueue.DEFAULT
+        namespace: this.config.TEMPORAL_DEFAULT_NAMESPACE
       })
       return this.temporalClient
     }

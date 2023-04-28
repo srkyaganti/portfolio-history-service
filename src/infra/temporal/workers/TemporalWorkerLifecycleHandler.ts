@@ -11,6 +11,7 @@ import TemporalConnectionManager from '../connection'
 
 import dotenv from 'dotenv'
 import Config from '../../../config'
+import { type IServiceConfig } from '../../../interfaces/IServiceConfig'
 import { CSLogger } from '../../../logger/Logger'
 dotenv.config()
 class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
@@ -18,7 +19,7 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
   private readonly temporalConnectionManager: TemporalConnectionManager
   private readonly activitiesFactory: ActivitiesFactory
   private readonly logger: CSLogger
-  private readonly config: Config
+  private readonly config: IServiceConfig
 
   constructor() {
     this.temporalConnectionManager = new TemporalConnectionManager()
@@ -44,8 +45,7 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
           codePath: require.resolve('./workflow-bundle.js')
         },
         activities: this.activitiesFactory.activities,
-        namespace:
-          this.config.TEMPORAL_DEFAULT_NAMESPACE ?? WorkflowTaskQueue.DEFAULT,
+        namespace: this.config.TEMPORAL_DEFAULT_NAMESPACE,
         taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
         reuseV8Context: true
       }
