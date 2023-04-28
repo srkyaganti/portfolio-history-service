@@ -47,7 +47,7 @@ const Logger = new CSLogger()
     const routeController = new RouteController()
     await routeController.setupRoutes(server)
 
-    await server.listen({ port: config.port })
+    await server.listen({ port: config.port, host: '0.0.0.0' })
     await temporalWorkerHandler.initWorkers()
   } catch (err) {
     server.log.error(err)
