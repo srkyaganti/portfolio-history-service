@@ -1,12 +1,12 @@
 import { type BalanceSnapshots, type Prisma } from '@prisma/client'
 import { chunk } from 'lodash'
 import ErrorCodes from '../errors/ErrorCodes'
+import RetryableActivityError from '../errors/RetryableActivityError'
 import { CSLogger } from '../logger/Logger'
 import { BalanceSnapshotService } from '../services/BalanceSnapshot/BalanceSnapshotService'
 import { type IBalanceSnapshotService } from '../services/BalanceSnapshot/IBalanceSnapshotService'
 import { type INetworkToken } from '../services/NetworkToken/INetworkTokenRepository'
 import { type INetworkTokenPricingService } from '../services/NetworkTokenPricing/INetworkTokenPricingService'
-import { type IPricingTokenResponse } from '../services/NetworkTokenPricing/IPricingTokenResponse'
 import { NetworkTokenPricingService } from '../services/NetworkTokenPricing/NetworkTokenPricingService'
 import type TokenPriceDTO from '../services/NetworkTokenPricing/TokenPriceDTO'
 import { BigNumberUtils } from '../utils/bigNumber'
@@ -40,11 +40,12 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
   private getFiatBalanceFromTokenBalance(
     tokenBalance: string,
     tokenPrice: number,
-    tokenDetails: IPricingTokenResponse
+    tokenDetails: INetworkToken
   ): string {
-    const { decimals } = tokenDetails
     const tokenBalanceBN = this.bigNumberUtils.from(tokenBalance)
-    const tokenDecimalsBN = this.bigNumberUtils.from(10).pow(decimals)
+    const tokenDecimalsBN = this.bigNumberUtils
+      .from(10)
+      .pow(tokenDetails.decimals)
     const fiatBalanceBN = tokenBalanceBN
       .multipliedBy(tokenPrice)
       .div(tokenDecimalsBN)
@@ -52,18 +53,12 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
   }
 
   private getTokenDetailsFromTokenList(
-    tokenAddress: string,
-    networkId: string
-  ): IPricingTokenResponse {
-    return {
-      address: tokenAddress,
-      chain_id: networkId,
-      decimals: 18,
-      name: 'Unknown',
-      symbol: 'Unknown',
-      logo_url: 'U',
-      token_type: 'ERC20'
-    }
+    tokenList: INetworkToken[],
+    tokenAddress: string
+  ): INetworkToken | undefined {
+    return tokenList.find(({ address: existingTokenAddress }) => {
+      return tokenAddress.toLowerCase() === existingTokenAddress.toLowerCase()
+    })
   }
 
   private buildUpdateDiffOfBalanceSnapshots(
@@ -73,48 +68,49 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
     tokenList: Record<string, INetworkToken[]>
   ): Prisma.BalanceSnapshotsUpdateManyArgs[] {
     const updateDiff: Prisma.BalanceSnapshotsUpdateManyArgs[] = []
-
     balanceResponses.forEach((balanceResponse) => {
       const { tokenAddress, networkId, blockTimestamp, hashKey, tokenBalance } =
         balanceResponse
+      const tokenDetails = this.getTokenDetailsFromTokenList(
+        tokenList[networkId],
+        tokenAddress
+      )
+      if (tokenDetails === undefined) {
+        throw new RetryableActivityError(
+          `Token details not found for token address ${tokenAddress} and network id ${networkId}`,
+          ErrorCodes.TOKEN_DETAILS_NOT_FOUND
+        )
+      }
 
       const pricingResponse = pricingResponses.find((pricingResponseItem) => {
         const blockTimestampAsNumber = Number(blockTimestamp)
         const nearestNextStartOfDayTimestamp =
           this.dateUtils.getNearestNextStartOfDay(blockTimestampAsNumber)
-        const pricingTokenAddress =
-          pricingResponseItem.tokenDetails.address.toLowerCase()
+        const pricingTokenAddress = tokenDetails.address.toLowerCase()
 
         const tokenAddressLowerCase = tokenAddress.toLowerCase()
 
         return (
           pricingTokenAddress === tokenAddressLowerCase &&
-          pricingResponseItem.tokenDetails.chain_id === networkId &&
+          tokenDetails?.networkId === networkId &&
           pricingResponseItem.timestamp === nearestNextStartOfDayTimestamp
         )
       })
+
+      // Compute diff to update
       let priceDataDiff
-      const tokenDetails = tokenList[networkId].find(
-        ({ address: existingTokenAddress }) => {
-          return (
-            tokenAddress.toLowerCase() === existingTokenAddress.toLowerCase()
-          )
-        }
-      )
       if (pricingResponse === null || pricingResponse === undefined) {
-        // fetch token details from existing token list InterActivity snapshot in S3
         priceDataDiff = {
           tokenDetails
         }
       } else {
-        const { tokenDetails, ...priceSnapshot } = pricingResponse
         priceDataDiff = {
           fiatBalance: this.getFiatBalanceFromTokenBalance(
             tokenBalance,
             pricingResponse.price,
             tokenDetails
           ),
-          priceSnapshot: priceSnapshot ?? null,
+          priceSnapshot: pricingResponse ?? null,
           tokenDetails,
           currency: pricingResponse.currency
         }
@@ -126,10 +122,6 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
         },
         data: priceDataDiff as any
       })
-
-      // if (pricingResponse === null || pricingResponse === undefined) {
-      //   return
-      // }
     })
 
     return updateDiff

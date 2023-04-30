@@ -49,7 +49,6 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
           address: tokenAddress,
           currency,
           timestamp: formatISO(new Date(timestamp))
-          // include_token_info: true
         },
         config: {
           retryConfig: {
@@ -59,10 +58,7 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
       })
 
       if (priceResponse.statusCode === 200) {
-        return new TokenPriceDTO({
-          ...priceResponse.data.price_data,
-          token: priceResponse.data.token
-        })
+        return new TokenPriceDTO(priceResponse.data.price_data)
       }
     } catch (error: AxiosError | any | unknown) {
       this.logger.error(

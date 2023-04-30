@@ -54,11 +54,12 @@ interface IRequestToken {
 
 interface INetworkToken {
   address: string
-  decimals?: number
+  decimals: number
   name: string
   symbol: string
   tokenType: NetworkTokenTypeEnum
   logoUrl: string
+  networkId: string
 }
 
 export type {

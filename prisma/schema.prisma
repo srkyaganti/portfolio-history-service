@@ -46,7 +46,7 @@ model BalanceSnapshots {
   createdAt           DateTime @default(now()) @map("created_at")
   updatedAt           DateTime @updatedAt @map("updated_at")
   fiatBalance         String?  @map("fiat_balance") @db.VarChar(45) // computed on the fly
-  tokenDetails        Json?    @map("token_details") @db.Json // the same response from Price API
+  tokenDetails        Json?    @map("token_details") @db.Json
   currency            String?  @db.VarChar(45)
   priceSnapshot       Json?    @map("price_snapshot") @db.Json // the same response from Price API
   jobsId              String?  @map("jobs_id") @db.VarChar(45)

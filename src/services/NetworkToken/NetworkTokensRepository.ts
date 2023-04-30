@@ -72,11 +72,3 @@ class NetworkTokenRepository implements INetworkTokenRepository {
 }
 
 export { NetworkTokenRepository }
-
-// "address": "0x4200000000000000000000000000000000000042",
-// "chain_id": "10",
-// "decimals": 18,
-// "logo_url": "https://assets.coingecko.com/coins/images/25244/large/Optimism.png?1660904599",
-// "name": "OPTIMISM",
-// "symbol": "OP",
-// "token_type": "ERC20"
