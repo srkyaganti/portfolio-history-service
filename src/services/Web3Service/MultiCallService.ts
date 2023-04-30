@@ -110,18 +110,12 @@ class MultiCallService implements IMultiCallService {
             })
           })
         } catch (e) {
-          this.logger.error(e)
+          this.logger.error(
+            `[getBalanceAtBlockForAccountsAndTokens] network token balance error`,
+            e
+          )
         }
       }
-      // else if (
-      //   [NetworkTokenTypeEnum.NATIVE_TOKEN].includes(token.tokenType)
-      // ) {
-      //   this.logger.info('---checking later---')
-      // } else {
-      //   this.logger.error(
-      //     `Unsupported token type: ${token.tokenType} for token: ${tokenAddress}`
-      //   )
-      // }
     })
 
     const chunks = chunk(requests, 300)
@@ -146,6 +140,7 @@ class MultiCallService implements IMultiCallService {
     )
     const newResults = await Promise.all(chunkResultsList)
 
+    // Compute native token balances
     const nativeBalances = [] as any[]
     // eslint-disable-next-line no-loops/no-loops
     for (const token of tokens) {

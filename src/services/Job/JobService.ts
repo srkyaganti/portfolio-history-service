@@ -60,7 +60,7 @@ class JobService implements IJobService {
           const { workflowId } = workflowCreateResponse
           return workflowId
         } catch (err) {
-          this.logger.error({ err })
+          this.logger.error('Workflow creation error', err)
           throw new InternalError(
             "Couldn't create workflow",
             ErrorCodes.INTERNAL_ERROR
@@ -116,7 +116,7 @@ class JobService implements IJobService {
 
       return updateJobResponse
     } catch (e) {
-      this.logger.error(e)
+      this.logger.error('error creating job', e)
       throw new InternalError(
         'Error creating job. Please try again later.',
         ErrorCodes.INTERNAL_ERROR

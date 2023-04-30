@@ -62,7 +62,8 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
       }
     } catch (error: AxiosError | any | unknown) {
       this.logger.error(
-        `error in getPricingByNetworkIdTokenAddressTimestamp to fetch networkId: ${networkId} tokenAddress: ${tokenAddress} nearest ${timestamp}:: ${error}`
+        `error in getPricingByNetworkIdTokenAddressTimestamp to fetch networkId: ${networkId} tokenAddress: ${tokenAddress} nearest ${timestamp}::`,
+        error
       )
     }
     return null
