@@ -1,11 +1,3 @@
-export interface IAccount {
-  address: string;
-  networkId: number;
-}
-export interface IToken {
-  networkId: number;
-  symbol: string;
-  address: string;
-  decimal: number;
-  priceSourceId: string;
-}
+import type BigNumber from 'bignumber.js'
+
+export type StringOrNumber = number | string | BigNumber

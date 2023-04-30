@@ -1,0 +1,7 @@
+.nyc_coverage
+.nyc_output
+.vscode
+.idea
+.husky
+.github
+dist

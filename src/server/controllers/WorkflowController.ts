@@ -1,0 +1,47 @@
+import {
+  type FastifyInstance,
+  type FastifyReply,
+  type FastifyRequest
+} from 'fastify'
+import { type IRoute } from '../../interfaces/IRoute'
+
+class WorkflowController {
+  private readonly routes = [
+    {
+      method: 'POST',
+      url: '/:jobId',
+      schema: {},
+      handler: async (
+        request: FastifyRequest<{ Params: { jobId: string } }>,
+        reply: FastifyReply
+      ) => {
+        const { jobId } = request.params
+
+        return await reply.code(200).send({ jobId })
+      }
+    }
+  ] as IRoute[]
+
+  public async setupRoutes(
+    server: FastifyInstance,
+    prefix: string
+  ): Promise<void> {
+    await server.register(
+      (_server, _, done) => {
+        this.routes.forEach((route) => {
+          _server.route({
+            method: route.method,
+            url: route.url,
+            schema: route.schema,
+            handler: route.handler
+          })
+        })
+
+        done()
+      },
+      { prefix }
+    )
+  }
+}
+
+export default WorkflowController

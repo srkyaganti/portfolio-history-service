@@ -1,52 +1,48 @@
-import { BigNumber } from "bignumber.js";
+import { BigNumber } from 'bignumber.js'
+import { type StringOrNumber } from '../index.types'
+import { type IBigNumberUtils } from './IBigNumberUtils'
 
-type StringOrNumber = number | string | BigNumber;
+class BigNumberUtils implements IBigNumberUtils {
+  from(num: StringOrNumber): BigNumber {
+    const result = new BigNumber(num)
+    if (result.isNaN()) {
+      // TODO: add custom and detailed error here
+      throw new Error(`Invalid number: ${num}`)
+    }
 
-const multiply = (num1: StringOrNumber, num2: StringOrNumber) => {
-  num1 = BigNumber.isBigNumber(num1) ? num1 : new BigNumber(num1);
-  num2 = BigNumber.isBigNumber(num2) ? num2 : new BigNumber(num2);
-  return num1.multipliedBy(num2);
-};
+    return result
+  }
 
-const div = (num1: StringOrNumber, num2: StringOrNumber) => {
-  num1 = BigNumber.isBigNumber(num1) ? num1 : new BigNumber(num1);
-  num2 = BigNumber.isBigNumber(num2) ? num2 : new BigNumber(num2);
-  return num1.div(num2);
-};
+  multiply(num1: StringOrNumber, num2: StringOrNumber): BigNumber {
+    return this.from(num1).multipliedBy(this.from(num2))
+  }
 
-const add = (num1: StringOrNumber, num2: StringOrNumber) => {
-  num1 = BigNumber.isBigNumber(num1) ? num1 : new BigNumber(num1);
-  num2 = BigNumber.isBigNumber(num2) ? num2 : new BigNumber(num2);
-  return num1.plus(num2);
-};
+  divide(num1: StringOrNumber, num2: StringOrNumber): BigNumber {
+    return this.from(num1).dividedBy(this.from(num2))
+  }
 
-const sub = (num1: StringOrNumber, num2: StringOrNumber) => {
-  num1 = BigNumber.isBigNumber(num1) ? num1 : new BigNumber(num1);
-  num2 = BigNumber.isBigNumber(num2) ? num2 : new BigNumber(num2);
-  return num1.minus(num2);
-};
+  add(num1: StringOrNumber, num2: StringOrNumber): BigNumber {
+    return this.from(num1).plus(this.from(num2))
+  }
 
-const isGreaterThan = (num1: StringOrNumber, num2: StringOrNumber) => {
-  num1 = BigNumber.isBigNumber(num1) ? num1 : new BigNumber(num1);
-  num2 = BigNumber.isBigNumber(num2) ? num2 : new BigNumber(num2);
-  return num1.isGreaterThan(num2);
-};
+  sub(num1: StringOrNumber, num2: StringOrNumber): BigNumber {
+    return this.from(num1).minus(this.from(num2))
+  }
 
-const isEqual = (num1: StringOrNumber, num2: StringOrNumber) => {
-  num1 = BigNumber.isBigNumber(num1) ? num1 : new BigNumber(num1);
-  num2 = BigNumber.isBigNumber(num2) ? num2 : new BigNumber(num2);
-  return num1.isEqualTo(num2);
-};
+  isGreaterThan(num1: StringOrNumber, num2: StringOrNumber): boolean {
+    return this.from(num1).isGreaterThan(this.from(num2))
+  }
 
-const wrap = (num1: StringOrNumber) => new BigNumber(num1);
+  isEqual(num1: StringOrNumber, num2: StringOrNumber): boolean {
+    return this.from(num1).isEqualTo(this.from(num2))
+  }
 
-const toFixed = (num1: StringOrNumber) =>
-  BigNumber.isBigNumber(num1) ? num1.toFixed() : new BigNumber(num1).toFixed();
+  toFixed(num: StringOrNumber): string {
+    return this.from(num).toFixed()
+  }
 
-const pow = (num1: StringOrNumber, num2: StringOrNumber) => {
-  num1 = BigNumber.isBigNumber(num1) ? num1 : new BigNumber(num1);
-  num2 = BigNumber.isBigNumber(num2) ? num2 : new BigNumber(num2);
-  return num1.pow(num2);
-};
-
-export { multiply, wrap, div, add, sub, toFixed, isGreaterThan, pow, isEqual };
+  pow(num1: StringOrNumber, num2: StringOrNumber): BigNumber {
+    return this.from(num1).pow(this.from(num2))
+  }
+}
+export { BigNumberUtils }

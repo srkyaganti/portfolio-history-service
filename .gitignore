@@ -66,3 +66,8 @@ dist/
 *.rdb
 
 /prisma/migrations
+
+.nyc_**/*
+
+**/*/workflow-bundle.js
+certs/*.pem
