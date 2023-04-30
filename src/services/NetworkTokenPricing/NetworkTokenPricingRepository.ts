@@ -53,7 +53,7 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
         },
         config: {
           retryConfig: {
-            maxRetries: 20
+            maxRetries: 10
           }
         }
       })
