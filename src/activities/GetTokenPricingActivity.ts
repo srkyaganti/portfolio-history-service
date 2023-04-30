@@ -86,13 +86,14 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
         const blockTimestampAsNumber = Number(blockTimestamp)
         const nearestNextStartOfDayTimestamp =
           this.dateUtils.getNearestNextStartOfDay(blockTimestampAsNumber)
-        const pricingTokenAddress = tokenDetails.address.toLowerCase()
+        const pricingTokenAddress =
+          pricingResponseItem.token.address.toLowerCase()
 
         const tokenAddressLowerCase = tokenAddress.toLowerCase()
 
         return (
           pricingTokenAddress === tokenAddressLowerCase &&
-          tokenDetails?.networkId === networkId &&
+          pricingResponseItem.token.chain_id === networkId &&
           pricingResponseItem.timestamp === nearestNextStartOfDayTimestamp
         )
       })

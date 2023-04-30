@@ -122,8 +122,8 @@ class SaveReportDataActivity implements ISaveReportDataActivity {
         )
       } catch (notificationErr) {
         this.logger.error(
-          `Could not publish ${NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_SUCCESSFUL} notification`,
-          notificationErr
+          notificationErr,
+          `Could not publish ${NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_SUCCESSFUL} notification`
         )
       }
 
@@ -136,7 +136,7 @@ class SaveReportDataActivity implements ISaveReportDataActivity {
         }
       }
     } catch (fileError) {
-      this.logger.error('Error saving file', fileError)
+      this.logger.error(fileError, 'Error saving file')
       await this.jobService.updateJobStatus(JobStatusEnum.FAILED, jobId)
 
       return {

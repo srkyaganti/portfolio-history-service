@@ -60,7 +60,7 @@ class JobService implements IJobService {
           const { workflowId } = workflowCreateResponse
           return workflowId
         } catch (err) {
-          this.logger.error('Workflow creation error', err)
+          this.logger.error(err, 'Workflow creation error')
           throw new InternalError(
             "Couldn't create workflow",
             ErrorCodes.INTERNAL_ERROR
@@ -109,14 +109,14 @@ class JobService implements IJobService {
         )
       } catch (notificationErr) {
         this.logger.error(
-          `Could not publish ${NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_PROCESSING} notification`,
-          notificationErr
+          notificationErr,
+          `Could not publish ${NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_PROCESSING} notification`
         )
       }
 
       return updateJobResponse
     } catch (e) {
-      this.logger.error('error creating job', e)
+      this.logger.error(e, 'error creating job')
       throw new InternalError(
         'Error creating job. Please try again later.',
         ErrorCodes.INTERNAL_ERROR
@@ -174,7 +174,6 @@ class JobService implements IJobService {
     //   workflowStausPromises.push(jobStatus)
     // }
     // const workflowStatusResults = await Promise.all(workflowStausPromises)
-    // console.log({ workflowStatusResults })
 
     return allJobs
   }

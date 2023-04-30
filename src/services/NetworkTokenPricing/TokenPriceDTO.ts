@@ -1,5 +1,6 @@
 import { getTime } from 'date-fns'
 import { type CurrencyEnum } from '../../enums/Currency'
+import { type IPricingTokenResponse } from './IPricingTokenResponse'
 
 class TokenPriceDTO {
   currency: CurrencyEnum
@@ -10,6 +11,7 @@ class TokenPriceDTO {
   providerLastUpdatedAt: string
   createdAt: string
   timestamp: number
+  token: IPricingTokenResponse
 
   constructor(data?: any) {
     this.currency = data?.currency
@@ -20,6 +22,7 @@ class TokenPriceDTO {
     this.bucketedTimestamp = data?.bucketed_timestamp
     this.providerLastUpdatedAt = data?.provider_last_updated_at
     this.createdAt = data?.created_at
+    this.token = data.token
   }
 }
 

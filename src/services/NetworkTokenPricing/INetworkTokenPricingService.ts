@@ -19,6 +19,7 @@ interface INetworkTokenPricingRequest {
   address: string
   currency: CurrencyEnum
   timestamp: string
+  include_token_info: boolean
 }
 
 interface INetworkTokenPricingResponse {

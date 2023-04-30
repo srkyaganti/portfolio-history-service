@@ -13,6 +13,7 @@ import {
 } from '../../enums/Notifications'
 
 import { type IRoute } from '../../interfaces/IRoute'
+import { CSLogger } from '../../logger/Logger'
 import { type IJobService } from '../../services/Job/IJobService'
 import JobRequestDTO from '../../services/Job/JobRequestDTO'
 import JobService from '../../services/Job/JobService'
@@ -25,9 +26,12 @@ import {
 class JobController {
   private readonly jobService: IJobService
   private readonly notificationService: NotificationService
+  private readonly logger: CSLogger
+
   constructor() {
     this.jobService = new JobService()
     this.notificationService = new NotificationService()
+    this.logger = new CSLogger()
   }
 
   private decorateResponse(payload: any, code: HttpStatusCode): any {
@@ -113,7 +117,7 @@ class JobController {
           const newJob = await this.jobService.createJob(jobObject)
           return await reply.code(201).send(this.decorateResponse(newJob, 200))
         } catch (createJobError) {
-          console.log({ createJobError })
+          this.logger.error(createJobError, 'create job error')
           return await reply
             .code(500)
             .send(

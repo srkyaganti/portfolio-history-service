@@ -62,7 +62,7 @@ class NetworkTokenRepository implements INetworkTokenRepository {
         })
       )
     } catch (error) {
-      this.logger.error(`NetworkTokenRepository.fetchTokens:: `, error)
+      this.logger.error(error, `NetworkTokenRepository.fetchTokens:: `)
       throw new RetryableActivityError(
         'Failed to fetch tokens',
         ErrorCodes.FAILED_TO_FETCH_TOKENS

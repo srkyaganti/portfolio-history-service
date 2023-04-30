@@ -111,8 +111,8 @@ class MultiCallService implements IMultiCallService {
           })
         } catch (e) {
           this.logger.error(
-            `[getBalanceAtBlockForAccountsAndTokens] network token balance error`,
-            e
+            e,
+            `[getBalanceAtBlockForAccountsAndTokens] network token balance error`
           )
         }
       }

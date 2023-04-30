@@ -50,7 +50,7 @@ class NotificationRepository implements INotificationRepository {
         return notificationResponse
       }
     } catch (notificationErr) {
-      this.logger.error(`publish notification error:`, notificationErr)
+      this.logger.error(notificationErr, `publish notification error:`)
     }
   }
 }
