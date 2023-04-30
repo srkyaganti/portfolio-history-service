@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [prod, stage]
+    branches: [main, stage]
 
 jobs:
   ci:
@@ -79,7 +79,7 @@ jobs:
           docker_image: ${{ secrets.DOCKERHUB_USERNAME }}/${{ secrets.SERVICE_NAME }}:${{ steps.branch-name.outputs.current_branch }}
 
       - name: 'Deploy to production environment'
-        if : ${{ steps.branch-name.outputs.current_branch == 'prod' }}
+        if : ${{ steps.branch-name.outputs.current_branch == 'main' }}
         uses: sekassel-research/actions-rancher-update@2.0.2
         with:
           rancher_url: ${{ secrets.RANCHER_PROD_URL }}
