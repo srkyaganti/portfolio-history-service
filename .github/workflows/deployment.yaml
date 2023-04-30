@@ -19,7 +19,7 @@ jobs:
         uses: keithweaver/aws-s3-github-action@v1.0.0
         with:
           command: cp
-          source: s3://coinshift-certificate-store/portfolio-history-service/stage/temporal-certs/certificate.pem
+          source: s3://coinshift-certificate-store/${{ secrets.SERVICE_NAME }}/${{ steps.branch-name.outputs.current_branch }}/temporal-certs/certificate.pem
           destination: ./certs/certificate.pem
           aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -29,7 +29,7 @@ jobs:
         uses: keithweaver/aws-s3-github-action@v1.0.0
         with:
           command: cp
-          source: s3://coinshift-certificate-store/portfolio-history-service/stage/temporal-certs/private_key_nopass.pem
+          source: s3://coinshift-certificate-store/${{ secrets.SERVICE_NAME }}/${{ steps.branch-name.outputs.current_branch }}/temporal-certs/private_key_nopass.pem
           destination: ./certs/private_key_nopass.pem
           aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -39,7 +39,7 @@ jobs:
         uses: keithweaver/aws-s3-github-action@v1.0.0
         with:
           command: cp
-          source: s3://coinshift-certificate-store/portfolio-history-service/stage/temporal-certs/certificate_chain.pem
+          source: s3://coinshift-certificate-store/${{ secrets.SERVICE_NAME }}/${{ steps.branch-name.outputs.current_branch }}/temporal-certs/certificate_chain.pem
           destination: ./certs/certificate_chain.pem
           aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
