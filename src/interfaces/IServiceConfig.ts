@@ -4,9 +4,6 @@ import { type EthereumNetworksEnum } from '../enums/EthereumNetworks'
 
 interface ITemporalConfig {
   readonly clusterAddress: string
-  readonly clientCrt: string
-  readonly clientKey: string
-  readonly serverCrt: string
 }
 
 interface IServiceConfig {
