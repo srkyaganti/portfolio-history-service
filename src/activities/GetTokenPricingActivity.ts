@@ -242,7 +242,7 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
         )
       })
     } catch (updateError) {
-      this.logger.info({ updateError })
+      this.logger.error(updateError, 'Error updating balance snapshots')
     }
 
     return {

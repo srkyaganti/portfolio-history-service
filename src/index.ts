@@ -54,7 +54,7 @@ const Logger = new CSLogger()
     process.exit(1)
   }
 })().catch((srcErr) => {
-  Logger.info({ srcErr })
+  Logger.error({ srcErr })
 })
 
 declare module 'fastify' {
