@@ -142,7 +142,7 @@ class MultiCallService implements IMultiCallService {
 
     // TODO: prepare chunked requests
     this.logger.info(
-      `Processing chunks for ${blockNumber} :: at ${Date.now()} workflowId: ${workflowId} jobId: ${jobId}`
+      `Processing chunks for blockNumber:${blockNumber} :: at now:${Date.now()} workflowId: ${workflowId} jobId: ${jobId}`
     )
     const newResults = await Promise.all(chunkResultsList)
 
@@ -162,7 +162,9 @@ class MultiCallService implements IMultiCallService {
       }
     }
 
-    this.logger.info(`Processed chunks for ${blockNumber} :: at ${Date.now()}`)
+    this.logger.info(
+      `Processed chunks for ${blockNumber} :: at now:${Date.now()}`
+    )
     return [].concat(...newResults.flat(2), ...nativeBalances.flat(2))
   }
 }

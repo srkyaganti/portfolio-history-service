@@ -5,7 +5,6 @@ interface IEthereumNetworkConfig {
   networkId: string
   rpcUrl: string
   wsUrl: string
-  explorerUrl: string
   currency: IEvmNetworkCurrency
 }
 

@@ -80,10 +80,8 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
 
       const pricingResponse = pricingResponses.find((pricingResponseItem) => {
         const blockTimestampAsNumber = Number(blockTimestamp)
-        const nearest5MinTimestamp = this.dateUtils.getNearestRoundedTimestamp(
-          blockTimestampAsNumber,
-          '1d'
-        )
+        const nearestNextStartOfDayTimestamp =
+          this.dateUtils.getNearestNextStartOfDay(blockTimestampAsNumber)
         const pricingTokenAddress =
           pricingResponseItem.tokenDetails.address.toLowerCase()
 
@@ -92,7 +90,7 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
         return (
           pricingTokenAddress === tokenAddressLowerCase &&
           pricingResponseItem.tokenDetails.chain_id === networkId &&
-          pricingResponseItem.timestamp === nearest5MinTimestamp
+          pricingResponseItem.timestamp === nearestNextStartOfDayTimestamp
         )
       })
       let priceDataDiff

@@ -23,23 +23,21 @@ class NetworkTokenPricingService implements INetworkTokenPricingService {
     timestamp: number,
     currency = CurrencyEnum.USD
   ): Promise<TokenPriceDTO | null> {
-    const nearest5MinTimestamp = this.dateUtils.getNearestRoundedTimestamp(
-      timestamp,
-      '1d'
-    )
+    const nearestNextStartOfDayTimestamp =
+      this.dateUtils.getNearestNextStartOfDay(timestamp)
     this.logger.info(
-      `Fetching ${currency} token price for networkId:${networkId} tokenAddress:${tokenAddress} at ${timestamp} (nearest 5 min timestamp: ${nearest5MinTimestamp})`
+      `Fetching ${currency} token price for networkId:${networkId} tokenAddress:${tokenAddress} at ${timestamp} (nearest 5 min timestamp: ${nearestNextStartOfDayTimestamp})`
     )
     const tokenPriceData =
       await this.networkTokenPricingRepository.getPricingByNetworkIdTokenAddressTimestamp(
         networkId,
         tokenAddress,
-        nearest5MinTimestamp,
+        nearestNextStartOfDayTimestamp,
         currency
       )
     if (tokenPriceData === null) {
       this.logger.info(
-        `Could not find ${currency} token price for networkId:${networkId} tokenAddress:${tokenAddress} at ${timestamp} (nearest 5 min timestamp: ${nearest5MinTimestamp})`
+        `Could not find ${currency} token price for networkId:${networkId} tokenAddress:${tokenAddress} at ${timestamp} (nearest 5 min timestamp: ${nearestNextStartOfDayTimestamp})`
       )
     }
 

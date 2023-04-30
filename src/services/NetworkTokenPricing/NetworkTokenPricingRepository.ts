@@ -48,12 +48,12 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
           chain_id: networkId,
           address: tokenAddress,
           currency,
-          timestamp: formatISO(new Date(timestamp)),
-          include_token_info: true
+          timestamp: formatISO(new Date(timestamp))
+          // include_token_info: true
         },
         config: {
           retryConfig: {
-            maxRetries: 10
+            maxRetries: 20
           }
         }
       })

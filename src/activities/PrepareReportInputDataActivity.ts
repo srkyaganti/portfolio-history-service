@@ -171,12 +171,6 @@ class PrepareReportInputDataActivity
       workflowId,
       jobId
     )
-    const dateList = this.dateUtils.getStartOfMonthDateList(
-      jobDataConfig.startDate,
-      jobDataConfig.endDate
-    )
-
-    this.logger.info(`Date list for job ${jobId}:: \n${dateList.join('\n')}`)
 
     const blocksRequestList = await this.getBlockRequests(
       jobDataConfig.startDate,
@@ -189,7 +183,6 @@ class PrepareReportInputDataActivity
       accounts: jobDataConfig.accounts,
       blocks: resolvedBlockNumbers,
       currencies: jobDataConfig.currencies,
-      dateList,
       endDate: jobDataConfig.endDate,
       interval: jobDataConfig.interval,
       jobId,
@@ -216,8 +209,7 @@ class PrepareReportInputDataActivity
     )
 
     return {
-      success: false,
-      errorCode: ErrorCodes.ACTIVITY_NOT_IMPLEMENTED,
+      success: true,
       output: {
         workflowId,
         fileId: savedFileId,

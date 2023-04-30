@@ -71,7 +71,7 @@ class HttpClient implements IHttpClient {
         return (
           (config?.retryConfig?.backoffCoefficient ??
             this.defaultBackoffCoefficient) *
-          (2 * retryCount * 1000) // wait for multiples of 2 * 1.5 * retryCount seconds
+          (2 * retryCount * 1000) // wait for multiples of 2 * 1000 * retryCount seconds
         )
       }
     })
