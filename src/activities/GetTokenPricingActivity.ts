@@ -186,7 +186,7 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
 
     const pricingRequestChunks = chunk(
       pricingRequestsParams,
-      this.config.PRICING_REQUEST_CHUNK_SIZE
+      Number(this.config.PRICING_REQUEST_CHUNK_SIZE)
     )
 
     this.logger.info(
