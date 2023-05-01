@@ -9,6 +9,7 @@ import { WorkflowNames } from '../../enums/Workflow'
 import ErrorCodes from '../../errors/ErrorCodes'
 import InternalError from '../../errors/InternalError'
 import { type ITemporalWorkflow } from '../../interfaces/ITemporalWorkflow'
+import { type ILogger } from '../../logger/ILogger'
 import { CSLogger } from '../../logger/Logger'
 import Workflows from '../../workflows'
 import { FileService } from '../File/FileService'
@@ -25,7 +26,7 @@ class JobService implements IJobService {
   private readonly fileService: IFileService
   private readonly notificationService: INotificationService
   private readonly WorkflowManager: ITemporalWorkflow
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
   public constructor() {
     this.jobRepository = new JobRepository()
     this.fileService = new FileService()

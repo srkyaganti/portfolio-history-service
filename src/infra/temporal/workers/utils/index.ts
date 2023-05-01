@@ -5,10 +5,11 @@ import Config from '../../../../config'
 import { CloudEnvironmentsEnum } from '../../../../enums/CloudEnvironments'
 import { type IServiceConfig } from '../../../../interfaces/IServiceConfig'
 import { type ITemporalUtils } from '../../../../interfaces/ITemporalUtils'
+import { type ILogger } from '../../../../logger/ILogger'
 import { CSLogger } from '../../../../logger/Logger'
 
 class TemporalWorkerBundler implements ITemporalUtils {
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
   private readonly config: IServiceConfig
   constructor() {
     this.logger = new CSLogger()

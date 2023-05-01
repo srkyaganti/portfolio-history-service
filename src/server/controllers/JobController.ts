@@ -13,6 +13,7 @@ import {
 } from '../../enums/Notifications'
 
 import { type IRoute } from '../../interfaces/IRoute'
+import { type ILogger } from '../../logger/ILogger'
 import { CSLogger } from '../../logger/Logger'
 import { type IJobService } from '../../services/Job/IJobService'
 import JobRequestDTO from '../../services/Job/JobRequestDTO'
@@ -26,7 +27,7 @@ import {
 class JobController {
   private readonly jobService: IJobService
   private readonly notificationService: NotificationService
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
 
   constructor() {
     this.jobService = new JobService()

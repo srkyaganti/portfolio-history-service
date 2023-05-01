@@ -2,13 +2,14 @@ import {
   NotificationPublisherEnum,
   type NotificationEventsEnum
 } from '../../enums/Notifications'
+import { type ILogger } from '../../logger/ILogger'
 import { CSLogger } from '../../logger/Logger'
 import { type INotificationRepository } from './INotificationRepository'
 import { type INotificationService } from './INotificationService'
 import { NotificationRepository } from './NotificationRepository'
 
 class NotificationService implements INotificationService {
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
   private readonly notificationRepository: INotificationRepository
   constructor() {
     this.logger = new CSLogger()

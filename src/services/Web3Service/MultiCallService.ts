@@ -7,6 +7,7 @@ import { type IWeb3Client } from '../../clients/IWeb3Client'
 import Web3Client from '../../clients/Web3Client'
 import Config from '../../config'
 import { NetworkTokenTypeEnum } from '../../enums/NetworkToken'
+import { type ILogger } from '../../logger/ILogger'
 import { CSLogger } from '../../logger/Logger'
 import { type INetworkToken } from '../NetworkToken/INetworkTokenRepository'
 import { type IBalanceMulticallRequest } from './IBalanceMulticallRequest'
@@ -14,7 +15,7 @@ import { type IMultiCallService } from './IMultiCallService'
 class MultiCallService implements IMultiCallService {
   private readonly config: Config
   private readonly web3Js: IWeb3Client
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
   constructor() {
     this.config = new Config()
     this.web3Js = new Web3Client()

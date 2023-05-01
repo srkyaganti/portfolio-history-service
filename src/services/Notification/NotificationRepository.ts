@@ -6,6 +6,7 @@ import {
 import Config from '../../config'
 import { type NotificationEventsEnum } from '../../enums/Notifications'
 import { type IServiceConfig } from '../../interfaces/IServiceConfig'
+import { type ILogger } from '../../logger/ILogger'
 import { CSLogger } from '../../logger/Logger'
 import { type INotificationRepository } from './INotificationRepository'
 import {
@@ -16,7 +17,7 @@ import {
 class NotificationRepository implements INotificationRepository {
   private readonly httpClient: IHttpClient
   private readonly config: IServiceConfig
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
   constructor() {
     this.httpClient = new HttpClient()
     this.config = new Config()

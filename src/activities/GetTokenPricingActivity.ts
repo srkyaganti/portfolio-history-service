@@ -2,6 +2,7 @@ import { type BalanceSnapshots, type Prisma } from '@prisma/client'
 import { chunk } from 'lodash'
 import ErrorCodes from '../errors/ErrorCodes'
 import RetryableActivityError from '../errors/RetryableActivityError'
+import { type ILogger } from '../logger/ILogger'
 import { CSLogger } from '../logger/Logger'
 import { BalanceSnapshotService } from '../services/BalanceSnapshot/BalanceSnapshotService'
 import { type IBalanceSnapshotService } from '../services/BalanceSnapshot/IBalanceSnapshotService'
@@ -25,7 +26,7 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
   private readonly networkTokenPricingService: INetworkTokenPricingService
   private readonly balanceSnapshotService: IBalanceSnapshotService
   private readonly bigNumberUtils: IBigNumberUtils
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
   private readonly dateUtils: DateUtils
   private readonly activityFileService: InterActivityFileFactory
   constructor() {
@@ -235,12 +236,13 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
         await this.balanceSnapshotService.updateBalanceSnapshotMany(
           updatedBalanceSnapshotsQueries
         )
-
-      updateResponse.forEach((updateItem) => {
-        this.logger.info(
-          `Updated ${updateItem.count} balance snapshots for workflowId: ${workflowId} jobId: ${jobId}}`
-        )
-      })
+      const successCount = updateResponse.reduce(
+        (acc, { count }) => acc + count,
+        0
+      )
+      this.logger.info(
+        `Updated ${successCount}/${updateResponse.length} balance snapshots workflowId: ${workflowId} jobId: ${jobId}`
+      )
     } catch (updateError) {
       this.logger.error(updateError, 'Error updating balance snapshots')
     }

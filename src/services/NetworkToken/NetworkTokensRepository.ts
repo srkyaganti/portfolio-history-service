@@ -3,6 +3,7 @@ import Config from '../../config'
 import ErrorCodes from '../../errors/ErrorCodes'
 import RetryableActivityError from '../../errors/RetryableActivityError'
 import { type IServiceConfig } from '../../interfaces/IServiceConfig'
+import { type ILogger } from '../../logger/ILogger'
 import { CSLogger } from '../../logger/Logger'
 import {
   type ICoinshiftCoreNetworkTokenRequest,
@@ -14,7 +15,7 @@ import {
 class NetworkTokenRepository implements INetworkTokenRepository {
   private readonly httpClient: HttpClient
   private readonly config: IServiceConfig
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
   constructor() {
     this.httpClient = new HttpClient()
     this.config = new Config()

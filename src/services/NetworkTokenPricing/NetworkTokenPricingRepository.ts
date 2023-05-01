@@ -9,6 +9,7 @@ import {
 import Config from '../../config'
 import { type CurrencyEnum } from '../../enums/Currency'
 import { type IServiceConfig } from '../../interfaces/IServiceConfig'
+import { type ILogger } from '../../logger/ILogger'
 import { CSLogger } from '../../logger/Logger'
 import { type INetworkTokenPricingRepository } from './INetworkTokenPricingRepository'
 import {
@@ -20,7 +21,7 @@ import TokenPriceDTO from './TokenPriceDTO'
 class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
   private readonly httpClient: IHttpClient
   private readonly config: IServiceConfig
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
   constructor() {
     this.httpClient = new HttpClient()
     this.config = new Config()

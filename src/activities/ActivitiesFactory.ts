@@ -1,5 +1,7 @@
+import { CleanupActivity } from './CleanupActivity'
 import { GetTokenBalancesActivity } from './GetTokenBalancesActivity'
 import { GetTokenPricingActivity } from './GetTokenPricingActivity'
+import { type ICleanupActivity } from './interfaces/ICleanupActivity'
 import { type IGetTokenBalancesActivity } from './interfaces/IGetTokenBalancesActivity'
 import { type IGetTokenPricingActivity } from './interfaces/IGetTokenPricingActivity'
 import { type IPrepareReportInputDataActivity } from './interfaces/IPrepareReportInputDataActivity'
@@ -13,12 +15,15 @@ class ActivitiesFactory {
   private readonly getTokenBalancesActivity: IGetTokenBalancesActivity
   private readonly getTokenPricingActivity: IGetTokenPricingActivity
   private readonly saveReportDataActivity: ISaveReportDataActivity
+  private readonly cleanupActivity: ICleanupActivity
 
   constructor() {
     this.prepareReportInputDataActivity = new PrepareReportInputDataActivity()
     this.getTokenBalancesActivity = new GetTokenBalancesActivity()
     this.getTokenPricingActivity = new GetTokenPricingActivity()
     this.saveReportDataActivity = new SaveReportDataActivity()
+
+    this.cleanupActivity = new CleanupActivity()
 
     this.activities = Object.freeze({
       prepareReportInputDataActivity:
@@ -33,7 +38,8 @@ class ActivitiesFactory {
       ),
       saveReportDataActivity: this.saveReportDataActivity.run.bind(
         this.saveReportDataActivity
-      )
+      ),
+      cleanupActivity: this.cleanupActivity.run.bind(this.cleanupActivity)
     })
   }
 }

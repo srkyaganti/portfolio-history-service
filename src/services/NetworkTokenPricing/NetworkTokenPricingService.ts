@@ -1,4 +1,5 @@
 import { CurrencyEnum } from '../../enums/Currency'
+import { type ILogger } from '../../logger/ILogger'
 import { CSLogger } from '../../logger/Logger'
 import DateUtils from '../../utils/dateUtils'
 import { type INetworkTokenPricingRepository } from './INetworkTokenPricingRepository'
@@ -8,7 +9,7 @@ import type TokenPriceDTO from './TokenPriceDTO'
 
 class NetworkTokenPricingService implements INetworkTokenPricingService {
   private readonly networkTokenPricingRepository: INetworkTokenPricingRepository
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
 
   private readonly dateUtils: DateUtils
   constructor() {

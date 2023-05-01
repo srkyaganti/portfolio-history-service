@@ -6,6 +6,7 @@ import {
 import ErrorCodes from '../errors/ErrorCodes'
 import NonRetryableActivityError from '../errors/NonRetryableActivityError'
 import RetryableActivityError from '../errors/RetryableActivityError'
+import { type ILogger } from '../logger/ILogger'
 import { CSLogger } from '../logger/Logger'
 import { BalanceSnapshotService } from '../services/BalanceSnapshot/BalanceSnapshotService'
 import { type IBalanceSnapshotService } from '../services/BalanceSnapshot/IBalanceSnapshotService'
@@ -28,7 +29,7 @@ class SaveReportDataActivity implements ISaveReportDataActivity {
   private readonly balanceSnapshotService: IBalanceSnapshotService
   private readonly fileService: IFileService
   private readonly notificationService: INotificationService
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
   constructor() {
     this.jobService = new JobService()
     this.balanceSnapshotService = new BalanceSnapshotService()

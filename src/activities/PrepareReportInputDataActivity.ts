@@ -8,6 +8,7 @@ import { InterActivityFileTypes } from '../enums/InterActivityFileTypes'
 import { JobStatusEnum } from '../enums/Jobs'
 import ErrorCodes from '../errors/ErrorCodes'
 import NonRetryableActivityError from '../errors/NonRetryableActivityError'
+import { type ILogger } from '../logger/ILogger'
 import { CSLogger } from '../logger/Logger'
 import BlockDaterService from '../services/BlockchainBlocks/BlockDaterService'
 import { type BlockDTO } from '../services/BlockchainBlocks/BlockDTO'
@@ -53,7 +54,7 @@ class PrepareReportInputDataActivity
   private readonly networkTokenService: INetworkTokenService
   private readonly fileService: IFileService
   private readonly dateUtils: IDateUtils
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
 
   constructor() {
     this.jobService = new JobService()

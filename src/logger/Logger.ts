@@ -16,7 +16,8 @@ class Logger implements ILogger {
           target: 'pino-pretty',
           options: {
             colorize: true,
-            levelFirst: true
+            levelFirst: true,
+            colorizeObjects: true
           }
         }
       })
@@ -27,7 +28,9 @@ class Logger implements ILogger {
           target: 'pino-pretty',
           options: {
             colorize: true,
-            levelFirst: true
+            levelFirst: true,
+            colorizeObjects: true,
+            singleLine: true
           }
         }
       })

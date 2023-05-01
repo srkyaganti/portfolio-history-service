@@ -1,5 +1,6 @@
 import axios from 'axios'
 import axiosRetry from 'axios-retry'
+import { type ILogger } from '../logger/ILogger'
 import { CSLogger } from '../logger/Logger'
 
 export enum HttpMethod {
@@ -42,7 +43,7 @@ class HttpClient implements IHttpClient {
   private readonly defaultTimeout = 100_000 // 100 seconds
   private readonly defaultRetries = 5
   private readonly defaultBackoffCoefficient = 1.5
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
 
   constructor() {
     this.logger = new CSLogger()

@@ -6,19 +6,22 @@ import { type IServiceConfig } from './interfaces/IServiceConfig'
 import { CSLogger } from './logger/Logger'
 import { RouteController } from './server/controllers/RouteController'
 
+const Logger = new CSLogger()
+
 const server = Fastify({
   logger: {
     transport: {
       target: 'pino-pretty',
       options: {
         translateTime: 'HH:MM:ss Z',
-        ignore: 'pid,hostname'
+        ignore: 'pid,hostname',
+        colorizeObjects: true,
+        singleLine: true
       }
     }
   }
 })
 
-const Logger = new CSLogger()
 /** Run the server! */
 ;(async (): Promise<void> => {
   try {
