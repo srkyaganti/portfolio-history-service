@@ -1,21 +1,14 @@
 // eslint-disable-next-line no-unused-vars, @typescript-eslint/no-unused-vars
-import { AxiosError } from 'axios'
-import { formatISO } from 'date-fns'
-import {
-  HttpClient,
-  HttpMethod,
-  type IHttpClient
-} from '../../clients/HttpClient'
+import {AxiosError} from 'axios'
+import {formatISO} from 'date-fns'
+import {BackOffStrategy, HttpClient, HttpMethod, type IHttpClient} from '../../clients/HttpClient'
 import Config from '../../config'
-import { type CurrencyEnum } from '../../enums/Currency'
-import { type IServiceConfig } from '../../interfaces/IServiceConfig'
-import { type ILogger } from '../../logger/ILogger'
-import { CSLogger } from '../../logger/Logger'
-import { type INetworkTokenPricingRepository } from './INetworkTokenPricingRepository'
-import {
-  type INetworkTokenPricingRequest,
-  type INetworkTokenPricingResponse
-} from './INetworkTokenPricingService'
+import {type CurrencyEnum} from '../../enums/Currency'
+import {type IServiceConfig} from '../../interfaces/IServiceConfig'
+import {type ILogger} from '../../logger/ILogger'
+import {CSLogger} from '../../logger/Logger'
+import {type INetworkTokenPricingRepository} from './INetworkTokenPricingRepository'
+import {type INetworkTokenPricingRequest, type INetworkTokenPricingResponse} from './INetworkTokenPricingService'
 import TokenPriceDTO from './TokenPriceDTO'
 
 class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
@@ -54,7 +47,9 @@ class NetworkTokenPricingRepository implements INetworkTokenPricingRepository {
         },
         config: {
           retryConfig: {
-            maxRetries: 10
+            maxRetries: 10,
+            backOffStrategy: BackOffStrategy.LINEAR,
+            backoffCoefficient: 3
           }
         }
       })
