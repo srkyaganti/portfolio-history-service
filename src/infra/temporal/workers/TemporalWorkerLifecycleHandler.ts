@@ -50,7 +50,7 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
       reuseV8Context: true
     }
 
-    const workersList: WorkerOptions[] = Array(3).fill(workerOptions)
+    const workersList: WorkerOptions[] = [workerOptions]
 
     // Worker connects to localhost by default and uses this.logger.error for logging.
     // Customize the Worker by passing more options to create():
