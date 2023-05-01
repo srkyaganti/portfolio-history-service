@@ -39,18 +39,18 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
     // the Temporal server.
     this.logger.info({ activities: this.activitiesFactory.activities })
 
-    const workersList: WorkerOptions[] = [
-      {
-        connection,
-        workflowBundle: {
-          codePath: require.resolve('./workflow-bundle.js')
-        },
-        activities: this.activitiesFactory.activities,
-        namespace: this.config.TEMPORAL_DEFAULT_NAMESPACE,
-        taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
-        reuseV8Context: true
-      }
-    ]
+    const workerOptions: WorkerOptions = {
+      connection,
+      workflowBundle: {
+        codePath: require.resolve('./workflow-bundle.js')
+      },
+      activities: this.activitiesFactory.activities,
+      namespace: this.config.TEMPORAL_DEFAULT_NAMESPACE,
+      taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
+      reuseV8Context: true
+    }
+
+    const workersList: WorkerOptions[] = Array(3).fill(workerOptions)
 
     // Worker connects to localhost by default and uses this.logger.error for logging.
     // Customize the Worker by passing more options to create():
