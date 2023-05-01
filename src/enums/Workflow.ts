@@ -5,7 +5,7 @@ enum WorkflowTrigger {
 
 enum WorkflowTaskQueue {
   DEFAULT = 'default',
-  PORTFOLIO_HISTORY = 'portfolio-history'
+  PORTFOLIO_HISTORY = 'portfolio-history-task-queue'
 }
 
 enum WorkflowNames {

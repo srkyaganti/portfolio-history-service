@@ -40,8 +40,8 @@ class Config implements IServiceConfig {
   readonly AWS_PORTFOLIO_HISTORY_BUCKET_NAME: string
   readonly AWS_PORTFOLIO_HISTORY_DIRECTORY_PATH: string
 
-  readonly PRICING_REQUEST_CHUNK_SIZE: number
-  readonly MULTICALL_REQUEST_CHUNK_SIZE: number
+  readonly PRICING_REQUEST_CHUNK_SIZE: string
+  readonly MULTICALL_REQUEST_CHUNK_SIZE: string
 
   readonly TEMPORAL_DEFAULT_NAMESPACE: string
 
