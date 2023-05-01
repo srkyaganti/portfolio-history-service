@@ -1,7 +1,9 @@
 import { type BalanceSnapshots, type Prisma } from '@prisma/client'
 import { chunk } from 'lodash'
+import Config from '../config'
 import ErrorCodes from '../errors/ErrorCodes'
 import RetryableActivityError from '../errors/RetryableActivityError'
+import { type IServiceConfig } from '../interfaces/IServiceConfig'
 import { type ILogger } from '../logger/ILogger'
 import { CSLogger } from '../logger/Logger'
 import { BalanceSnapshotService } from '../services/BalanceSnapshot/BalanceSnapshotService'
@@ -29,6 +31,7 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
   private readonly logger: ILogger
   private readonly dateUtils: DateUtils
   private readonly activityFileService: InterActivityFileFactory
+  private readonly config: IServiceConfig
   constructor() {
     this.activityFileService = new InterActivityFileFactory()
     this.networkTokenPricingService = new NetworkTokenPricingService()
@@ -36,6 +39,7 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
     this.bigNumberUtils = new BigNumberUtils()
     this.logger = new CSLogger()
     this.dateUtils = new DateUtils()
+    this.config = new Config()
   }
 
   private getFiatBalanceFromTokenBalance(
@@ -180,7 +184,10 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
       `Total ${pricingRequestsParams.length} pricing requests to make workflowId: ${workflowId} jobId: ${jobId}`
     )
 
-    const pricingRequestChunks = chunk(pricingRequestsParams, 100)
+    const pricingRequestChunks = chunk(
+      pricingRequestsParams,
+      this.config.PRICING_REQUEST_CHUNK_SIZE
+    )
 
     const chunkResponses: TokenPriceDTO[] = []
     const chunksLength = pricingRequestChunks.length

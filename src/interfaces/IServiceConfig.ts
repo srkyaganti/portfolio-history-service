@@ -35,6 +35,9 @@ interface IServiceConfig {
 
   readonly TEMPORAL_DEFAULT_NAMESPACE: string
 
+  readonly PRICING_REQUEST_CHUNK_SIZE: number
+  readonly MULTICALL_REQUEST_CHUNK_SIZE: number
+
   getNetworkEnumFromId: (networkId: string) => EthereumNetworksEnum
 }
 

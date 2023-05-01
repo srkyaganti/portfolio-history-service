@@ -75,12 +75,20 @@ class HttpClient implements IHttpClient {
         return [202, 429].includes(Number(error.response?.status))
       },
       retryDelay: (retryCount: number, error) => {
-        switch (config?.retryConfig?.backOffStrategy ?? BackOffStrategy.EXPONENTIAL) {
+        switch (config?.retryConfig?.backOffStrategy) {
           case BackOffStrategy.LINEAR:
-           return config?.retryConfig?.backoffCoefficient ?? this.defaultBackoffCoefficient * 1000;
+            return (
+              config?.retryConfig?.backoffCoefficient ??
+              this.defaultBackoffCoefficient * 1000
+            )
           case BackOffStrategy.EXPONENTIAL:
           default:
-            return (config?.retryConfig?.backoffCoefficient ?? this.defaultBackoffCoefficient) * Math.pow(2, retryCount) * 1000;
+            return (
+              (config?.retryConfig?.backoffCoefficient ??
+                this.defaultBackoffCoefficient) *
+              Math.pow(2, retryCount) *
+              1000
+            )
         }
       }
     })

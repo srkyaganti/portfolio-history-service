@@ -119,7 +119,7 @@ class MultiCallService implements IMultiCallService {
       }
     })
 
-    const chunks = chunk(requests, 300)
+    const chunks = chunk(requests, this.config.MULTICALL_REQUEST_CHUNK_SIZE)
     const totalChunks = chunks.length
     const chunkResultsList = [] as any[]
     chunks.forEach((requestChunk, idx) => {
