@@ -10,8 +10,15 @@ export enum HttpMethod {
   PATCH = 'PATCH'
 }
 
+export enum BackOffStrategy {
+  LINEAR = 'LINEAR',
+  EXPONENTIAL = 'EXPONENTIAL'
+}
+
 export interface IHttpRetryConfig {
   maxRetries?: number
+
+  backOffStrategy?: BackOffStrategy
   backoffCoefficient?: number
 }
 
@@ -67,12 +74,13 @@ class HttpClient implements IHttpClient {
         return [202, 429].includes(Number(error.response?.status))
       },
       retryDelay: (retryCount: number, error) => {
-        // for example, if error is 429, we should wait for the time specified in the Retry-After header
-        return (
-          (config?.retryConfig?.backoffCoefficient ??
-            this.defaultBackoffCoefficient) *
-          (2 * retryCount * 1000) // wait for multiples of 2 * 1.5 * retryCount seconds
-        )
+        switch (config?.retryConfig?.backOffStrategy ?? BackOffStrategy.EXPONENTIAL) {
+          case BackOffStrategy.LINEAR:
+           return config?.retryConfig?.backoffCoefficient ?? this.defaultBackoffCoefficient * 1000;
+          case BackOffStrategy.EXPONENTIAL:
+          default:
+            return (config?.retryConfig?.backoffCoefficient ?? this.defaultBackoffCoefficient) * Math.pow(2, retryCount) * 1000;
+        }
       }
     })
 
