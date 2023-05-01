@@ -61,7 +61,7 @@ class HttpClient implements IHttpClient {
     axiosRetry(axios, {
       onRetry: (retryCount, _, config) => {
         const { data } = config
-        this.logger.info(data, `:: Retry attempt #${retryCount} ::`)
+        this.logger.info(`:: Retry attempt #${retryCount} ::  ${data}`)
       },
       retries: config?.retryConfig?.maxRetries ?? this.defaultRetries,
       retryCondition: (error) => {

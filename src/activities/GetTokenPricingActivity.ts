@@ -180,7 +180,7 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
       `Total ${pricingRequestsParams.length} pricing requests to make workflowId: ${workflowId} jobId: ${jobId}`
     )
 
-    const pricingRequestChunks = chunk(pricingRequestsParams, 10)
+    const pricingRequestChunks = chunk(pricingRequestsParams, 100)
 
     const chunkResponses: TokenPriceDTO[] = []
     const chunksLength = pricingRequestChunks.length
