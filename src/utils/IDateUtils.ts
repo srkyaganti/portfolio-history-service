@@ -1,5 +1,5 @@
 interface IDateUtils {
-  getNearestRoundedTimestamp: (timestamp: number, round: string) => number
+  getNearestNextStartOfDay: (timestamp: number) => number
   getStartOfMonthDateList: (startDate: number, endDate: number) => number[]
 }
 

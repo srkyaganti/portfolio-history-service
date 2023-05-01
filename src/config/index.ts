@@ -160,10 +160,6 @@ class Config implements IServiceConfig {
           'MAINNET_WS_URL',
           process.env.MAINNET_WS_URL
         ),
-        explorerUrl: this.validateAndReturn(
-          'MAINNET_EXPLORER_URL',
-          process.env.MAINNET_EXPLORER_URL
-        ),
         currency: {
           name: 'Ether',
           symbol: 'ETH',
@@ -182,10 +178,6 @@ class Config implements IServiceConfig {
         wsUrl: this.validateAndReturn(
           'GOERLI_WS_URL',
           process.env.GOERLI_WS_URL
-        ),
-        explorerUrl: this.validateAndReturn(
-          'GOERLI_EXPLORER_URL',
-          process.env.GOERLI_EXPLORER_URL
         ),
         currency: {
           name: 'Ether',
@@ -206,10 +198,6 @@ class Config implements IServiceConfig {
           'OPTIMISM_WS_URL',
           process.env.OPTIMISM_WS_URL
         ),
-        explorerUrl: this.validateAndReturn(
-          'OPTIMISM_EXPLORER_URL',
-          process.env.OPTIMISM_EXPLORER_URL
-        ),
         currency: {
           name: 'Ether',
           symbol: 'ETH',
@@ -228,10 +216,6 @@ class Config implements IServiceConfig {
         wsUrl: this.validateAndReturn(
           'BNB_CHAIN_WS_URL',
           process.env.BNB_CHAIN_WS_URL
-        ),
-        explorerUrl: this.validateAndReturn(
-          'BNB_CHAIN_EXPLORER_URL',
-          process.env.BNB_CHAIN_EXPLORER_URL
         ),
         currency: {
           name: 'Binance Coin',
@@ -252,10 +236,6 @@ class Config implements IServiceConfig {
           'POLYGON_WS_URL',
           process.env.POLYGON_WS_URL
         ),
-        explorerUrl: this.validateAndReturn(
-          'POLYGON_EXPLORER_URL',
-          process.env.POLYGON_EXPLORER_URL
-        ),
         currency: {
           name: 'Matic',
           symbol: 'MATIC',
@@ -274,10 +254,6 @@ class Config implements IServiceConfig {
         wsUrl: this.validateAndReturn(
           'GNOSIS_CHAIN_WS_URL',
           process.env.GNOSIS_CHAIN_WS_URL
-        ),
-        explorerUrl: this.validateAndReturn(
-          'GNOSIS_CHAIN_EXPLORER_URL',
-          process.env.GNOSIS_CHAIN_EXPLORER_URL
         ),
         currency: {
           name: 'XDAI',
@@ -298,10 +274,6 @@ class Config implements IServiceConfig {
           'ARBITRUM_WS_URL',
           process.env.ARBITRUM_WS_URL
         ),
-        explorerUrl: this.validateAndReturn(
-          'ARBITRUM_EXPLORER_URL',
-          process.env.ARBITRUM_EXPLORER_URL
-        ),
         currency: {
           name: 'Ether',
           symbol: 'ETH',
@@ -320,10 +292,6 @@ class Config implements IServiceConfig {
         wsUrl: this.validateAndReturn(
           'AVALANCHE_WS_URL',
           process.env.AVALANCHE_WS_URL
-        ),
-        explorerUrl: this.validateAndReturn(
-          'AVALANCHE_EXPLORER_URL',
-          process.env.AVALANCHE_EXPLORER_URL
         ),
         currency: {
           name: 'Avalanche',

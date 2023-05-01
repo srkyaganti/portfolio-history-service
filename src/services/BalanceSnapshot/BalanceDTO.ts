@@ -1,7 +1,7 @@
 import { type Prisma } from '@prisma/client'
 import { Expose } from 'class-transformer'
 import { CurrencyEnum } from '../../enums/Currency'
-import { IPricingTokenResponse } from '../NetworkTokenPricing/IPricingTokenResponse'
+import { INetworkToken } from '../NetworkToken/INetworkTokenRepository'
 
 class BalanceSnapshotDTO {
   @Expose()
@@ -47,7 +47,7 @@ class BalanceSnapshotDTO {
   currency: CurrencyEnum
 
   @Expose()
-  tokenDetails?: IPricingTokenResponse
+  tokenDetails?: INetworkToken
 
   @Expose()
   toModel(): Prisma.BalanceSnapshotsCreateManyInput {

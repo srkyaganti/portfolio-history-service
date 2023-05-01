@@ -14,8 +14,8 @@ import { type IActivityResponse } from './interfaces/IActivityResponse'
 import { type IInterActivityFileFactory } from './interfaces/IInterActivityFileFactory'
 
 import { type Prisma } from '@prisma/client'
-import { endOfDay, startOfDay } from 'date-fns'
 import NonRetryableActivityError from '../errors/NonRetryableActivityError'
+import { type ILogger } from '../logger/ILogger'
 import { CSLogger } from '../logger/Logger'
 import { BalanceSnapshotService } from '../services/BalanceSnapshot/BalanceSnapshotService'
 import BlockDaterService from '../services/BlockchainBlocks/BlockDaterService'
@@ -43,7 +43,7 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
   private readonly activityFileService: IInterActivityFileFactory
   private readonly dateUtils: IDateUtils
 
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
 
   constructor() {
     this.jobService = new JobService()
@@ -164,6 +164,10 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
         )
 
         const tokenBalanceBN = this.bigNumberUtils.from(tokenBalance)
+
+        const startOfNextDay =
+          this.dateUtils.getNearestNextStartOfDay(blockTimestamp)
+
         const balanceSnapshot = plainToClass(
           BalanceSnapshotDTO,
           {
@@ -171,8 +175,8 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
             accountRefId: this.getAccountRefId(accountAddress, accounts), // TODO: getAccountRefId from jobDetails Metadata
             blockNumber: numBlockNumber,
             blockTimestamp,
-            endOfDayTimestamp: endOfDay(blockTimestamp).getTime(),
-            startOfDayTimestamp: startOfDay(blockTimestamp).getTime(),
+            endOfDayTimestamp: startOfNextDay - 1,
+            startOfDayTimestamp: startOfNextDay,
             hashKey: key,
             jobsId: jobId,
             networkId,

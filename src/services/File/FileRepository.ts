@@ -4,6 +4,7 @@ import { AWSClient } from '../../clients/AWSClient'
 import { type IAWSClient } from '../../clients/IAWSClient'
 import Config from '../../config'
 import { type IServiceConfig } from '../../interfaces/IServiceConfig'
+import { type ILogger } from '../../logger/ILogger'
 import { CSLogger } from '../../logger/Logger'
 import { type IFileRepository } from './IFileRepository'
 
@@ -11,7 +12,7 @@ class FileRepository implements IFileRepository {
   private readonly bucketName: string
   private readonly config: IServiceConfig
   private readonly awsClient: IAWSClient
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
   constructor() {
     this.config = new Config()
     this.awsClient = new AWSClient()
@@ -60,7 +61,7 @@ class FileRepository implements IFileRepository {
 
       return Buffer.from(responseString as string, 'utf-8')
     } catch (getFileError) {
-      this.logger.info({ getFileError })
+      this.logger.error({ getFileError })
       throw new Error('Failed to get file from S3')
     }
   }

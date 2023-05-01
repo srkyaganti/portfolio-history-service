@@ -3,6 +3,7 @@ import Config from '../../config'
 import ErrorCodes from '../../errors/ErrorCodes'
 import RetryableActivityError from '../../errors/RetryableActivityError'
 import { type IServiceConfig } from '../../interfaces/IServiceConfig'
+import { type ILogger } from '../../logger/ILogger'
 import { CSLogger } from '../../logger/Logger'
 import {
   type ICoinshiftCoreNetworkTokenRequest,
@@ -14,7 +15,7 @@ import {
 class NetworkTokenRepository implements INetworkTokenRepository {
   private readonly httpClient: HttpClient
   private readonly config: IServiceConfig
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
   constructor() {
     this.httpClient = new HttpClient()
     this.config = new Config()
@@ -62,7 +63,7 @@ class NetworkTokenRepository implements INetworkTokenRepository {
         })
       )
     } catch (error) {
-      this.logger.error(`NetworkTokenRepository.fetchTokens:: ${error}`)
+      this.logger.error(error, `NetworkTokenRepository.fetchTokens:: `)
       throw new RetryableActivityError(
         'Failed to fetch tokens',
         ErrorCodes.FAILED_TO_FETCH_TOKENS
@@ -72,11 +73,3 @@ class NetworkTokenRepository implements INetworkTokenRepository {
 }
 
 export { NetworkTokenRepository }
-
-// "address": "0x4200000000000000000000000000000000000042",
-// "chain_id": "10",
-// "decimals": 18,
-// "logo_url": "https://assets.coingecko.com/coins/images/25244/large/Optimism.png?1660904599",
-// "name": "OPTIMISM",
-// "symbol": "OP",
-// "token_type": "ERC20"

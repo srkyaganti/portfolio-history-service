@@ -7,6 +7,7 @@ import { type IWeb3Client } from '../../clients/IWeb3Client'
 import Web3Client from '../../clients/Web3Client'
 import Config from '../../config'
 import { NetworkTokenTypeEnum } from '../../enums/NetworkToken'
+import { type ILogger } from '../../logger/ILogger'
 import { CSLogger } from '../../logger/Logger'
 import { type INetworkToken } from '../NetworkToken/INetworkTokenRepository'
 import { type IBalanceMulticallRequest } from './IBalanceMulticallRequest'
@@ -14,7 +15,7 @@ import { type IMultiCallService } from './IMultiCallService'
 class MultiCallService implements IMultiCallService {
   private readonly config: Config
   private readonly web3Js: IWeb3Client
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
   constructor() {
     this.config = new Config()
     this.web3Js = new Web3Client()
@@ -110,18 +111,12 @@ class MultiCallService implements IMultiCallService {
             })
           })
         } catch (e) {
-          this.logger.error(e)
+          this.logger.error(
+            e,
+            `[getBalanceAtBlockForAccountsAndTokens] network token balance error`
+          )
         }
       }
-      // else if (
-      //   [NetworkTokenTypeEnum.NATIVE_TOKEN].includes(token.tokenType)
-      // ) {
-      //   this.logger.info('---checking later---')
-      // } else {
-      //   this.logger.error(
-      //     `Unsupported token type: ${token.tokenType} for token: ${tokenAddress}`
-      //   )
-      // }
     })
 
     const chunks = chunk(requests, 300)
@@ -142,10 +137,11 @@ class MultiCallService implements IMultiCallService {
 
     // TODO: prepare chunked requests
     this.logger.info(
-      `Processing chunks for ${blockNumber} :: at ${Date.now()} workflowId: ${workflowId} jobId: ${jobId}`
+      `Processing chunks for blockNumber:${blockNumber} :: at now:${Date.now()} workflowId: ${workflowId} jobId: ${jobId}`
     )
     const newResults = await Promise.all(chunkResultsList)
 
+    // Compute native token balances
     const nativeBalances = [] as any[]
     // eslint-disable-next-line no-loops/no-loops
     for (const token of tokens) {
@@ -162,7 +158,9 @@ class MultiCallService implements IMultiCallService {
       }
     }
 
-    this.logger.info(`Processed chunks for ${blockNumber} :: at ${Date.now()}`)
+    this.logger.info(
+      `Processed chunks for ${blockNumber} :: at now:${Date.now()}`
+    )
     return [].concat(...newResults.flat(2), ...nativeBalances.flat(2))
   }
 }

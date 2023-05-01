@@ -6,6 +6,7 @@ import {
 import ErrorCodes from '../errors/ErrorCodes'
 import NonRetryableActivityError from '../errors/NonRetryableActivityError'
 import RetryableActivityError from '../errors/RetryableActivityError'
+import { type ILogger } from '../logger/ILogger'
 import { CSLogger } from '../logger/Logger'
 import { BalanceSnapshotService } from '../services/BalanceSnapshot/BalanceSnapshotService'
 import { type IBalanceSnapshotService } from '../services/BalanceSnapshot/IBalanceSnapshotService'
@@ -28,7 +29,7 @@ class SaveReportDataActivity implements ISaveReportDataActivity {
   private readonly balanceSnapshotService: IBalanceSnapshotService
   private readonly fileService: IFileService
   private readonly notificationService: INotificationService
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
   constructor() {
     this.jobService = new JobService()
     this.balanceSnapshotService = new BalanceSnapshotService()
@@ -122,8 +123,8 @@ class SaveReportDataActivity implements ISaveReportDataActivity {
         )
       } catch (notificationErr) {
         this.logger.error(
-          `Could not publish ${NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_SUCCESSFUL} notification`,
-          notificationErr
+          notificationErr,
+          `Could not publish ${NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_SUCCESSFUL} notification`
         )
       }
 
@@ -136,7 +137,7 @@ class SaveReportDataActivity implements ISaveReportDataActivity {
         }
       }
     } catch (fileError) {
-      this.logger.error('Error saving file', fileError)
+      this.logger.error(fileError, 'Error saving file')
       await this.jobService.updateJobStatus(JobStatusEnum.FAILED, jobId)
 
       return {

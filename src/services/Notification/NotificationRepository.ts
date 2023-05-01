@@ -6,6 +6,7 @@ import {
 import Config from '../../config'
 import { type NotificationEventsEnum } from '../../enums/Notifications'
 import { type IServiceConfig } from '../../interfaces/IServiceConfig'
+import { type ILogger } from '../../logger/ILogger'
 import { CSLogger } from '../../logger/Logger'
 import { type INotificationRepository } from './INotificationRepository'
 import {
@@ -16,7 +17,7 @@ import {
 class NotificationRepository implements INotificationRepository {
   private readonly httpClient: IHttpClient
   private readonly config: IServiceConfig
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
   constructor() {
     this.httpClient = new HttpClient()
     this.config = new Config()
@@ -36,8 +37,8 @@ class NotificationRepository implements INotificationRepository {
         method: HttpMethod.POST,
         url: `${this.config.coinshiftCoreAPIBaseUrl}/notifications/publish`,
         headers: {
-          'x-client-id': 'api_key',
-          'x-client-secret': 'api_secret'
+          'x-client-id': this.config.COINSHFIT_CORE_API_ID,
+          'x-client-secret': this.config.COINSHIFT_CORE_API_SECRET
         },
         data: { eventName, notificationBody: data },
         config: {
@@ -50,7 +51,7 @@ class NotificationRepository implements INotificationRepository {
         return notificationResponse
       }
     } catch (notificationErr) {
-      this.logger.error({ notificationErr })
+      this.logger.error(notificationErr, `publish notification error:`)
     }
   }
 }

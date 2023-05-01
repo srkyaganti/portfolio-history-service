@@ -11,7 +11,7 @@ class TokenPriceDTO {
   providerLastUpdatedAt: string
   createdAt: string
   timestamp: number
-  tokenDetails: IPricingTokenResponse
+  token: IPricingTokenResponse
 
   constructor(data?: any) {
     this.currency = data?.currency
@@ -22,7 +22,7 @@ class TokenPriceDTO {
     this.bucketedTimestamp = data?.bucketed_timestamp
     this.providerLastUpdatedAt = data?.provider_last_updated_at
     this.createdAt = data?.created_at
-    this.tokenDetails = data?.token
+    this.token = data.token
   }
 }
 

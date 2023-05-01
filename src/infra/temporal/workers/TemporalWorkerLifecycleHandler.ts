@@ -12,13 +12,14 @@ import TemporalConnectionManager from '../connection'
 import dotenv from 'dotenv'
 import Config from '../../../config'
 import { type IServiceConfig } from '../../../interfaces/IServiceConfig'
+import { type ILogger } from '../../../logger/ILogger'
 import { CSLogger } from '../../../logger/Logger'
 dotenv.config()
 class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
   private readonly workers: Worker[]
   private readonly temporalConnectionManager: TemporalConnectionManager
   private readonly activitiesFactory: ActivitiesFactory
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
   private readonly config: IServiceConfig
 
   constructor() {

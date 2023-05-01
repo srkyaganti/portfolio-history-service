@@ -9,6 +9,7 @@ import { WorkflowNames } from '../../enums/Workflow'
 import ErrorCodes from '../../errors/ErrorCodes'
 import InternalError from '../../errors/InternalError'
 import { type ITemporalWorkflow } from '../../interfaces/ITemporalWorkflow'
+import { type ILogger } from '../../logger/ILogger'
 import { CSLogger } from '../../logger/Logger'
 import Workflows from '../../workflows'
 import { FileService } from '../File/FileService'
@@ -25,7 +26,7 @@ class JobService implements IJobService {
   private readonly fileService: IFileService
   private readonly notificationService: INotificationService
   private readonly WorkflowManager: ITemporalWorkflow
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
   public constructor() {
     this.jobRepository = new JobRepository()
     this.fileService = new FileService()
@@ -60,7 +61,7 @@ class JobService implements IJobService {
           const { workflowId } = workflowCreateResponse
           return workflowId
         } catch (err) {
-          this.logger.error({ err })
+          this.logger.error(err, 'Workflow creation error')
           throw new InternalError(
             "Couldn't create workflow",
             ErrorCodes.INTERNAL_ERROR
@@ -109,14 +110,14 @@ class JobService implements IJobService {
         )
       } catch (notificationErr) {
         this.logger.error(
-          `Could not publish ${NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_PROCESSING} notification`,
-          notificationErr
+          notificationErr,
+          `Could not publish ${NotificationEventsEnum.PORTFOLIO_HISTORY_REPORT_PROCESSING} notification`
         )
       }
 
       return updateJobResponse
     } catch (e) {
-      this.logger.error(e)
+      this.logger.error(e, 'error creating job')
       throw new InternalError(
         'Error creating job. Please try again later.',
         ErrorCodes.INTERNAL_ERROR
@@ -174,7 +175,6 @@ class JobService implements IJobService {
     //   workflowStausPromises.push(jobStatus)
     // }
     // const workflowStatusResults = await Promise.all(workflowStausPromises)
-    // console.log({ workflowStatusResults })
 
     return allJobs
   }

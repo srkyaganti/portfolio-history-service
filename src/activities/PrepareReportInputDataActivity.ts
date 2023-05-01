@@ -8,6 +8,7 @@ import { InterActivityFileTypes } from '../enums/InterActivityFileTypes'
 import { JobStatusEnum } from '../enums/Jobs'
 import ErrorCodes from '../errors/ErrorCodes'
 import NonRetryableActivityError from '../errors/NonRetryableActivityError'
+import { type ILogger } from '../logger/ILogger'
 import { CSLogger } from '../logger/Logger'
 import BlockDaterService from '../services/BlockchainBlocks/BlockDaterService'
 import { type BlockDTO } from '../services/BlockchainBlocks/BlockDTO'
@@ -53,7 +54,7 @@ class PrepareReportInputDataActivity
   private readonly networkTokenService: INetworkTokenService
   private readonly fileService: IFileService
   private readonly dateUtils: IDateUtils
-  private readonly logger: CSLogger
+  private readonly logger: ILogger
 
   constructor() {
     this.jobService = new JobService()
@@ -171,12 +172,6 @@ class PrepareReportInputDataActivity
       workflowId,
       jobId
     )
-    const dateList = this.dateUtils.getStartOfMonthDateList(
-      jobDataConfig.startDate,
-      jobDataConfig.endDate
-    )
-
-    this.logger.info(`Date list for job ${jobId}:: \n${dateList.join('\n')}`)
 
     const blocksRequestList = await this.getBlockRequests(
       jobDataConfig.startDate,
@@ -189,7 +184,6 @@ class PrepareReportInputDataActivity
       accounts: jobDataConfig.accounts,
       blocks: resolvedBlockNumbers,
       currencies: jobDataConfig.currencies,
-      dateList,
       endDate: jobDataConfig.endDate,
       interval: jobDataConfig.interval,
       jobId,
@@ -216,8 +210,7 @@ class PrepareReportInputDataActivity
     )
 
     return {
-      success: false,
-      errorCode: ErrorCodes.ACTIVITY_NOT_IMPLEMENTED,
+      success: true,
       output: {
         workflowId,
         fileId: savedFileId,
