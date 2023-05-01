@@ -14,7 +14,7 @@ class GenerateReportWorkflow implements IWorkflow<IGenerateReportWorkflow> {
         startToCloseTimeout: '1h',
         scheduleToCloseTimeout: '1h',
         retry: {
-          maximumAttempts: 5,
+          maximumAttempts: 20,
           nonRetryableErrorTypes: ['NonRetryableActivityError'],
           backoffCoefficient: 2
         }

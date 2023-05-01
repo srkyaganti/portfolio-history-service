@@ -120,6 +120,9 @@ class MultiCallService implements IMultiCallService {
     })
 
     const chunks = chunk(requests, this.config.MULTICALL_REQUEST_CHUNK_SIZE)
+    this.logger.info(
+      `creating multicall chunks of size: ${this.config.MULTICALL_REQUEST_CHUNK_SIZE} jobId: ${jobId} workflowId: ${workflowId} for blockNumber: ${blockNumber}`
+    )
     const totalChunks = chunks.length
     const chunkResultsList = [] as any[]
     chunks.forEach((requestChunk, idx) => {

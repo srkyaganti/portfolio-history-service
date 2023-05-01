@@ -181,12 +181,16 @@ class GetTokenPricingActivity implements IGetTokenPricingActivity {
     )
 
     this.logger.info(
-      `Total ${pricingRequestsParams.length} pricing requests to make workflowId: ${workflowId} jobId: ${jobId}`
+      `Total ${pricingRequestsParams.length} pricing requests to make workflowId: ${workflowId} jobId: ${jobId} workflowId:${workflowId}`
     )
 
     const pricingRequestChunks = chunk(
       pricingRequestsParams,
       this.config.PRICING_REQUEST_CHUNK_SIZE
+    )
+
+    this.logger.info(
+      `creating token price chunks of size: ${this.config.PRICING_REQUEST_CHUNK_SIZE}  jobId: ${jobId} workflowId: ${workflowId}`
     )
 
     const chunkResponses: TokenPriceDTO[] = []
