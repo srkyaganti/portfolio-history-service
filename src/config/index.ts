@@ -132,6 +132,15 @@ class Config implements IServiceConfig {
       process.env.TEMPORAL_DEFAULT_NAMESPACE
     )
 
+    this.PRICING_REQUEST_CHUNK_SIZE = this.validateAndReturn(
+      'PRICING_REQUEST_CHUNK_SIZE',
+      process.env.PRICING_REQUEST_CHUNK_SIZE
+    )
+    this.MULTICALL_REQUEST_CHUNK_SIZE = this.validateAndReturn(
+      'MULTICALL_REQUEST_CHUNK_SIZE',
+      process.env.MULTICALL_REQUEST_CHUNK_SIZE
+    )
+
     this.multicallContractMap = {
       [EthereumNetworksEnum.MAINNET]:
         '0x5Eb3fa2DFECdDe21C950813C665E9364fa609bD2',
