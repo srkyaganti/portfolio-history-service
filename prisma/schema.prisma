@@ -25,7 +25,9 @@ model Jobs {
   updatedAt        DateTime           @default(now()) @updatedAt @map("updated_at")
   balanceSnapshots BalanceSnapshots[]
 
+  @@index([id])
   @@index([subTenantId, tenant])
+  @@index([createdAt])
   @@map("jobs")
 }
 
@@ -55,5 +57,9 @@ model BalanceSnapshots {
 
   @@unique([networkId, accountAddress, tokenAddress, blockNumber, jobsId], map: "networkId_accountAddress_tokenAddress_blockNumber_jobsId_UNIQUE")
   @@index([jobsId, hashKey])
+  @@index([accountAddress])
+  @@index([tokenAddress])
+  @@index([networkId])
+  @@index([createdAt])
   @@map("balance_snapshots")
 }
