@@ -53,5 +53,6 @@ model BalanceSnapshots {
   Jobs                Jobs?    @relation(fields: [jobsId], references: [id])
 
   @@unique([networkId, accountAddress, tokenAddress, blockNumber, jobsId], map: "networkId_accountAddress_tokenAddress_blockNumber_jobsId_UNIQUE")
+  @@index([hashKey, jobsId])
   @@map("balance_snapshots")
 }
