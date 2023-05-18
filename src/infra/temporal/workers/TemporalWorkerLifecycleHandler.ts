@@ -46,9 +46,12 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
       },
       activities: this.activitiesFactory.activities,
       namespace: this.config.TEMPORAL_DEFAULT_NAMESPACE,
-      taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
+      taskQueue:
+        this.config.TEMPORAL_DEFAULT_TASK_QUEUE ??
+        WorkflowTaskQueue.PORTFOLIO_HISTORY,
       reuseV8Context: true,
-      maxConcurrentActivityTaskExecutions: 1
+      maxConcurrentActivityTaskExecutions:
+        Number(this.config.TEMPORAL_CONCURRENT_ACTIVITIES) ?? 1
     }
 
     const workersList: WorkerOptions[] = [workerOptions]
