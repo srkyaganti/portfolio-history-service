@@ -6,6 +6,11 @@ interface IBlockDaterService {
     startDate: number,
     endDate: number
   ) => Promise<BlockDTO[]>
+
+  getBlockNumberForDate: (
+    networkId: string,
+    timestamp: number
+  ) => Promise<BlockDTO>
 }
 
 export { type IBlockDaterService }
