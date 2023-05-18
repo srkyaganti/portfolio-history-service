@@ -30,7 +30,9 @@ class Workflows implements ITemporalWorkflow {
 
     this.workflows = {
       [WorkflowNames.GENERATE_PORTFOLIO_HISTORY]: {
-        taskQueue: WorkflowTaskQueue.PORTFOLIO_HISTORY,
+        taskQueue:
+          this.config.TEMPORAL_DEFAULT_TASK_QUEUE ??
+          WorkflowTaskQueue.PORTFOLIO_HISTORY,
         trigger: WorkflowTrigger.EVENT
       }
     }

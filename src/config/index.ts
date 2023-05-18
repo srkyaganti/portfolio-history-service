@@ -44,6 +44,8 @@ class Config implements IServiceConfig {
   readonly MULTICALL_REQUEST_CHUNK_SIZE: string
 
   readonly TEMPORAL_DEFAULT_NAMESPACE: string
+  readonly TEMPORAL_DEFAULT_TASK_QUEUE: string
+  readonly TEMPORAL_CONCURRENT_ACTIVITIES: string
 
   readonly chunkConfiguration: {
     readonly chunkSize: number
@@ -130,6 +132,16 @@ class Config implements IServiceConfig {
     this.TEMPORAL_DEFAULT_NAMESPACE = this.validateAndReturn(
       'TEMPORAL_DEFAULT_NAMESPACE',
       process.env.TEMPORAL_DEFAULT_NAMESPACE
+    )
+
+    this.TEMPORAL_DEFAULT_TASK_QUEUE = this.validateAndReturn(
+      'TEMPORAL_DEFAULT_TASK_QUEUE',
+      process.env.TEMPORAL_DEFAULT_TASK_QUEUE
+    )
+
+    this.TEMPORAL_CONCURRENT_ACTIVITIES = this.validateAndReturn(
+      'TEMPORAL_CONCURRENT_ACTIVITIES',
+      process.env.TEMPORAL_CONCURRENT_ACTIVITIES
     )
 
     this.PRICING_REQUEST_CHUNK_SIZE = this.validateAndReturn(
