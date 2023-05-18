@@ -69,5 +69,5 @@ dist/
 
 .nyc_**/*
 
-**/*/workflow-bundle.js
+src/infra/temporal/workers/workflow-bundle.js
 certs/*.pem

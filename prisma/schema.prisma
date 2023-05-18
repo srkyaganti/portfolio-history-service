@@ -63,3 +63,19 @@ model BalanceSnapshots {
   @@index([createdAt])
   @@map("balance_snapshots")
 }
+
+// prisma model to save the meta information of blocks by network_id, block_number, block_timestamp
+model Blocks {
+  id                String   @id @db.VarChar(45)
+  networkId         String   @map("network_id") @db.VarChar(10)
+  endOfDayTimestamp BigInt   @map("end_of_day_timestamp") @db.UnsignedBigInt
+  blockNumber       BigInt   @map("block_number") @db.UnsignedBigInt
+  blockTimestamp    BigInt   @map("block_timestamp") @db.UnsignedBigInt
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@unique([networkId, blockNumber], map: "networkId_blockNumber_UNIQUE")
+  @@index([networkId, endOfDayTimestamp, blockTimestamp])
+  @@index([networkId, blockNumber])
+  @@map("blocks")
+}

@@ -106,20 +106,26 @@ class PrepareReportInputDataActivity
     workflowId: string,
     jobId: string
   ): Promise<BlockDTO[]> {
-    const blocksRequestList = [] as BlockDTO[][]
+    const blocksRequestList = [] as BlockDTO[]
+    const dateRangeList = this.dateUtils.getStartOfMonthDateList(
+      startDate,
+      endDate
+    )
 
     // eslint-disable-next-line no-loops/no-loops
     for (const networkId of networksList) {
-      this.logger.info(
-        `Fetching block numbers for networkId:: ${networkId} workflowId:${workflowId} jobId:${jobId}`
-      )
-      const resolvedBlocks =
-        await this.blockDaterService.getBlockNumbersInRange(
-          networkId,
-          startDate,
-          endDate
+      // eslint-disable-next-line no-loops/no-loops
+      for (const timestamp of dateRangeList) {
+        this.logger.info(
+          `Fetching block numbers for networkId:: ${networkId} ${timestamp} workflowId:${workflowId} jobId:${jobId}`
         )
-      blocksRequestList.push(resolvedBlocks)
+        const resolvedBlock =
+          await this.blockDaterService.getBlockNumberForDate(
+            networkId,
+            timestamp
+          )
+        blocksRequestList.push(resolvedBlock)
+      }
     }
     return (await Promise.all(blocksRequestList)).flat(1)
   }
