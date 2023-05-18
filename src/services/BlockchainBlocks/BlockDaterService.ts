@@ -2,6 +2,8 @@ import { plainToClass } from 'class-transformer'
 import EthDater from 'ethereum-block-by-date'
 import Web3Client from '../../clients/Web3Client'
 import Config from '../../config'
+import ErrorCodes from '../../errors/ErrorCodes'
+import RetryableActivityError from '../../errors/RetryableActivityError'
 import DateUtils from '../../utils/dateUtils'
 import { BlockDTO } from './BlockDTO'
 import { type IBlockDaterService } from './IBlockDaterService'
@@ -43,8 +45,9 @@ class BlockDaterService implements IBlockDaterService {
         })
       })
     } catch (blockResolutionError) {
-      throw new Error(
-        `Could not resolve block for startDate:${startDate} endDate:${endDate} on network ${networkId}`
+      throw new RetryableActivityError(
+        `Could not resolve block for startDate:${startDate} endDate:${endDate} on network ${networkId}`,
+        ErrorCodes.BLOCK_RESOLUTION_ERROR
       )
     }
   }
@@ -67,8 +70,9 @@ class BlockDaterService implements IBlockDaterService {
       )
       return plainToClass(BlockDTO, resolvedBlock)
     } catch (blockResolutionError) {
-      throw new Error(
-        `Could not resolve block for timestamp ${timestamp} on network ${networkId}`
+      throw new RetryableActivityError(
+        `Could not resolve block for timestamp ${timestamp} on network ${networkId}`,
+        ErrorCodes.BLOCK_RESOLUTION_ERROR
       )
     }
   }

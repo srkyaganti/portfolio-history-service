@@ -34,6 +34,8 @@ interface IServiceConfig {
   readonly AWS_PORTFOLIO_HISTORY_DIRECTORY_PATH: string
 
   readonly TEMPORAL_DEFAULT_NAMESPACE: string
+  readonly TEMPORAL_DEFAULT_TASK_QUEUE: string
+  readonly TEMPORAL_CONCURRENT_ACTIVITIES: string
 
   readonly PRICING_REQUEST_CHUNK_SIZE: string
   readonly MULTICALL_REQUEST_CHUNK_SIZE: string
