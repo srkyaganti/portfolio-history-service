@@ -102,20 +102,25 @@ class PrepareReportInputDataActivity
   private async getBlockRequests(
     startDate: number,
     endDate: number,
-    networksList: string[]
+    networksList: string[],
+    workflowId: string,
+    jobId: string
   ): Promise<BlockDTO[]> {
-    const blocksRequestList = [] as Array<Promise<BlockDTO[]>>
-    networksList.forEach((networkId) => {
-      this.logger.info(`Fetching block numbers for networkId:: ${networkId}`)
+    const blocksRequestList = [] as BlockDTO[][]
 
-      blocksRequestList.push(
-        this.blockDaterService.getBlockNumbersInRange(
+    // eslint-disable-next-line no-loops/no-loops
+    for (const networkId of networksList) {
+      this.logger.info(
+        `Fetching block numbers for networkId:: ${networkId} workflowId:${workflowId} jobId:${jobId}`
+      )
+      const resolvedBlocks =
+        await this.blockDaterService.getBlockNumbersInRange(
           networkId,
           startDate,
           endDate
         )
-      )
-    })
+      blocksRequestList.push(resolvedBlocks)
+    }
     return (await Promise.all(blocksRequestList)).flat(1)
   }
 
@@ -176,7 +181,9 @@ class PrepareReportInputDataActivity
     const blocksRequestList = await this.getBlockRequests(
       jobDataConfig.startDate,
       jobDataConfig.endDate,
-      uniqueNetworkListArray
+      uniqueNetworkListArray,
+      workflowId,
+      jobId
     )
     const resolvedBlockNumbers = (await Promise.all(blocksRequestList)).flat(2)
 
