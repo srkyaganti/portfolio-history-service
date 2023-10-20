@@ -15,7 +15,6 @@ interface IServiceConfig {
     EthereumNetworksEnum,
     IEthereumNetworkConfig
   >
-  readonly multicallContractMap: Record<EthereumNetworksEnum, string>
   readonly coinshiftPricingAPIBaseUrl: string
   readonly coinshiftCoreAPIBaseUrl: string
 
