@@ -124,7 +124,7 @@ class MultiCallService implements IMultiCallService {
           erc20BalanceResult.push({
             // @ts-ignore
             tokenBalance: this.bigNumberUtils.from(
-              callsReturnContext[0].returnValues[0].hex
+              callsReturnContext[0]?.returnValues[0]?.hex || '0x0'
             ),
             key: reference
           })
