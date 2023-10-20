@@ -1,6 +1,10 @@
+import { ContractCallContext } from 'ethereum-multicall'
+
 interface IBalanceMulticallRequest {
   tokenBalance: string
   key: string
 }
 
-export { type IBalanceMulticallRequest }
+interface IBalanceEthereumMulticallRequest extends ContractCallContext {}
+
+export { type IBalanceMulticallRequest, type IBalanceEthereumMulticallRequest }

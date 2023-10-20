@@ -24,7 +24,6 @@ class Config implements IServiceConfig {
     IEthereumNetworkConfig
   >
 
-  readonly multicallContractMap: Record<EthereumNetworksEnum, string>
   readonly coinshiftPricingAPIBaseUrl: string
   readonly coinshiftCoreAPIBaseUrl: string
 
@@ -152,25 +151,6 @@ class Config implements IServiceConfig {
       'MULTICALL_REQUEST_CHUNK_SIZE',
       process.env.MULTICALL_REQUEST_CHUNK_SIZE
     )
-
-    this.multicallContractMap = {
-      [EthereumNetworksEnum.MAINNET]:
-        '0x5Eb3fa2DFECdDe21C950813C665E9364fa609bD2',
-      [EthereumNetworksEnum.POLYGON]:
-        '0x504293610af571675991fb38e77c23103b9a4984',
-      [EthereumNetworksEnum.BNB_CHAIN]:
-        '0x2cC1971Ed2aB00BF83c9d800051Cfc2E409f865a',
-      [EthereumNetworksEnum.AVALANCHE]:
-        '0x2b14Cd0A35B08dED055F22f0173ffe23AaEB8967',
-      [EthereumNetworksEnum.ARBITRUM]:
-        '0x43B6CA5Bdf77eE13E6D4dDFbAE003b4e2A5d8F1F',
-      [EthereumNetworksEnum.GNOSIS_CHAIN]:
-        '0xD9258d391a8520754d6974A558a0d7Dd293D6f66',
-      [EthereumNetworksEnum.OPTIMISM]:
-        '0x616c8A1a3D8a10611286C60b30E60d0B03F835B8',
-      [EthereumNetworksEnum.GOERLI]:
-        '0xD9258d391a8520754d6974A558a0d7Dd293D6f66'
-    }
 
     this.evmNetworkConfig = {
       [EthereumNetworksEnum.MAINNET]: {
@@ -324,6 +304,41 @@ class Config implements IServiceConfig {
           logoUrl:
             'https://assets.coingecko.com/coins/images/12559/small/Avalanche_Circle_RedWhite_Trans.png?1670992574'
         }
+      },
+      [EthereumNetworksEnum.BASE]: {
+        name: 'base',
+        networkId: '8453',
+        rpcUrl: this.validateAndReturn(
+          'BASE_RPC_URL',
+          process.env.BASE_RPC_URL
+        ),
+        wsUrl: this.validateAndReturn('BASE_WS_URL', process.env.BASE_WS_URL),
+        currency: {
+          name: 'Ether',
+          symbol: 'ETH',
+          decimals: 18,
+          logoUrl:
+            'https://assets.coingecko.com/coins/images/279/small/ethereum.png?1595348880'
+        }
+      },
+      [EthereumNetworksEnum.POLYGON_ZK]: {
+        name: 'polygon_zk',
+        networkId: '1101',
+        rpcUrl: this.validateAndReturn(
+          'POLYGON_ZKEVM_RPC_URL',
+          process.env.POLYGON_ZKEVM_RPC_URL
+        ),
+        wsUrl: this.validateAndReturn(
+          'POLYGON_ZKEVM_WS_URL',
+          process.env.POLYGON_ZKEVM_WS_URL
+        ),
+        currency: {
+          name: 'Ether',
+          symbol: 'ETH',
+          decimals: 18,
+          logoUrl:
+            'https://assets.coingecko.com/coins/images/279/small/ethereum.png?1595348880'
+        }
       }
     }
   }
@@ -346,6 +361,10 @@ class Config implements IServiceConfig {
         return EthereumNetworksEnum.ARBITRUM
       case '43114':
         return EthereumNetworksEnum.AVALANCHE
+      case '8453':
+        return EthereumNetworksEnum.BASE
+      case '1101':
+        return EthereumNetworksEnum.POLYGON_ZK
       default:
         throw new Error(`Network with id ${networkId} not found`)
     }
