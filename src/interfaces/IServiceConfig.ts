@@ -35,9 +35,11 @@ interface IServiceConfig {
   readonly TEMPORAL_DEFAULT_NAMESPACE: string
   readonly TEMPORAL_DEFAULT_TASK_QUEUE: string
   readonly TEMPORAL_CONCURRENT_ACTIVITIES: string
+  readonly TEMPORAL_WORKER_COUNT: number
 
   readonly PRICING_REQUEST_CHUNK_SIZE: string
   readonly MULTICALL_REQUEST_CHUNK_SIZE: string
+
 
   getNetworkEnumFromId: (networkId: string) => EthereumNetworksEnum
 }

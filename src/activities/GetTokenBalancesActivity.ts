@@ -32,6 +32,8 @@ import {
   type IGetTokenBalancesActivityResponse
 } from './interfaces/IGetTokenBalancesActivity'
 import { InterActivityFileFactory } from './utils/InterActivityFileFactory'
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime'
+import RetryableActivityError from '../errors/RetryableActivityError'
 
 class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
   private readonly jobService: IJobService
@@ -194,16 +196,14 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
 
     try {
       // Save all snapshots to DB
-      const balanceSnapshotCreateRequests =
-        await this.balanceSnapshotService.createBalanceSnapshot(
-          modifiedBalanceResponses as unknown as Prisma.BalanceSnapshotsCreateManyInput
-        )
+      // const balanceSnapshotCreateRequests =
+        await this.balanceSnapshotService.createBalanceSnapshot(modifiedBalanceResponses)
 
-      const { count } = balanceSnapshotCreateRequests
-
-      this.logger.info(
-        `Saved ${count} balance snapshots workflowId: ${workflowId} jobId: ${jobId}`
-      )
+      // const { count } = balanceSnapshotCreateRequests
+      //
+      // this.logger.info(
+      //   `Saved ${count} balance snapshots workflowId: ${workflowId} jobId: ${jobId}`
+      // )
 
       return {
         success: true,
@@ -213,7 +213,17 @@ class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
         }
       }
     } catch (err) {
-      this.logger.error(err)
+      this.logger.error(JSON.stringify(err))
+
+      if (err && err instanceof PrismaClientKnownRequestError) {
+        if (err.code === 'P1017') {
+          throw new RetryableActivityError(
+            'Prisma error: P1017: Server disconnected',
+            ErrorCodes.DATABASE_CONNECTION_LOST
+          )
+        }
+      }
+
       return {
         success: false,
         errorCode: ErrorCodes.INTERNAL_ERROR,

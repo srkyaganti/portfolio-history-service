@@ -1,7 +1,7 @@
 import { type BalanceSnapshots, type Prisma } from '@prisma/client'
 import PrismaFactory from '../../infra/database/Prisma'
 import { type IBalanceSnapshotRepository } from './IBalanceSnapshotRepository'
-
+import { chunk } from 'lodash'
 class BalanceSnapshotRepository implements IBalanceSnapshotRepository {
   private readonly ormInstance
   constructor() {
@@ -10,13 +10,14 @@ class BalanceSnapshotRepository implements IBalanceSnapshotRepository {
   }
 
   public async createMany(
-    balanceSnapshots: Prisma.BalanceSnapshotsCreateManyInput
-  ): Promise<Prisma.BatchPayload> {
+    balanceSnapshots: Prisma.BalanceSnapshotsCreateManyInput[]
+  ): Promise<void> {
     // TODO: change skipDuplicates: false
-    return await this.ormInstance.balanceSnapshots.createMany({
-      data: balanceSnapshots,
-      skipDuplicates: true
-    })
+    await this.ormInstance.$transaction(chunk(balanceSnapshots, 100).map((chunk) =>
+        this.ormInstance.balanceSnapshots.createMany({
+          data: chunk,
+          skipDuplicates: false
+        })))
   }
 
   public async getBalanceSnapshot(

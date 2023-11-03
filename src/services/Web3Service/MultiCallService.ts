@@ -89,7 +89,7 @@ class MultiCallService implements IMultiCallService {
       }
     })
 
-    const chunks = chunk(
+    const chunks: IBalanceEthereumMulticallRequest[][] = chunk(
       requests,
       Number(this.config.MULTICALL_REQUEST_CHUNK_SIZE)
     )
@@ -97,19 +97,27 @@ class MultiCallService implements IMultiCallService {
       `creating multicall chunks of size: ${this.config.MULTICALL_REQUEST_CHUNK_SIZE} jobId: ${jobId} workflowId: ${workflowId} for blockNumber: ${blockNumber}`
     )
     const totalChunks = chunks.length
-    const chunkResultsList = [] as Promise<ContractCallResults>[]
-    chunks.forEach((requestChunk, idx) => {
-      this.logger.info(
-        `adding chunk: ${
-          idx + 1
-        }/${totalChunks} for blocknumber: ${blockNumber}`
-      )
-      const chunkResults = multiCall.call(requestChunk, {
-        blockNumber: `${blockNumber}`
-      })
+    const chunkResultsList = [] as ContractCallResults[]
 
-      chunkResultsList.push(chunkResults)
-    })
+    const blockNumberStr = `${blockNumber}`
+
+    const chunkOfChunks: IBalanceEthereumMulticallRequest[][][] = chunk(chunks, 5)
+    for (let idx = 0; idx < chunkOfChunks.length; idx++) {
+      const chunkChunks = chunkOfChunks[idx]
+      chunkResultsList.push(...(await Promise.all(chunkChunks.map((chunk) => multiCall.call(chunk, { blockNumber: blockNumberStr })))));
+    }
+
+    // for (let idx = 0; idx < chunkResultsList.length; idx++) {
+    //   this.logger.info(
+    //     `adding chunk: ${
+    //       idx + 1
+    //     }/${totalChunks} for blocknumber: ${blockNumber}`
+    //   )
+    //   const chunkResults = await multiCall.call(chunks[idx], {
+    //     blockNumber: `${blockNumber}`
+    //   })
+    //   chunkResultsList.push(chunkResults)
+    // }
 
     // TODO: prepare chunked requests
     this.logger.info(
@@ -152,6 +160,11 @@ class MultiCallService implements IMultiCallService {
       `Processed chunks for ${blockNumber} :: at now:${Date.now()}`
     )
     return erc20BalanceResult.concat(...nativeBalances.flat(2))
+  }
+
+  private delay(ms: number) {
+    this.logger.info(`delaying for ${ms}ms`)
+    return new Promise((res) => setTimeout(res, ms))
   }
 
   private readonly getHashKey = (

@@ -11,9 +11,10 @@ class BalanceSnapshotService implements IBalanceSnapshotService {
   }
 
   async createBalanceSnapshot(
-    balanceSnapshot: Prisma.BalanceSnapshotsCreateManyInput
-  ): Promise<Prisma.BatchPayload> {
-    return await this.balanceSnapshotRepository.createMany(balanceSnapshot)
+    balanceSnapshot: Prisma.BalanceSnapshotsCreateManyInput[]
+  // ): Promise<Prisma.BatchPayload> {
+  ): Promise<void> {
+    await this.balanceSnapshotRepository.createMany(balanceSnapshot)
   }
 
   async getBalanceSnapshot(

@@ -1,6 +1,6 @@
 import {
-  Worker,
   type NativeConnection,
+  Worker,
   type WorkerOptions
 } from '@temporalio/worker'
 import { ActivitiesFactory } from '../../../activities/ActivitiesFactory'
@@ -14,7 +14,9 @@ import Config from '../../../config'
 import { type IServiceConfig } from '../../../interfaces/IServiceConfig'
 import { type ILogger } from '../../../logger/ILogger'
 import { CSLogger } from '../../../logger/Logger'
+
 dotenv.config()
+
 class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
   private readonly workers: Worker[]
   private readonly temporalConnectionManager: TemporalConnectionManager
@@ -54,7 +56,7 @@ class TemporalWorkerLifecycleHandler implements ITemporalWorkers {
         Number(this.config.TEMPORAL_CONCURRENT_ACTIVITIES) ?? 1
     }
 
-    const workersList: WorkerOptions[] = [workerOptions]
+    const workersList: WorkerOptions[] = Array(this.config.TEMPORAL_WORKER_COUNT).fill(workerOptions);
 
     // Worker connects to localhost by default and uses this.logger.error for logging.
     // Customize the Worker by passing more options to create():

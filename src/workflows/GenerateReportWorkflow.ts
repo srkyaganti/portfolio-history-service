@@ -8,6 +8,7 @@ import { type IWorkflow } from './IWorkflow'
 class GenerateReportWorkflow implements IWorkflow<IGenerateReportWorkflow> {
   private readonly activities
   private readonly activitiesFactory: ActivitiesFactory
+
   constructor() {
     this.activities = proxyActivities<typeof this.activitiesFactory.activities>(
       {
@@ -84,7 +85,7 @@ class GenerateReportWorkflow implements IWorkflow<IGenerateReportWorkflow> {
         }
       })
 
-      console.info({ resActivity4 })
+      console.info(JSON.stringify({ resActivity4 }))
     } catch (error) {
       await cleanupActivity({
         data: {

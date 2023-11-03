@@ -2,37 +2,34 @@
  * NOTE: Here report refers to getting balances from chain and prices from pricing-service
  * for given accounts, token settings and time range with given granularity.
  */
-import { Context } from '@temporalio/activity'
-import { type IConfig } from '../config/IConfig'
-import { InterActivityFileTypes } from '../enums/InterActivityFileTypes'
-import { JobStatusEnum } from '../enums/Jobs'
-import ErrorCodes from '../errors/ErrorCodes'
-import NonRetryableActivityError from '../errors/NonRetryableActivityError'
-import { type ILogger } from '../logger/ILogger'
-import { CSLogger } from '../logger/Logger'
-import BlockDaterService from '../services/BlockchainBlocks/BlockDaterService'
-import { type BlockDTO } from '../services/BlockchainBlocks/BlockDTO'
-import { type IBlockDaterService } from '../services/BlockchainBlocks/IBlockDaterService'
-import { FileService } from '../services/File/FileService'
-import { type IFileService } from '../services/File/IFileService'
-import { type IJobService } from '../services/Job/IJobService'
-import JobService from '../services/Job/JobService'
-import {
-  type INetworkToken,
-  type IRequestToken
-} from '../services/NetworkToken/INetworkTokenRepository'
-import { type INetworkTokenService } from '../services/NetworkToken/INetworkTokenService'
-import { NetworkTokenService } from '../services/NetworkToken/NetworkTokenService'
-import DateUtils from '../utils/dateUtils'
-import { type IDateUtils } from '../utils/IDateUtils'
-import { type IActivityRequest } from './interfaces/IActivityRequest'
-import { type IActivityResponse } from './interfaces/IActivityResponse'
+import { Context } from "@temporalio/activity";
+import { type IConfig } from "../config/IConfig";
+import { InterActivityFileTypes } from "../enums/InterActivityFileTypes";
+import { JobStatusEnum } from "../enums/Jobs";
+import ErrorCodes from "../errors/ErrorCodes";
+import NonRetryableActivityError from "../errors/NonRetryableActivityError";
+import { type ILogger } from "../logger/ILogger";
+import { CSLogger } from "../logger/Logger";
+import BlockDaterService from "../services/BlockchainBlocks/BlockDaterService";
+import { type BlockDTO } from "../services/BlockchainBlocks/BlockDTO";
+import { type IBlockDaterService } from "../services/BlockchainBlocks/IBlockDaterService";
+import { FileService } from "../services/File/FileService";
+import { type IFileService } from "../services/File/IFileService";
+import { type IJobService } from "../services/Job/IJobService";
+import JobService from "../services/Job/JobService";
+import { type INetworkToken, type IRequestToken } from "../services/NetworkToken/INetworkTokenRepository";
+import { type INetworkTokenService } from "../services/NetworkToken/INetworkTokenService";
+import { NetworkTokenService } from "../services/NetworkToken/NetworkTokenService";
+import DateUtils from "../utils/dateUtils";
+import { type IDateUtils } from "../utils/IDateUtils";
+import { type IActivityRequest } from "./interfaces/IActivityRequest";
+import { type IActivityResponse } from "./interfaces/IActivityResponse";
 import {
   type IPrepareReportInputDataActivity,
   type IPrepareReportInputDataRequest,
   type IPrepareReportInputDataResponse
-} from './interfaces/IPrepareReportInputDataActivity'
-import { PrepareReportInputDataActivityResponseDTO } from './utils/PrepareReportInputDataActivityResponseDTO'
+} from "./interfaces/IPrepareReportInputDataActivity";
+import { PrepareReportInputDataActivityResponseDTO } from "./utils/PrepareReportInputDataActivityResponseDTO";
 
 /**
  * usable fields, others should not be used

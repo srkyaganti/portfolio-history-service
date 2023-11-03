@@ -4,7 +4,17 @@ class PrismaFactory {
   readonly instance: PrismaClient
 
   constructor() {
-    this.instance = new PrismaClient()
+    if (!this.instance) {
+      this.instance = new PrismaClient({
+        log: [
+          {
+            emit: 'stdout',
+            level: 'warn'
+          },
+          { emit: 'stdout', level: 'error' }
+        ]
+      })
+    }
   }
 }
 

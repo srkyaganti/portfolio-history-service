@@ -42,7 +42,7 @@ const server = Fastify({
     })
 
     // load ENV variables for development environment
-    if (process.env.NODE_ENV !== 'production') {
+    if (['production', 'staging'].includes(process.env.NODE_ENV || '')) {
       const dotenv = await import('dotenv')
       dotenv.config()
     }

@@ -61,7 +61,7 @@ class FileRepository implements IFileRepository {
 
       return Buffer.from(responseString as string, 'utf-8')
     } catch (getFileError) {
-      this.logger.error({ getFileError })
+      this.logger.error(JSON.stringify({ getFileError }))
       throw new Error('Failed to get file from S3')
     }
   }

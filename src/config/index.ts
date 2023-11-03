@@ -45,6 +45,7 @@ class Config implements IServiceConfig {
   readonly TEMPORAL_DEFAULT_NAMESPACE: string
   readonly TEMPORAL_DEFAULT_TASK_QUEUE: string
   readonly TEMPORAL_CONCURRENT_ACTIVITIES: string
+  readonly TEMPORAL_WORKER_COUNT: number
 
   readonly chunkConfiguration: {
     readonly chunkSize: number
@@ -141,6 +142,14 @@ class Config implements IServiceConfig {
     this.TEMPORAL_CONCURRENT_ACTIVITIES = this.validateAndReturn(
       'TEMPORAL_CONCURRENT_ACTIVITIES',
       process.env.TEMPORAL_CONCURRENT_ACTIVITIES
+    )
+
+    this.TEMPORAL_WORKER_COUNT = parseInt(
+      this.validateAndReturn(
+        'TEMPORAL_WORKER_COUNT',
+        process.env.TEMPORAL_WORKER_COUNT
+      ),
+      10
     )
 
     this.PRICING_REQUEST_CHUNK_SIZE = this.validateAndReturn(
