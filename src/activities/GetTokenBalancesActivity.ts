@@ -13,7 +13,6 @@ import { type IActivityRequest } from './interfaces/IActivityRequest'
 import { type IActivityResponse } from './interfaces/IActivityResponse'
 import { type IInterActivityFileFactory } from './interfaces/IInterActivityFileFactory'
 
-import { type Prisma } from '@prisma/client'
 import NonRetryableActivityError from '../errors/NonRetryableActivityError'
 import { type ILogger } from '../logger/ILogger'
 import { CSLogger } from '../logger/Logger'
@@ -32,7 +31,7 @@ import {
   type IGetTokenBalancesActivityResponse
 } from './interfaces/IGetTokenBalancesActivity'
 import { InterActivityFileFactory } from './utils/InterActivityFileFactory'
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime'
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library'
 import RetryableActivityError from '../errors/RetryableActivityError'
 
 class GetTokenBalancesActivity implements IGetTokenBalancesActivity {
