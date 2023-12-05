@@ -45,6 +45,7 @@ class FileRepository implements IFileRepository {
       await this.awsClient.s3.send(command)
       return fileKey
     } catch (saveFileError) {
+      this.logger.error(saveFileError, 'Failed to save file to S3');
       throw new Error('Failed to save file to S3')
     }
   }
