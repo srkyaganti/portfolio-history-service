@@ -348,6 +348,25 @@ class Config implements IServiceConfig {
           logoUrl:
             'https://assets.coingecko.com/coins/images/279/small/ethereum.png?1595348880'
         }
+      },
+      [EthereumNetworksEnum.CELO]: {
+        name: 'celo',
+        networkId: '42220',
+        rpcUrl: this.validateAndReturn(
+            'CELO_RPC_URL',
+            process.env.CELO_RPC_URL
+        ),
+        wsUrl: this.validateAndReturn(
+            'CELO_WS_URL',
+            process.env.CELO_WS_URL
+        ),
+        currency: {
+          name: 'Celo',
+          symbol: 'CELO',
+          decimals: 18,
+          logoUrl:
+              'https://assets.coingecko.com/coins/images/11090/small/InjXBNx9_400x400.jpg?1696511031'
+        }
       }
     }
   }
@@ -374,6 +393,8 @@ class Config implements IServiceConfig {
         return EthereumNetworksEnum.BASE
       case '1101':
         return EthereumNetworksEnum.POLYGON_ZK
+      case '42220':
+        return EthereumNetworksEnum.CELO
       default:
         throw new Error(`Network with id ${networkId} not found`)
     }

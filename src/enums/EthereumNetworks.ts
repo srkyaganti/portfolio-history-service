@@ -9,6 +9,7 @@ enum EthereumNetworksEnum {
   AVALANCHE = 'avalanche', // 43114
   BASE = 'base', // 8453
   POLYGON_ZK = 'polygon_zk', // 1101
+  CELO = 'celo', // 42220
 }
 
 export { EthereumNetworksEnum }
