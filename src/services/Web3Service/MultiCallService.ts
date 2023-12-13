@@ -133,7 +133,7 @@ class MultiCallService implements IMultiCallService {
             // @ts-ignore
             tokenBalance: this.bigNumberUtils.from(
               callsReturnContext[0]?.returnValues[0]?.hex || '0x0'
-            ),
+            ).toString(10),
             key: reference
           })
         }
